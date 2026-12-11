@@ -10,6 +10,7 @@ import { TextMenu, type TextMenuOption } from '../render/TextMenu';
 import { isMuted, toggleMute } from '../render/sfx';
 import { music } from '../render/music';
 import { clearSave, loadSave, writeSave } from '../save/save';
+import type { CampData, JourneyData } from './scene-data';
 
 /** Lê parâmetros de desenvolvimento da URL (?stage=c1s3&seed=42). */
 export function urlParams(): { stage?: string; seed?: number } {
@@ -94,11 +95,12 @@ export class TitleScene extends Phaser.Scene {
         this.menu?.rearm();
       } else if (id === 'continue' && save) {
         writeSave(save);
-        this.startBattle(save);
+        // Com o time já formado, a pausa entre fases é no acampamento.
+        this.start(save, save.roster.length > 0 ? 'Camp' : 'Journey');
       } else if (id.startsWith('c2-')) {
-        this.startBattle(this.newGame(id.slice(3) as GameMode, 'c2'));
+        this.start(this.newGame(id.slice(3) as GameMode, 'c2'), 'Journey');
       } else {
-        this.startBattle(this.newGame(id as GameMode));
+        this.start(this.newGame(id as GameMode), 'Journey');
       }
     }, narrow ? 44 : 38, { fontSize: narrow ? 17 : 20 });
 
@@ -116,10 +118,11 @@ export class TitleScene extends Phaser.Scene {
     return save;
   }
 
-  private startBattle(save: SaveData): void {
+  private start(save: SaveData, target: 'Camp' | 'Journey'): void {
     this.cameras.main.fadeOut(300);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start('Battle', { save, seed: urlParams().seed });
+      if (target === 'Camp') this.scene.start('Camp', { save } satisfies CampData);
+      else this.scene.start('Journey', { save, seed: urlParams().seed } satisfies JourneyData);
     });
   }
 

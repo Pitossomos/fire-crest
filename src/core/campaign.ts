@@ -146,6 +146,7 @@ export function applyVictory(save: SaveData, state: BattleState): SaveData {
     ...save,
     roster: [...roster.values()],
     nextStageIndex: save.nextStageIndex + 1,
+    bonds: state.bonds.merged(),
     convoy: {
       items: [...save.convoy.items, ...state.found.items],
       weapons: [...save.convoy.weapons, ...state.found.weapons],

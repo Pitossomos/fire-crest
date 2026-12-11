@@ -228,6 +228,38 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 
 **Atalhos de desenvolvimento** (URL): `?stage=c1s4` abre a fase direto (roster novo, modo Casual); `?seed=42` fixa o RNG.
 
+## Laços, acampamento e jornada
+
+**Fluxo entre as fases:** Resultado (vitória) → "Acampar e seguir" → Acampamento → "Seguir viagem" → Mapa da jornada → Batalha. O novo jogo começa pelo mapa da jornada. "Continuar" abre o acampamento quando o time já existe. O atalho `?stage=` continua indo direto para a batalha.
+
+**Laços** (`src/core/bonds.ts`, conteúdo em `src/data/bonds.ts`):
+- 8 pares: Aren–Mira, Aren–Hadric, Aren–Kaira, Hadric–Brielle, Lys–Ilian, Mira–Sorrel, Wren–Corvin e Kaira–Corvin. Cada par tem três conversas: C, B e A.
+- **Pontos:** +1 por par lado a lado ao fim da fase do jogador; +1 ao lutar (atacar ou ser atacado) com o parceiro adjacente; +1 ao curar o parceiro. Os pontos só vão para o save na vitória.
+- Com 8, 20 e 36 pontos, a próxima conversa é liberada e um coração sobe na batalha ("Laço Aren ♥ Mira pronto!"). O nível só sobe quando a conversa é vista no acampamento.
+- **Bônus** quando o par está lado a lado (vale o melhor parceiro, sem somar):
+
+  | Nível | Acerto | Esquiva | Crítico |
+  |---|---|---|---|
+  | C | +5 | +5 | — |
+  | B | +10 | +10 | — |
+  | A | +10 | +10 | +5 |
+
+  A previsão de combate mostra "♥+N" ao lado da arma. Inimigos não têm laços.
+- O save guarda `bonds: { "aren+mira": { points, rank } }`. É opcional: saves antigos carregam sem laços.
+- **Balanceamento:** o relatório de simulação ficou idêntico, porque a simulação não passa pelo acampamento e o bônus só vale com a conversa vista. Na campanha, o bônus é parecido com o dos apoios clássicos do gênero e premia manter os pares juntos.
+
+**Acampamento** (`src/scenes/CampScene.ts`):
+- Noite estrelada com lua, fogueira com chamas e faíscas e os heróis vivos sentados em volta.
+- **Conversar ao pé do fogo:** cada herói tem uma fala por trecho da campanha (`src/data/camp-talks.ts`). Os trechos são começo e fim de cada capítulo: até 2 fases vencidas, ou mais.
+- **Laços ♥:** lista as conversas liberadas, com retratos. Ver uma sobe o nível e grava o save.
+- **Time e comboio:** a mesma tela de gerenciar o time, que volta ao acampamento.
+
+**Mapa da jornada** (`src/scenes/JourneyScene.ts`, pontos em `src/data/journey.ts`):
+- Pergaminho desenhado na hora, com costa, mar, montanhas, rio, florestas, pântano e rosa dos ventos.
+- Trilha pontilhada pelas fases. As vencidas ficam acesas, e o Aren caminha da última até a próxima.
+- Um cartão mostra "Capítulo X · Fase Y" e o nome da fase. A batalha começa sozinha em ~2 s, ou com Enter/toque.
+- A Capital de Solmarch aparece a oeste, ainda como mistério.
+
 ## Balanceamento
 
 - `tests/stages.test.ts` valida cada fase (mapa 15×10, posições, alcançabilidade do objetivo, referências de eventos e falas) e simula o capítulo inteiro com a IA jogando dos dois lados, com o roster passando de fase em fase.
@@ -254,7 +286,7 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 | C6 | Encanto 1: trilha sonora sintetizada (título, fases, chefe, acampamento, jornada, vinhetas) e volumes | ✅ |
 | C7 | Encanto 2: golpes com impacto (faíscas, tremor, faixa de crítico, dissolução), falas de batalha, diálogos com chefes e animações reduzidas | ✅ |
 | C8 | Encanto 3: mapa vivo (terreno animado, unidades respirando, nuvens, fumaça, hora do dia) e retratos expressivos com piscada e fala | ✅ |
-| C9 | Encanto 4: laços entre heróis, acampamento e mapa da jornada | ⏳ |
+| C9 | Encanto 4: laços entre heróis (conversas C/B/A e bônus lado a lado), acampamento entre fases e mapa da jornada | ✅ |
 
 ### Desvios do plano original
 

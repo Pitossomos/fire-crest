@@ -15,7 +15,23 @@ export interface ResultData {
 export interface PartyData {
   save: SaveData;
   /** Para voltar à tela de resultado com o save atualizado. */
-  result: ResultData;
+  result?: ResultData;
+  /** 'camp': aberta pelo acampamento (volta para lá ao sair). */
+  returnTo?: 'camp';
   /** 'promote': abre direto na lista de heróis prontos para promover. */
   focus?: 'promote';
+}
+
+/** Acampamento entre as fases. */
+export interface CampData {
+  save: SaveData;
+}
+
+/** Mapa da jornada até a próxima fase. */
+export interface JourneyData {
+  save: SaveData;
+  /** Semente da batalha (atalho de desenvolvimento). */
+  seed?: number;
+  /** Redesenho por troca de orientação: pula a caminhada. */
+  instant?: boolean;
 }

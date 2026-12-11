@@ -47,6 +47,22 @@ classDiagram
     class RangeInfo {
       <<interface>>
     }
+    class BondTracker
+    class CombatBonus {
+      <<interface>>
+    }
+    class BondUnit {
+      <<interface>>
+    }
+    class mod_core_bonds["bonds.ts"] {
+      <<module>>
+    }
+    class JourneyLeg {
+      <<interface>>
+    }
+    class mod_core_camp["camp.ts"] {
+      <<module>>
+    }
     class mod_core_campaign["campaign.ts"] {
       <<module>>
     }
@@ -191,6 +207,18 @@ classDiagram
     class Convoy {
       <<interface>>
     }
+    class BondDef {
+      <<interface>>
+    }
+    class BondState {
+      <<interface>>
+    }
+    class CampTalk {
+      <<interface>>
+    }
+    class JourneyNode {
+      <<interface>>
+    }
     class SaveData {
       <<interface>>
     }
@@ -314,6 +342,7 @@ classDiagram
       <<interface>>
     }
     class BootScene
+    class CampScene
     class DialogueScene
     class DialogueData {
       <<interface>>
@@ -321,6 +350,7 @@ classDiagram
     class mod_scenes_DialogueScene["DialogueScene.ts"] {
       <<module>>
     }
+    class JourneyScene
     class PartyScene
     class PartyGeometry {
       <<interface>>
@@ -330,6 +360,12 @@ classDiagram
       <<interface>>
     }
     class PartyData {
+      <<interface>>
+    }
+    class CampData {
+      <<interface>>
+    }
+    class JourneyData {
       <<interface>>
     }
     class TitleScene
@@ -384,6 +420,7 @@ classDiagram
   AttackOutcome "1" *-- "*" ExpGain : exp
   AttackOutcome --> CombatResult : result
   BattleMap "1" *-- "*" TerrainDef : tiles
+  BattleOptions "1" *-- "*" BondState : bonds
   BattleOptions "1" *-- "*" Unit : units
   BattleQuotes --> CharacterDef : characterId
   BattleScene "1" *-- "*" UnitSprite : sprites
@@ -402,16 +439,27 @@ classDiagram
   BattleState "1" *-- "*" TerrainHeal : phaseHeals
   BattleState "1" *-- "*" Unit : units
   BattleState --> BattleMap : map
+  BattleState --> BondTracker : bonds
   BattleState --> FoundLoot : found
   BattleState --> GameDatabase : db
   BattleState --> Rng : rng
   BattleState --> StageDef : stage
+  BondDef "1" *-- "*" DialogueLine : talks
+  BondDef --> CharacterDef : a
+  BondDef --> CharacterDef : b
+  BondTracker "1" *-- "*" BondState : saved
+  BondTracker --> GameDatabase : db
   BossTalk "1" *-- "*" DialogueLine : lines
   BossTalk --> CharacterDef : bossId
   BossTalk --> CharacterDef : heroId
   CacheDef --> ArmorDef : armorId
   CacheDef --> ItemDef : itemId
   CacheDef --> WeaponDef : weaponId
+  CampData --> SaveData : save
+  CampScene --> SaveData : save
+  CampScene --> TextMenu : menu
+  CampTalk "1" *-- "*" DialogueLine : lines
+  CampTalk --> CharacterDef : characterId
   CarriedItem --> ItemDef : def
   ChapterDef "1" *-- "*" PremadeMember : premade
   ChapterDef "1" *-- "*" StageDef : stageIds
@@ -442,6 +490,8 @@ classDiagram
   EventTrigger --> CharacterDef : unitId
   ExpGain "1" *-- "*" LevelUp : levelUps
   ExpGain --> Unit : unit
+  Forecast --> CombatBonus : attackerBonus
+  Forecast --> CombatBonus : defenderBonus
   Forecast --> StrikeStats : attackerStats
   Forecast --> StrikeStats : defenderStats
   Forecast --> Unit : attacker
@@ -449,11 +499,14 @@ classDiagram
   FoundLoot "1" *-- "*" InventorySlot : items
   GameDatabase "1" *-- "*" ArmorDef : armors
   GameDatabase "1" *-- "*" BattleQuotes : quotes
+  GameDatabase "1" *-- "*" BondDef : bonds
   GameDatabase "1" *-- "*" BossTalk : bossTalks
+  GameDatabase "1" *-- "*" CampTalk : campTalks
   GameDatabase "1" *-- "*" ChapterDef : chapters
   GameDatabase "1" *-- "*" CharacterDef : characters
   GameDatabase "1" *-- "*" ClassDef : classes
   GameDatabase "1" *-- "*" ItemDef : items
+  GameDatabase "1" *-- "*" JourneyNode : journey
   GameDatabase "1" *-- "*" StageDef : stages
   GameDatabase "1" *-- "*" TerrainDef : terrain
   GameDatabase "1" *-- "*" WeaponDef : weapons
@@ -461,6 +514,12 @@ classDiagram
   HoldRepeater --> Timers : timers
   InventorySlot --> ItemDef : itemId
   InvestigateOutcome --> CacheDef : cache
+  JourneyData --> SaveData : save
+  JourneyLeg "1" *-- "*" JourneyNode : visited
+  JourneyLeg --> JourneyNode : from
+  JourneyLeg --> JourneyNode : to
+  JourneyNode --> StageDef : stageId
+  JourneyScene --> JourneyData : data0
   Layout --> Rect : bottom
   Layout --> Rect : content
   Layout --> Rect : map
@@ -481,7 +540,9 @@ classDiagram
   PartyScene --> TextMenu : menu
   Phaser_Scene <|-- BattleScene
   Phaser_Scene <|-- BootScene
+  Phaser_Scene <|-- CampScene
   Phaser_Scene <|-- DialogueScene
+  Phaser_Scene <|-- JourneyScene
   Phaser_Scene <|-- PartyScene
   Phaser_Scene <|-- ResultScene
   Phaser_Scene <|-- TitleScene
@@ -500,6 +561,7 @@ classDiagram
   RosterEntry --> CharacterDef : characterId
   RosterEntry --> ClassDef : classId
   RosterEntry --> WeaponDef : weaponId
+  SaveData "1" *-- "*" BondState : bonds
   SaveData "1" *-- "*" RosterEntry : roster
   SaveData --> ChapterDef : chapterId
   SaveData --> Convoy : convoy
@@ -588,6 +650,9 @@ classDiagram
       -nextIndex: number
       +searched: Set~string~
       +found: FoundLoot
+      +bonds: BondTracker
+      +support: SupportFn
+      +bondsReadyAtPhaseEnd: string[]
       +livingUnits: Unit[]
       +unitAt(p: Point) Unit | undefined
       +unitsOf(faction: Faction) Unit[]
@@ -613,6 +678,7 @@ classDiagram
       <<interface>>
       +seed?: number
       +units?: Unit[]
+      +bonds?: Record~string, BondState~
     }
     class ExpGain {
       <<interface>>
@@ -629,6 +695,7 @@ classDiagram
       <<interface>>
       +amount: number
       +exp?: ExpGain
+      +bondsReady?: string[]
     }
     class FoundLoot {
       <<interface>>
@@ -646,12 +713,62 @@ classDiagram
       <<interface>>
       +result: CombatResult
       +exp: ExpGain[]
+      +bondsReady?: string[]
     }
     class RangeInfo {
       <<interface>>
       +reach: Map~string, ReachNode~
       +move: Point[]
       +attack: Point[]
+    }
+    class BondTracker {
+      +gained: Map~string, number~
+      +db: GameDatabase
+      +saved: Record~string, BondState~
+      +points(key: string) number
+      +add(a: string, b: string, amount: any) string | undefined
+      +endPlayerPhase(units: readonly BondUnit[]) string[]
+      +afterCombat(fighter: BondUnit, units: readonly BondUnit[]) string[]
+      +merged() Record~string, BondState~
+    }
+    class CombatBonus {
+      <<interface>>
+      +hit: number
+      +avoid: number
+      +crit: number
+    }
+    class BondUnit {
+      <<interface>>
+      +characterId?: string
+      +faction: Faction
+      +x: number
+      +y: number
+      +isAlive() boolean
+    }
+    class mod_core_bonds["bonds.ts"] {
+      <<module>>
+      +bondKey(a: string, b: string) string
+      +bondBetween(db: GameDatabase, a: string, b: string) BondDef | undefined
+      +unlockedRank(points: number) number
+      +bondState(bonds: Record~string, BondState~ | undefined, key: string) BondState
+      +pendingTalks(save: SaveData, db: GameDatabase) object[]
+      +viewTalk(save: SaveData, bond: BondDef) SaveData
+      +bondBonus(unit: BondUnit, at: Point, others: readonly BondUnit[], bonds: Record~string, BondState~ | undefined, db: GameDatabase) CombatBonus
+    }
+    class JourneyLeg {
+      <<interface>>
+      +visited: JourneyNode[]
+      +from?: JourneyNode
+      +to?: JourneyNode
+    }
+    class mod_core_camp["camp.ts"] {
+      <<module>>
+      +clearedInChapter(save: SaveData, db: GameDatabase) number
+      +campSegment(save: SaveData, db: GameDatabase) CampSegment
+      +campTalk(db: GameDatabase, characterId: string, segment: CampSegment) CampTalk | undefined
+      +chapterChain(db: GameDatabase) ChapterDef[]
+      +campaignPath(db: GameDatabase) string[]
+      +journeyLeg(save: SaveData, db: GameDatabase) JourneyLeg
     }
     class mod_core_campaign["campaign.ts"] {
       <<module>>
@@ -684,6 +801,8 @@ classDiagram
       +defender: Unit
       +attackerStats: StrikeStats
       +defenderStats: StrikeStats
+      +attackerBonus: CombatBonus
+      +defenderBonus: CombatBonus
     }
     class Strike {
       <<interface>>
@@ -706,9 +825,9 @@ classDiagram
       +weaponTriangle(a: WeaponType, b: WeaponType) -1 | 0 | 1
       +canAttackWith(unit: Unit) boolean
       +inWeaponRange(unit: Unit, from: Point, target: Point) boolean
-      +strikeStats(a: Unit, d: Unit, dTerrain: TerrainDef) Omit~StrikeStats, strikes~
-      +forecast(map: BattleMap, attacker: Unit, defender: Unit, from: Point) Forecast
-      +resolveCombat(map: BattleMap, attacker: Unit, defender: Unit, rng: Rng) CombatResult
+      +strikeStats(a: Unit, d: Unit, dTerrain: TerrainDef, aBonus: CombatBonus, dBonus: CombatBonus) Omit~StrikeStats, strikes~
+      +forecast(map: BattleMap, attacker: Unit, defender: Unit, from: Point, support: SupportFn) Forecast
+      +resolveCombat(map: BattleMap, attacker: Unit, defender: Unit, rng: Rng, support: SupportFn) CombatResult
     }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
@@ -885,6 +1004,7 @@ classDiagram
   BattleState "1" *-- "*" TerrainHeal : phaseHeals
   BattleState "1" *-- "*" Unit : units
   BattleState --> BattleMap : map
+  BattleState --> BondTracker : bonds
   BattleState --> FoundLoot : found
   BattleState --> Rng : rng
   CombatResult "1" *-- "*" Strike : strikes
@@ -893,6 +1013,8 @@ classDiagram
   EventEngine --> BattleState : state
   ExpGain "1" *-- "*" LevelUp : levelUps
   ExpGain --> Unit : unit
+  Forecast --> CombatBonus : attackerBonus
+  Forecast --> CombatBonus : defenderBonus
   Forecast --> StrikeStats : attackerStats
   Forecast --> StrikeStats : defenderStats
   Forecast --> Unit : attacker
@@ -932,6 +1054,9 @@ classDiagram
       +chapterOrder: string[]
       +quotes: Record~string, BattleQuotes~
       +bossTalks: BossTalk[]
+      +bonds: BondDef[]
+      +campTalks: CampTalk[]
+      +journey: JourneyNode[]
     }
     class mod_data_index["index.ts"] {
       <<module>>
@@ -1163,6 +1288,30 @@ classDiagram
       +weapons: Ref~WeaponDef~[]
       +armors: Ref~ArmorDef~[]
     }
+    class BondDef {
+      <<interface>>
+      +a: Ref~CharacterDef~
+      +b: Ref~CharacterDef~
+      +talks: DialogueLine[][]
+    }
+    class BondState {
+      <<interface>>
+      +points: number
+      +rank: number
+    }
+    class CampTalk {
+      <<interface>>
+      +characterId: Ref~CharacterDef~
+      +segment: CampSegment
+      +lines: DialogueLine[]
+    }
+    class JourneyNode {
+      <<interface>>
+      +stageId: Ref~StageDef~
+      +x: number
+      +y: number
+      +place: string
+    }
     class SaveData {
       <<interface>>
       +version: number
@@ -1171,15 +1320,21 @@ classDiagram
       +nextStageIndex: number
       +roster: RosterEntry[]
       +convoy: Convoy
+      +bonds?: Record~string, BondState~
     }
   }
   BattleQuotes --> CharacterDef : characterId
+  BondDef "1" *-- "*" DialogueLine : talks
+  BondDef --> CharacterDef : a
+  BondDef --> CharacterDef : b
   BossTalk "1" *-- "*" DialogueLine : lines
   BossTalk --> CharacterDef : bossId
   BossTalk --> CharacterDef : heroId
   CacheDef --> ArmorDef : armorId
   CacheDef --> ItemDef : itemId
   CacheDef --> WeaponDef : weaponId
+  CampTalk "1" *-- "*" DialogueLine : lines
+  CampTalk --> CharacterDef : characterId
   ChapterDef "1" *-- "*" PremadeMember : premade
   ChapterDef "1" *-- "*" StageDef : stageIds
   CharacterDef "1" *-- "*" ItemDef : items
@@ -1197,15 +1352,19 @@ classDiagram
   EventTrigger --> CharacterDef : unitId
   GameDatabase "1" *-- "*" ArmorDef : armors
   GameDatabase "1" *-- "*" BattleQuotes : quotes
+  GameDatabase "1" *-- "*" BondDef : bonds
   GameDatabase "1" *-- "*" BossTalk : bossTalks
+  GameDatabase "1" *-- "*" CampTalk : campTalks
   GameDatabase "1" *-- "*" ChapterDef : chapters
   GameDatabase "1" *-- "*" CharacterDef : characters
   GameDatabase "1" *-- "*" ClassDef : classes
   GameDatabase "1" *-- "*" ItemDef : items
+  GameDatabase "1" *-- "*" JourneyNode : journey
   GameDatabase "1" *-- "*" StageDef : stages
   GameDatabase "1" *-- "*" TerrainDef : terrain
   GameDatabase "1" *-- "*" WeaponDef : weapons
   InventorySlot --> ItemDef : itemId
+  JourneyNode --> StageDef : stageId
   MapDef "1" *-- "*" TerrainDef : legend
   ObjectiveDef --> CharacterDef : targetId
   PremadeMember --> CharacterDef : characterId
@@ -1214,6 +1373,7 @@ classDiagram
   RosterEntry --> CharacterDef : characterId
   RosterEntry --> ClassDef : classId
   RosterEntry --> WeaponDef : weaponId
+  SaveData "1" *-- "*" BondState : bonds
   SaveData "1" *-- "*" RosterEntry : roster
   SaveData --> ChapterDef : chapterId
   SaveData --> Convoy : convoy
@@ -1304,7 +1464,7 @@ classDiagram
       -container: Phaser.GameObjects.Container
       +show(f: Forecast, unitsOnTop: any) void
       +hide() void
-      -column(u: Unit, s: StrikeStats, foe: Unit, x: number, width: number) Phaser.GameObjects.Text[]
+      -column(u: Unit, s: StrikeStats, foe: Unit, x: number, width: number, bond: CombatBonus) Phaser.GameObjects.Text[]
     }
     class mod_render_impact["impact.ts"] {
       <<module>>
@@ -1731,6 +1891,7 @@ classDiagram
       -cancelTargeting() void
       -executeAttack(attacker: Unit, defender: Unit) Promise~void~
       -playCombat(attacker: Unit, defender: Unit, outcome: AttackOutcome) Promise~void~
+      -announceBonds(keys: string[] | undefined) Promise~void~
       -celebrateLevelUps(unit: Unit, ups: LevelUp[]) Promise~void~
       -say(unit: Unit, text: string | undefined) Promise~void~
       -undoMove(sel: Selection) void
@@ -1771,6 +1932,31 @@ classDiagram
     class BootScene {
       +create() void
     }
+    class CampScene {
+      +menu: TextMenu
+      +step: string
+      -save: SaveData
+      -menuX: number
+      -menuY: number
+      -menuW: number
+      -note: Phaser.GameObjects.Text
+      -fireX: number
+      -fireY: number
+      +relayout() void
+      +create(data: CampData) void
+      -alive() RosterEntry[]
+      -setMenu(step: string, options: TextMenuOption[], onPick: Function, onCancel: Function) void
+      -mainMenu() void
+      -talkMenu() void
+      -bondsMenu() void
+      -showDialogue(lines: Parameters~typeof runDialogue~[1], then: Function) Promise~void~
+      -leave(target: Function) void
+      -drawSky() void
+      -drawGround(r: object) void
+      -drawFire(r: object) void
+      -drawHeroes(r: object) void
+      -heart() void
+    }
     class DialogueScene {
       -lines: DialogueLine[]
       -index: number
@@ -1804,11 +1990,28 @@ classDiagram
       <<module>>
       +runDialogue(scene: Phaser.Scene, lines: DialogueLine[]) Promise~void~
     }
+    class JourneyScene {
+      -data0: JourneyData
+      -going: boolean
+      -map: object
+      +relayout() void
+      +create(data: JourneyData) void
+      -at(n: object) object
+      -drawParchment() void
+      -drawPath(visited: JourneyNode[], to: JourneyNode) void
+      -drawNodes(visited: JourneyNode[], to: JourneyNode) void
+      -walker(save: SaveData) Phaser.GameObjects.Image
+      -drawCard(save: SaveData, to: JourneyNode | undefined, y: number, h: number) void
+      -armInput(go: Function) void
+      -toBattle() void
+      -leave(target: Function) void
+    }
     class PartyScene {
       +menu: TextMenu
       +step: string
       -save: SaveData
       -result: ResultData
+      -returnTo: camp
       -details: Phaser.GameObjects.Text
       -portrait: Phaser.GameObjects.Image
       -convoyText: Phaser.GameObjects.Text
@@ -1875,15 +2078,26 @@ classDiagram
     class PartyData {
       <<interface>>
       +save: SaveData
-      +result: ResultData
+      +result?: ResultData
+      +returnTo?: camp
       +focus?: promote
+    }
+    class CampData {
+      <<interface>>
+      +save: SaveData
+    }
+    class JourneyData {
+      <<interface>>
+      +save: SaveData
+      +seed?: number
+      +instant?: boolean
     }
     class TitleScene {
       +menu: TextMenu
       +relayout() void
       +create() void
       -newGame(mode: GameMode, chapterId: any) SaveData
-      -startBattle(save: SaveData) void
+      -start(save: SaveData, target: Camp | Journey) void
       -spawnEmber(anywhere: boolean) void
     }
     class mod_scenes_TitleScene["TitleScene.ts"] {
@@ -1896,13 +2110,16 @@ classDiagram
   }
   BattleScene --> Selection : selection
   BattleScene --> Targeting : targeting
+  JourneyScene --> JourneyData : data0
   PartyData --> ResultData : result
   PartyScene --> PartyData : lastData
   PartyScene --> PartyGeometry : geo
   PartyScene --> ResultData : result
   Phaser_Scene <|-- BattleScene
   Phaser_Scene <|-- BootScene
+  Phaser_Scene <|-- CampScene
   Phaser_Scene <|-- DialogueScene
+  Phaser_Scene <|-- JourneyScene
   Phaser_Scene <|-- PartyScene
   Phaser_Scene <|-- ResultScene
   Phaser_Scene <|-- TitleScene

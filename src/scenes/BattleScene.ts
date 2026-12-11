@@ -70,6 +70,12 @@ const TOUCH_HELP: Record<Mode, string> = {
   busy: '',
 };
 
+/** Primeiro nome do herói, sem título (Sir, Ser, Irmã). */
+function shortName(characterId: string): string {
+  const words = (DB.characters[characterId]?.name ?? characterId).split(' ');
+  return words.find((w) => !['Sir', 'Ser', 'Irmã'].includes(w)) ?? words[0];
+}
+
 /**
  * Controlador da batalha: traduz entrada do jogador em comandos para o
  * BattleState (lógica pura) e mantém a visualização sincronizada.
@@ -110,7 +116,7 @@ export class BattleScene extends Phaser.Scene {
     // Sem save (atalho de desenvolvimento): campanha Casual começando na fase pedida.
     this.save = data.save ?? devSaveForStage(data.stageId ?? 'c1s1', DB);
     const stage = lookup(DB.stages, currentStageId(this.save, DB) ?? data.stageId ?? 'c1s1', 'Fase');
-    this.state = new BattleState(stage, DB, { seed: data.seed, units: buildStageUnits(stage, this.save, DB) });
+    this.state = new BattleState(stage, DB, { seed: data.seed, units: buildStageUnits(stage, this.save, DB), bonds: this.save.bonds });
     this.cameras.main.fadeIn(350);
     this.eventEngine = new EventEngine(this.state);
     this.quotes = new QuoteBook(DB);
@@ -449,6 +455,7 @@ export class BattleScene extends Phaser.Scene {
       await floatText(this, healer.x, healer.y, `+${out.exp.amount} EXP`, '#9fe3b0', 16);
       await this.celebrateLevelUps(healer, out.exp.levelUps);
     }
+    await this.announceBonds(out.bondsReady);
     this.refreshPanel();
     await this.finishAction(healer);
   }
@@ -543,8 +550,21 @@ export class BattleScene extends Phaser.Scene {
       await this.celebrateLevelUps(gain.unit, gain.levelUps);
     }
     for (const u of [attacker, defender]) await this.say(u, this.quotes.lowHp(u));
+    await this.announceBonds(outcome.bondsReady);
     this.refreshSprites();
     this.refreshPanel();
+  }
+
+  /** Coração subindo quando um laço libera uma conversa para o acampamento. */
+  private async announceBonds(keys: string[] | undefined): Promise<void> {
+    for (const key of keys ?? []) {
+      const [a, b] = key.split('+');
+      const unit = this.state.units.find((u) => u.characterId === a && u.isAlive())
+        ?? this.state.units.find((u) => u.characterId === b && u.isAlive());
+      if (!unit) continue;
+      playSfx(this, 'heal');
+      await floatText(this, unit.x, unit.y, `Laço ${shortName(a)} ♥ ${shortName(b)} pronto!`, '#ff9ec7', 15);
+    }
   }
 
   /** Coluna de luz, painel de atributos e a fala do herói para cada nível ganho. */
@@ -607,6 +627,7 @@ export class BattleScene extends Phaser.Scene {
     this.mapView.clearRanges();
     do {
       this.state.endPhase();
+      await this.announceBonds(this.state.bondsReadyAtPhaseEnd);
       this.refreshSprites();
       await this.announcePhase();
       await this.showTerrainHeals();
@@ -802,7 +823,7 @@ export class BattleScene extends Phaser.Scene {
   private showForecast(attacker: Unit, defender: Unit): void {
     const half = MAP_AREA.height / 2;
     const onTop = this.mapView.toScreen(attacker.position).y < half && this.mapView.toScreen(defender.position).y < half;
-    this.forecastPanel.show(forecast(this.state.map, attacker, defender), onTop);
+    this.forecastPanel.show(forecast(this.state.map, attacker, defender, attacker.position, this.state.support), onTop);
   }
 
   private refreshPanel(): void {

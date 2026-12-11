@@ -1,0 +1,202 @@
+import type { BondDef, DialogueLine, Mood } from './types';
+
+/** Atalho para escrever as conversas: [quem, humor, texto]; o primeiro fica à esquerda. */
+function talk(...lines: [string, Mood, string][]): DialogueLine[] {
+  const first = lines[0][0];
+  return lines.map(([speakerId, mood, text]) => ({ speakerId, side: speakerId === first ? 'left' : 'right', text, mood }));
+}
+
+/** Laços entre heróis: conversas de apoio C, B e A, vistas no acampamento. */
+export const BONDS: BondDef[] = [
+  {
+    a: 'aren', b: 'mira',
+    talks: [
+      talk(
+        ['mira', 'happy', 'Lembra do pomar do Hadric? Você caiu da macieira e jurou que foi um "pouso planejado".'],
+        ['aren', 'angry', 'Foi planejado! Eu só não planejei o galho quebrar.'],
+        ['mira', 'happy', 'E eu é que levei a bronca por você. Como sempre.'],
+        ['aren', 'happy', 'Então eu te devo uma maçã. Ou umas cem.'],
+      ),
+      talk(
+        ['aren', 'neutral', 'Mira... por que você virou mercenária? Antes você queria ser cartógrafa.'],
+        ['mira', 'sad', 'Meu pai deixou dívidas com gente que não aceita desculpa. Mapas não pagam isso. Espadas pagam.'],
+        ['aren', 'sad', 'Você nunca me contou.'],
+        ['mira', 'neutral', 'Você ia querer ajudar. E aí seriam duas pessoas devendo, em vez de uma.'],
+        ['aren', 'angry', 'Então a partir de hoje são duas. Não discute.'],
+      ),
+      talk(
+        ['mira', 'neutral', 'Aren. Seja lá no que você vai se transformar com essa Crista... herói, rei, lenda...'],
+        ['aren', 'surprised', '...Rei?'],
+        ['mira', 'happy', 'Força de expressão. Escuta: eu continuo sendo quem te puxa do rio quando você escorrega.'],
+        ['aren', 'happy', 'E eu continuo sendo quem cai da macieira por você.'],
+        ['mira', 'happy', 'Combinado. Mas a dívida das maçãs continua de pé.'],
+      ),
+    ],
+  },
+  {
+    a: 'aren', b: 'hadric',
+    talks: [
+      talk(
+        ['hadric', 'angry', 'Pés mais abertos, rapaz. Você segura a espada como quem segura um remo.'],
+        ['aren', 'sad', 'Eu passei a vida remando, Hadric.'],
+        ['hadric', 'happy', 'E agora vai passar o resto dela lutando. Outra vez. Do começo.'],
+      ),
+      talk(
+        ['aren', 'neutral', 'Por que você ficou tantos anos cuidando de um farol numa vila de pescadores?'],
+        ['hadric', 'neutral', 'Porque fiz um juramento a alguém que eu servia. Guardar a luz. E guardar o que ela protegia.'],
+        ['aren', 'surprised', 'O que ela protegia?'],
+        ['hadric', 'sad', 'Um dia eu te conto tudo. Hoje, basta saber que nunca me arrependi.'],
+      ),
+      talk(
+        ['hadric', 'neutral', 'Sabe o que faz um líder, Aren? Não é a espada nem o sangue.'],
+        ['aren', 'neutral', 'Então o quê?'],
+        ['hadric', 'neutral', 'É carregar os outros quando eles não conseguem andar. E deixar que te carreguem quando é a sua vez.'],
+        ['aren', 'happy', 'Você vem me carregando desde que eu era criança.'],
+        ['hadric', 'happy', 'E você está ficando pesado. Já era hora de andar sozinho. Mas eu fico por perto.'],
+      ),
+    ],
+  },
+  {
+    a: 'aren', b: 'kaira',
+    talks: [
+      talk(
+        ['kaira', 'angry', 'Me dá essa espada. Olha esse fio! Você anda cortando pedra com ela?'],
+        ['aren', 'surprised', 'Só bandidos... e um ou outro escudo.'],
+        ['kaira', 'angry', 'Escudo! Uma lâmina de rei, tratada como foice de capim. Senta. Eu amolo enquanto você escuta.'],
+      ),
+      talk(
+        ['aren', 'sad', 'Kaira, a sua forja... queimou naquela noite, não foi?'],
+        ['kaira', 'sad', 'Queimou. A bigorna do meu avô rachou no meio.'],
+        ['kaira', 'happy', 'Mas fogo é coisa de ferreira, garoto. A gente reconstrói. Mais quente, mais forte.'],
+        ['aren', 'happy', 'Quando tudo acabar, eu carrego as pedras.'],
+        ['kaira', 'happy', 'Vou cobrar. E vai ser de graça.'],
+      ),
+      talk(
+        ['kaira', 'neutral', 'Toma. Fiz no acampamento, com o resto do ferro dos portões que a gente rachou.'],
+        ['aren', 'surprised', 'Um anel? Tem a sua marca de ferreira.'],
+        ['kaira', 'happy', 'É pra lembrar que, rei ou vigia, você tem uma irmã mais velha que bate forte.'],
+        ['aren', 'happy', 'Nunca vou tirar.'],
+        ['kaira', 'angry', 'Acho bom. E se perder, eu forjo outro e te dou com o martelo junto.'],
+      ),
+    ],
+  },
+  {
+    a: 'hadric', b: 'brielle',
+    talks: [
+      talk(
+        ['brielle', 'neutral', 'Sir Hadric, como era meu pai quando jovem? Ele nunca fala de si mesmo.'],
+        ['hadric', 'happy', 'Gerold? Barulhento. Atrasado para tudo. E o primeiro a entrar em qualquer briga.'],
+        ['brielle', 'happy', 'Então eu puxei a ele em tudo, menos no atraso.'],
+      ),
+      talk(
+        ['hadric', 'neutral', 'Na ponte de Valmora, eu caí do cavalo com três lanças apontadas para mim.'],
+        ['brielle', 'surprised', 'E o que aconteceu?'],
+        ['hadric', 'happy', 'Seu pai voltou. Contra ordens, contra o bom senso. Voltou e me arrastou de lá pela capa.'],
+        ['brielle', 'sad', 'Ele nunca me contou isso.'],
+        ['hadric', 'neutral', 'Homens bons não contam as dívidas que os outros têm com eles. Eu conto por ele.'],
+      ),
+      talk(
+        ['brielle', 'neutral', 'Meu pai começou a me ensinar a Guarda do Farol. A patrulha caiu antes de ele terminar.'],
+        ['hadric', 'neutral', 'A Guarda do Farol... Faz vinte anos que não vejo alguém usá-la.'],
+        ['brielle', 'sad', 'O senhor me ensinaria o resto?'],
+        ['hadric', 'happy', 'Amanhã, antes do sol. E sem atraso, Ventor.'],
+        ['brielle', 'happy', 'Nunca, senhor.'],
+      ),
+    ],
+  },
+  {
+    a: 'lys', b: 'ilian',
+    talks: [
+      talk(
+        ['ilian', 'neutral', 'Vou rezar ao sol antes de dormir. Quer rezar comigo, Irmã Lys?'],
+        ['lys', 'sad', 'Eu... ainda não sei se tenho direito. Passei anos cantando para o sol morrer.'],
+        ['ilian', 'happy', 'O sol não guarda rancor. Ele nasce para todo mundo, até para quem não pediu.'],
+      ),
+      talk(
+        ['lys', 'neutral', 'O Salmo do Sono tem uma melodia bonita. Isso é o pior dele.'],
+        ['ilian', 'surprised', 'Você ainda lembra?'],
+        ['lys', 'neutral', 'Cada nota. Mas descobri que, cantada ao contrário, ela não faz dormir. Faz acordar.'],
+        ['ilian', 'happy', 'Então ensina pra mim. Vamos usar a música deles contra eles.'],
+      ),
+      talk(
+        ['ilian', 'happy', 'Terminei! A melodia do salmo ao contrário, com as palavras das orações do santuário.'],
+        ['lys', 'happy', 'É a primeira oração nova em cem anos, Ilian.'],
+        ['ilian', 'neutral', 'Precisa de um nome.'],
+        ['lys', 'neutral', '"Canto do Despertar." Para todos que a Ordem mandou dormir.'],
+        ['ilian', 'happy', 'Que o sol a ouça. E que ela chegue até a Capital.'],
+      ),
+    ],
+  },
+  {
+    a: 'mira', b: 'sorrel',
+    talks: [
+      talk(
+        ['sorrel', 'neutral', 'Pra ficar registrado: eram três moedas.'],
+        ['mira', 'angry', 'Cinco. Duas de juros pela vez que você me deixou presa numa carroça de nabos.'],
+        ['sorrel', 'happy', 'A carroça era o melhor esconderijo da cidade! Você saiu cheirando bem, até.'],
+      ),
+      talk(
+        ['mira', 'neutral', 'Sorrel... naquela noite no pântano, quando os guardas cercaram a gente. Você podia ter fugido sozinha.'],
+        ['sorrel', 'neutral', 'Podia.'],
+        ['mira', 'surprised', 'Por que não fugiu?'],
+        ['sorrel', 'sad', 'Porque você era a única pessoa do vale que não me olhava como ladra. Só como devedora.'],
+        ['mira', 'happy', 'É quase a mesma coisa.'],
+        ['sorrel', 'happy', 'Não é, não.'],
+      ),
+      talk(
+        ['sorrel', 'neutral', 'Toma. Uma adaga de Vessaria. Vale bem mais que cinco moedas.'],
+        ['mira', 'surprised', 'Você está... pagando uma dívida? Você está doente?'],
+        ['sorrel', 'happy', 'Estou zerando a conta. Pra começar outra: agora você me deve um favor.'],
+        ['mira', 'happy', 'Combinado, sócia. Mas nada de carroça de nabos.'],
+      ),
+    ],
+  },
+  {
+    a: 'wren', b: 'corvin',
+    talks: [
+      talk(
+        ['corvin', 'happy', 'Essas penas nas suas flechas! De que ave são? A curvatura é perfeita para a estabilidade do voo!'],
+        ['wren', 'neutral', '...Gavião.'],
+        ['corvin', 'happy', 'Fascinante! Posso medir? Posso pesar? Posso...'],
+        ['wren', 'angry', 'Não.'],
+      ),
+      talk(
+        ['corvin', 'happy', 'Tive uma ideia: uma ponta oca com pó de brasa. A flecha acerta e... bum!'],
+        ['wren', 'surprised', 'Bum?'],
+        ['corvin', 'sad', 'Um bum pequeno. Na maioria das vezes. Testei três ontem e só uma explodiu na minha mão.'],
+        ['wren', 'happy', '...Me dá uma. Eu atiro. Você fica longe.'],
+      ),
+      talk(
+        ['wren', 'sad', 'Minha família virou Esvaída quando a névoa subiu. Eu vi. Não pude fazer nada.'],
+        ['corvin', 'sad', 'Wren... eu sinto muito.'],
+        ['wren', 'neutral', 'Você estuda tudo. Acha que tem volta? Pra quem o Cinzento levou?'],
+        ['corvin', 'neutral', 'Não sei. Mas a mão do Aren queimou a névoa. Se a luz desfaz, talvez a luz também devolva.'],
+        ['corvin', 'happy', 'Eu prometo procurar. Com todo o cuidado. E sem nenhum bum.'],
+        ['wren', 'happy', '...Obrigada, Corvin.'],
+      ),
+    ],
+  },
+  {
+    a: 'kaira', b: 'corvin',
+    talks: [
+      talk(
+        ['kaira', 'angry', 'Corvin! Por que a minha bigorna de campanha está verde e fumegando?'],
+        ['corvin', 'surprised', 'Ah. Isso. Era o único metal frio o bastante para o meu experimento.'],
+        ['kaira', 'angry', 'Encosta de novo na minha bigorna e o experimento vai ser você.'],
+      ),
+      talk(
+        ['corvin', 'neutral', 'Kaira, e se você temperasse o aço com sal de brasa em vez de água?'],
+        ['kaira', 'neutral', 'Sal de brasa? ...O aço ficaria mais duro. E mais quebradiço, se errar a dose.'],
+        ['corvin', 'happy', 'Eu acerto a dose. Você acerta o martelo.'],
+        ['kaira', 'happy', 'Tá bom, alquimista. Mas se explodir, você limpa.'],
+      ),
+      talk(
+        ['kaira', 'surprised', 'Olha isso. Não lascou. Nem com o machado inteiro em cima.'],
+        ['corvin', 'happy', 'Aço de brasa! O primeiro em séculos! Precisamos de um nome melhor. "Liga Ash-Forjaluz"?'],
+        ['kaira', 'happy', '"Aço Forjaluz-Ash." Eu bati mais.'],
+        ['corvin', 'happy', 'Justo. Sócios?'],
+        ['kaira', 'happy', 'Sócios. Mas a bigorna continua sendo minha.'],
+      ),
+    ],
+  },
+];

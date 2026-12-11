@@ -24,7 +24,7 @@ export const AI_WEIGHTS = {
 
 /** Pontua atacar `target` estando em `from`. Maior é melhor. */
 export function scoreAttack(state: BattleState, unit: Unit, from: Point, target: Unit): number {
-  const f = forecast(state.map, unit, target, from);
+  const f = forecast(state.map, unit, target, from, state.support);
   const a = f.attackerStats;
   const d = f.defenderStats;
   const expected = (a.hit / 100) * a.damage * a.strikes;

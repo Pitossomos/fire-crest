@@ -3,6 +3,10 @@ import type { BattleMap } from './battle-map';
 import { type Point, manhattan } from './grid';
 import type { Rng } from './rng';
 import type { Unit } from './unit';
+import { type CombatBonus, NO_BONUS } from './bonds';
+
+/** Bônus de apoio (laços) de uma unidade estando num tile. */
+export type SupportFn = (unit: Unit, at: Point) => CombatBonus;
 
 /** Ataca duas vezes quem tiver VEL ≥ VEL do alvo + este valor. */
 export const DOUBLE_ATTACK_SPEED = 4;
@@ -52,22 +56,27 @@ export interface Forecast {
   defender: Unit;
   attackerStats: StrikeStats;
   defenderStats: StrikeStats;
+  /** Bônus de laço de cada lado (parceiro adjacente). */
+  attackerBonus: CombatBonus;
+  defenderBonus: CombatBonus;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-/** Dano, acerto e crítico de `a` contra `d`, com `d` sobre `dTerrain`. */
-export function strikeStats(a: Unit, d: Unit, dTerrain: TerrainDef): Omit<StrikeStats, 'strikes'> {
+/** Dano, acerto e crítico de `a` contra `d`, com `d` sobre `dTerrain` (e os bônus de laço de cada um). */
+export function strikeStats(
+  a: Unit, d: Unit, dTerrain: TerrainDef, aBonus: CombatBonus = NO_BONUS, dBonus: CombatBonus = NO_BONUS,
+): Omit<StrikeStats, 'strikes'> {
   const tri = weaponTriangle(a.weapon.type, d.weapon.type);
   const w = a.weapon;
   const might = w.might * (isEffective(a, d) ? EFFECTIVE_MULTIPLIER : 1);
   const power = (w.magic ? a.stats.mag : a.stats.str) + might + tri * TRIANGLE_DAMAGE;
   const guard = (w.magic ? d.stats.res : d.stats.def) + dTerrain.def;
   const damage = Math.max(0, power - guard);
-  const accuracy = w.hit + a.stats.skl * 2 + Math.floor(a.stats.lck / 2) + tri * TRIANGLE_HIT;
-  const avoid = d.stats.spd * 2 + d.stats.lck + dTerrain.avoid;
+  const accuracy = w.hit + a.stats.skl * 2 + Math.floor(a.stats.lck / 2) + tri * TRIANGLE_HIT + aBonus.hit;
+  const avoid = d.stats.spd * 2 + d.stats.lck + dTerrain.avoid + dBonus.avoid;
   const hit = clamp(accuracy - avoid, 0, 100);
-  const crit = clamp(w.crit + Math.floor(a.stats.skl / 2) - d.stats.lck, 0, 100);
+  const crit = clamp(w.crit + Math.floor(a.stats.skl / 2) - d.stats.lck + aBonus.crit, 0, 100);
   return { damage, hit, crit };
 }
 
@@ -75,11 +84,15 @@ export function strikeStats(a: Unit, d: Unit, dTerrain: TerrainDef): Omit<Strike
  * Previsão de combate com o atacante em `from` (padrão: posição atual)
  * e o defensor na posição atual.
  */
-export function forecast(map: BattleMap, attacker: Unit, defender: Unit, from: Point = attacker.position): Forecast {
+export function forecast(
+  map: BattleMap, attacker: Unit, defender: Unit, from: Point = attacker.position, support?: SupportFn,
+): Forecast {
   const aTerrain = map.terrainAt(from);
   const dTerrain = map.terrainAt(defender.position);
-  const a = strikeStats(attacker, defender, dTerrain);
-  const d = strikeStats(defender, attacker, aTerrain);
+  const aBonus = support?.(attacker, from) ?? NO_BONUS;
+  const dBonus = support?.(defender, defender.position) ?? NO_BONUS;
+  const a = strikeStats(attacker, defender, dTerrain, aBonus, dBonus);
+  const d = strikeStats(defender, attacker, aTerrain, dBonus, aBonus);
   const aCan = canAttackWith(attacker) && inWeaponRange(attacker, from, defender.position);
   const dCan = canAttackWith(defender) && inWeaponRange(defender, defender.position, from);
   const aDouble = attacker.stats.spd >= defender.stats.spd + DOUBLE_ATTACK_SPEED;
@@ -89,6 +102,8 @@ export function forecast(map: BattleMap, attacker: Unit, defender: Unit, from: P
     defender,
     attackerStats: { ...a, strikes: aCan ? (aDouble ? 2 : 1) : 0 },
     defenderStats: { ...d, strikes: dCan ? (dDouble ? 2 : 1) : 0 },
+    attackerBonus: aBonus,
+    defenderBonus: dBonus,
   };
 }
 
@@ -112,8 +127,8 @@ export interface CombatResult {
  * Resolve o combate e aplica o dano. Ordem: atacante, contra-ataque,
  * segundo golpe de quem dobra. Para assim que alguém cai.
  */
-export function resolveCombat(map: BattleMap, attacker: Unit, defender: Unit, rng: Rng): CombatResult {
-  const f = forecast(map, attacker, defender);
+export function resolveCombat(map: BattleMap, attacker: Unit, defender: Unit, rng: Rng, support?: SupportFn): CombatResult {
+  const f = forecast(map, attacker, defender, attacker.position, support);
   const order: [Unit, Unit, StrikeStats][] = [];
   if (f.attackerStats.strikes > 0) order.push([attacker, defender, f.attackerStats]);
   if (f.defenderStats.strikes > 0) order.push([defender, attacker, f.defenderStats]);

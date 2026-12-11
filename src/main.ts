@@ -5,6 +5,8 @@ import { BattleScene } from './scenes/BattleScene';
 import { DialogueScene } from './scenes/DialogueScene';
 import { ResultScene } from './scenes/ResultScene';
 import { PartyScene } from './scenes/PartyScene';
+import { CampScene } from './scenes/CampScene';
+import { JourneyScene } from './scenes/JourneyScene';
 import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCALE, TILE, VIEW, ZOOM_LEVELS } from './render/layout';
 import { ScreenManager } from './render/screen';
 import { detectTouch, installTouchControls, placeControls, positionTouchControls } from './ui/touch-controls';
@@ -33,7 +35,7 @@ const game = new Phaser.Game({
   backgroundColor: COLORS.background,
   pixelArt: true,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  scene: [BootScene, TitleScene, BattleScene, DialogueScene, ResultScene, PartyScene],
+  scene: [BootScene, TitleScene, BattleScene, ResultScene, PartyScene, CampScene, JourneyScene, DialogueScene],
 });
 screen.attach(game);
 

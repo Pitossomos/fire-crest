@@ -7,7 +7,7 @@ import type { SaveData } from '../data/types';
 import { COLORS, CONTENT, FONT_TITLE, FONT_UI, GAME_HEIGHT, GAME_WIDTH, fs, fsize } from '../render/layout';
 import { TextMenu, type TextMenuOption } from '../render/TextMenu';
 import { writeSave } from '../save/save';
-import type { PartyData, ResultData } from './scene-data';
+import type { CampData, PartyData, ResultData } from './scene-data';
 
 export type { ResultData } from './scene-data';
 
@@ -72,9 +72,9 @@ export class ResultScene extends Phaser.Scene {
     const options: TextMenuOption[] = [];
     const nextChapter = chapterDone ? startNextChapter(save, DB) : undefined;
     if (victory && !chapterDone) {
-      options.push({ id: 'next', label: `Próxima fase: ${DB.stages[currentStageId(save, DB)!]?.name ?? '—'}` });
+      options.push({ id: 'next', label: `Acampar e seguir: ${DB.stages[currentStageId(save, DB)!]?.name ?? '—'}` });
     } else if (nextChapter) {
-      options.push({ id: 'chapter', label: `Próximo capítulo: ${DB.chapters[nextChapter.chapterId].name}` });
+      options.push({ id: 'chapter', label: `Acampar e seguir: ${DB.chapters[nextChapter.chapterId].name}` });
     }
     if (!victory) options.push({ id: 'retry', label: 'Tentar de novo' });
     if (victory) {
@@ -94,7 +94,11 @@ export class ResultScene extends Phaser.Scene {
       }
       if (id === 'chapter' && nextChapter) {
         writeSave(nextChapter);
-        this.go(() => this.scene.start('Battle', { save: nextChapter }));
+        this.go(() => this.scene.start('Camp', { save: nextChapter } satisfies CampData));
+        return;
+      }
+      if (id === 'next') {
+        this.go(() => this.scene.start('Camp', { save } satisfies CampData));
         return;
       }
       if (id === 'title') {

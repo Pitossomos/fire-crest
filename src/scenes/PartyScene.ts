@@ -11,7 +11,7 @@ import { COLORS, CONTENT, FONT_TITLE, FONT_UI, GAME_HEIGHT, GAME_WIDTH, fs, fsiz
 import { TextMenu, type TextMenuOption } from '../render/TextMenu';
 import { playSfx } from '../render/sfx';
 import { writeSave } from '../save/save';
-import type { PartyData, ResultData } from './scene-data';
+import type { CampData, PartyData, ResultData } from './scene-data';
 
 /** Geometria da tela: menu à esquerda e detalhes à direita, ou empilhados no retrato. */
 interface PartyGeometry {
@@ -56,7 +56,8 @@ export class PartyScene extends Phaser.Scene {
   /** Passo atual (lido por testes de ponta a ponta). */
   step = 'hero';
   private save!: SaveData;
-  private result!: ResultData;
+  private result?: ResultData;
+  private returnTo?: 'camp';
   private details!: Phaser.GameObjects.Text;
   private portrait?: Phaser.GameObjects.Image;
   private convoyText!: Phaser.GameObjects.Text;
@@ -82,6 +83,7 @@ export class PartyScene extends Phaser.Scene {
     const cx = CONTENT.x + CONTENT.width / 2;
     this.save = data.save;
     this.result = data.result;
+    this.returnTo = data.returnTo;
     this.cameras.main.fadeIn(200);
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x15111b).setOrigin(0);
     this.add.rectangle(geo.panelX - 16, geo.panelY - 12, geo.panelW + 32, geo.panelH, COLORS.panel, 1).setOrigin(0).setStrokeStyle(2, COLORS.panelBorder);
@@ -370,7 +372,8 @@ export class PartyScene extends Phaser.Scene {
     writeSave(this.save);
     this.cameras.main.fadeOut(200);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-      this.scene.start('Result', { ...this.result, save: this.save, message: undefined, fromParty: true } satisfies ResultData);
+      if (this.returnTo === 'camp' || !this.result) this.scene.start('Camp', { save: this.save } satisfies CampData);
+      else this.scene.start('Result', { ...this.result, save: this.save, message: undefined, fromParty: true } satisfies ResultData);
     });
   }
 }

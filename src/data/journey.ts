@@ -1,0 +1,22 @@
+import type { JourneyNode } from './types';
+
+/**
+ * Pontos do mapa da jornada (coordenadas relativas, 0 a 1). O vale de
+ * Brasalva fica ao norte, na costa; o caminho desce até Vessaria, ao sul,
+ * e a Capital espera a oeste.
+ */
+export const JOURNEY: JourneyNode[] = [
+  { stageId: 'c1s1', x: 0.78, y: 0.13, place: 'Brasalva' },
+  { stageId: 'c1s2', x: 0.62, y: 0.21, place: 'Ponte de Thornmere' },
+  { stageId: 'c1s3', x: 0.44, y: 0.16, place: 'Bosque dos Sussurros' },
+  { stageId: 'c1s4', x: 0.48, y: 0.33, place: 'Cinzaforte' },
+  { stageId: 'c1s5', x: 0.85, y: 0.07, place: 'Farol de Brasalva' },
+  { stageId: 'c2s1', x: 0.7, y: 0.46, place: 'Estrada do Rei' },
+  { stageId: 'c2s2', x: 0.53, y: 0.58, place: 'Pântano de Vessa' },
+  { stageId: 'c2s3', x: 0.4, y: 0.71, place: 'Muralhas de Vessaria' },
+  { stageId: 'c2s4', x: 0.33, y: 0.79, place: 'Becos de Vessaria' },
+  { stageId: 'c2s5', x: 0.25, y: 0.88, place: 'Catedral do Ocaso' },
+];
+
+/** Destino ainda não visitado, mostrado no mapa como mistério. */
+export const JOURNEY_HORIZON = { x: 0.13, y: 0.55, place: 'Capital de Solmarch' };

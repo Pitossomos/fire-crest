@@ -31,6 +31,15 @@ erDiagram
     list death "string[]"
     list retreat "string[]"
   }
+  BondDef {
+    string a FK "-> CharacterDef"
+    string b FK "-> CharacterDef"
+    list talks "DialogueLine[][]"
+  }
+  BondState {
+    number points
+    number rank
+  }
   BossTalk {
     string bossId FK "-> CharacterDef"
     string heroId FK "-> CharacterDef; opcional"
@@ -43,6 +52,11 @@ erDiagram
     string weaponId FK "-> WeaponDef; opcional"
     string armorId FK "-> ArmorDef; opcional"
     string text "opcional"
+  }
+  CampTalk {
+    string characterId FK "-> CharacterDef"
+    CampSegment segment
+    list lines "DialogueLine[]"
   }
   ChapterDef {
     string id PK
@@ -117,6 +131,12 @@ erDiagram
     number heal
     number uses
   }
+  JourneyNode {
+    string stageId FK "-> StageDef"
+    number x
+    number y
+    string place
+  }
   MapDef {
     list rows "string[]"
     map legend FK "-> TerrainDef"
@@ -163,6 +183,7 @@ erDiagram
     number nextStageIndex
     list roster "RosterEntry[]"
     Convoy convoy
+    map bonds "opcional; Record<string, BondState>"
   }
   StageDef {
     string id PK
@@ -216,12 +237,16 @@ erDiagram
     list effective FK "-> ClassDef; opcional"
   }
   BattleQuotes }o--|| CharacterDef : "characterId"
+  BondDef }o--|| CharacterDef : "a"
+  BondDef }o--|| CharacterDef : "b"
   BossTalk ||--o{ DialogueLine : "lines"
   BossTalk }o--o| CharacterDef : "heroId"
   BossTalk }o--|| CharacterDef : "bossId"
   CacheDef }o--o| ArmorDef : "armorId"
   CacheDef }o--o| ItemDef : "itemId"
   CacheDef }o--o| WeaponDef : "weaponId"
+  CampTalk ||--o{ DialogueLine : "lines"
+  CampTalk }o--|| CharacterDef : "characterId"
   ChapterDef ||--o{ PremadeMember : "premade"
   ChapterDef }o--o{ StageDef : "stageIds"
   ChapterDef }o--o| ChapterDef : "nextChapterId"
@@ -241,6 +266,7 @@ erDiagram
   EventTrigger }o--o| CharacterDef : "recruitId"
   EventTrigger }o--o| CharacterDef : "unitId"
   InventorySlot }o--|| ItemDef : "itemId"
+  JourneyNode }o--|| StageDef : "stageId"
   MapDef }o--o{ TerrainDef : "legend"
   ObjectiveDef }o--o| CharacterDef : "targetId"
   PremadeMember }o--|| CharacterDef : "characterId"
@@ -273,8 +299,11 @@ erDiagram
 |---|---|---|
 | `ArmorDef` | Armadura: um espaço por herói; bônus somados aos atributos. | `src/data/types.ts` |
 | `BattleQuotes` | Falas curtas de batalha de um herói, por momento. | `src/data/types.ts` |
+| `BondDef` | Laço entre dois heróis: conversas de apoio C, B e A. | `src/data/types.ts` |
+| `BondState` | Progresso salvo de um laço. | `src/data/types.ts` |
 | `BossTalk` | Diálogo no primeiro combate entre um herói e um inimigo nomeado. | `src/data/types.ts` |
 | `CacheDef` | Esconderijo numa construção: o que se acha ao investigar o tile. | `src/data/types.ts` |
+| `CampTalk` | Fala de um herói no acampamento, conforme o trecho da campanha. | `src/data/types.ts` |
 | `ChapterDef` | Capítulo da campanha. | `src/data/types.ts` |
 | `CharacterDef` | Personagem nomeado (jogável ou chefe). | `src/data/types.ts` |
 | `ClassDef` | Classe de unidade: atributos-base, crescimento e armas permitidas. | `src/data/types.ts` |
@@ -283,6 +312,7 @@ erDiagram
 | `EventTrigger` | Evento disparado durante a batalha. | `src/data/types.ts` |
 | `InventorySlot` | Item no inventário de uma unidade, com os usos restantes. | `src/data/types.ts` |
 | `ItemDef` | Item consumível (ex.: Poção). | `src/data/types.ts` |
+| `JourneyNode` | Ponto do mapa da jornada (uma fase, num lugar do continente). | `src/data/types.ts` |
 | `MapDef` | Mapa de uma fase em texto: cada caractere é um terreno. | `src/data/types.ts` |
 | `ObjectiveDef` | Condição de vitória de uma fase. | `src/data/types.ts` |
 | `PortraitLook` | Aparência do retrato de um personagem (desenhado proceduralmente). | `src/data/types.ts` |

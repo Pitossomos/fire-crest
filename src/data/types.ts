@@ -316,6 +316,41 @@ export interface Convoy {
   armors: Ref<ArmorDef>[];
 }
 
+/** @entity Laço entre dois heróis: conversas de apoio C, B e A. */
+export interface BondDef {
+  a: Ref<CharacterDef>;
+  b: Ref<CharacterDef>;
+  /** Conversas na ordem C, B, A. */
+  talks: DialogueLine[][];
+}
+
+/** @entity Progresso salvo de um laço. */
+export interface BondState {
+  /** Pontos acumulados lutando juntos. */
+  points: number;
+  /** Conversas já vistas (0 a 3): é o nível que dá bônus. */
+  rank: number;
+}
+
+/** Trecho da campanha para as falas do acampamento. */
+export type CampSegment = 'c1a' | 'c1b' | 'c2a' | 'c2b';
+
+/** @entity Fala de um herói no acampamento, conforme o trecho da campanha. */
+export interface CampTalk {
+  characterId: Ref<CharacterDef>;
+  segment: CampSegment;
+  lines: DialogueLine[];
+}
+
+/** @entity Ponto do mapa da jornada (uma fase, num lugar do continente). */
+export interface JourneyNode {
+  stageId: Ref<StageDef>;
+  /** Posição relativa no mapa (0 a 1). */
+  x: number;
+  y: number;
+  place: string;
+}
+
 /** @entity Save do jogo (localStorage). */
 export interface SaveData {
   version: number;
@@ -325,4 +360,6 @@ export interface SaveData {
   roster: RosterEntry[];
   /** Baú do grupo. */
   convoy: Convoy;
+  /** Laços entre heróis, pela chave "a+b" (ids em ordem alfabética). Ausente em saves antigos. */
+  bonds?: Record<string, BondState>;
 }

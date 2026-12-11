@@ -44,6 +44,8 @@ Os **Capítulos 1 (Brasas no Vale) e 2 (O Caminho dos Faróis)** estão completo
 - diálogos com retratos de busto expressivos (piscam e falam), falas de batalha de cada herói e diálogos com os chefes;
 - mapa vivo: água e árvores animadas, unidades respirando, nuvens, fumaça e fases de aurora, entardecer e noite;
 - golpes com peso: faíscas, tremor de tela, faixa de crítico e unidades que se desfazem em pixels;
+- laços entre heróis: lutar lado a lado libera conversas de apoio (C, B, A) e dá bônus em combate;
+- acampamento entre as fases, com fogueira, conversas e gerência do time, e um mapa da jornada em pergaminho mostrando o caminho percorrido;
 - campanha com save automático entre fases e capítulos, nos modos **Clássico** (permadeath) e **Casual**;
 - promoção de classe no nível 5, com dois caminhos à escolha no tier 3 (20 classes mestras); unidades montadas e mapas grandes com câmera (Capítulo 2);
 - investigar casas, fortalezas e ruínas em busca de itens, armas e armaduras, e gerenciar o time entre as fases (trocar itens, baú do grupo, equipar armas e armaduras, promover);

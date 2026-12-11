@@ -41,6 +41,36 @@ const battle = () => page.evaluate(() => {
   const aren = b.units.find((u) => u.characterId === 'aren');
   return { mode: s.mode, turn: b.turn, phase: b.phase, outcome: s.outcome, aren: { x: aren.x, y: aren.y, acted: aren.hasActed, exp: aren.exp, level: aren.level } };
 });
+/** Escolhe uma opção de um TextMenu da cena (↓ até destacar, depois Enter). */
+const pickIn = async (sceneKey, optionId, pg = page) => {
+  // ↓ até a opção ficar destacada (o menu pula as opções desabilitadas).
+  for (let i = 0; i < 16; i++) {
+    const st = await pg.evaluate(({ k, id }) => {
+      const m = window.__FIRE_CREST__.scene.getScene(k).menu;
+      const o = m?.options.find((x) => x.id === id);
+      return { exists: !!o, enabled: o ? o.enabled !== false : false, selected: m?.selectedId };
+    }, { k: sceneKey, id: optionId });
+    if (!st.exists || !st.enabled) { fail(`opção ${st.exists ? 'desabilitada' : 'ausente'} em ${sceneKey}: ${optionId}`); return; }
+    if (st.selected === optionId) break;
+    await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(50);
+  }
+  await pg.keyboard.press('Enter'); await pg.waitForTimeout(350);
+};
+/** Espera o menu do acampamento ficar pronto (depois de fades e diálogos). */
+const campReady = (pg = page) => pg.waitForFunction(() => {
+  const g = window.__FIRE_CREST__;
+  return g.scene.isActive('Camp') && !g.scene.isActive('Dialogue') && !!g.scene.getScene('Camp').menu;
+}, null, { timeout: 15000 });
+/** Acampamento → "Seguir viagem" → mapa da jornada → (Enter) batalha. */
+async function campToBattle(label, pg = page) {
+  await campReady(pg).catch(() => fail(`esperava o acampamento (${label})`));
+  await pg.waitForTimeout(400);
+  await pickIn('Camp', 'travel', pg);
+  await pg.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 10000 })
+    .catch(() => fail(`esperava o mapa da jornada (${label})`));
+  await pg.waitForTimeout(500);
+  await pg.keyboard.press('Enter');
+}
 const musicNow = () => page.evaluate(() => window.__FIRE_CREST_MUSIC__?.current);
 const idle = () => window.__FIRE_CREST__?.scene.isActive('Battle')
   && window.__FIRE_CREST__.scene.getScene('Battle').mode === 'idle'
@@ -52,6 +82,13 @@ await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'))
 await page.waitForTimeout(600);
 await shot('01-title');
 if (await page.evaluate(() => window.__FIRE_CREST_MUSIC__?.current) !== 'title') fail('esperava o tema do título tocando');
+await press('Enter', 200);
+
+// --- Mapa da jornada antes da primeira fase ---
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 5000 }).catch(() => fail('Novo jogo deveria abrir o mapa da jornada'));
+await page.waitForTimeout(700);
+await shot('01b-journey');
+if (await musicNow() !== 'journey') fail(`esperava a música da jornada, veio ${await musicNow()}`);
 await press('Enter', 200);
 
 // --- Diálogo de abertura (M4) ---
@@ -195,7 +232,26 @@ if (!s.outcome) {
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('fire-crest-save-v1')));
   if (saved?.nextStageIndex !== 1) fail(`save deveria apontar para a Fase 2, veio ${saved?.nextStageIndex}`);
   const arenLevel = saved.roster.find((r) => r.characterId === 'aren').level;
-  await press('Enter', 600); // Próxima fase
+  await press('Enter', 600); // Acampar e seguir
+  // --- Acampamento: conversar e seguir viagem ---
+  await campReady().catch(() => fail('a vitória deveria levar ao acampamento'));
+  await page.waitForTimeout(500);
+  await shot('12b-camp');
+  if (await musicNow() !== 'camp') fail(`esperava a música do acampamento, veio ${await musicNow()}`);
+  const campOptions = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Camp').menu.options.map((o) => o.id));
+  if (campOptions.join(',') !== 'talk,bonds,party,travel,title') fail(`menu do acampamento inesperado: ${campOptions}`);
+  await pickIn('Camp', 'talk');
+  await pickIn('Camp', 'mira');
+  await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 3000 }).catch(() => fail('conversar deveria abrir um diálogo'));
+  await page.waitForTimeout(600);
+  await shot('12c-camp-talk');
+  await press('Escape', 300);
+  await campReady();
+  if ((await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Camp').step)) !== 'talk') fail('depois da conversa deveria voltar à lista de heróis');
+  await pickIn('Camp', 'back');
+  await campToBattle('Fase 2');
+  await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Battle'), null, { timeout: 8000 }).catch(() => {});
+  await shot('12d-journey-to-battle');
   await until(idle, null, 20000, 'Fase 2 pronta');
   const s2 = await page.evaluate(() => {
     const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
@@ -346,20 +402,6 @@ const resultOptions = await page.evaluate(() => window.__FIRE_CREST__.scene.getS
 if (!resultOptions.includes('manage')) fail(`esperava "Gerenciar time" na tela de resultado: ${resultOptions}`);
 if (!resultOptions.includes('promote')) fail(`esperava "Promover heróis" na tela de resultado (nível ≥ 5): ${resultOptions}`);
 await shot('20-c2-result');
-const pickIn = async (sceneKey, optionId) => {
-  // ↓ até a opção ficar destacada (o menu pula as opções desabilitadas).
-  for (let i = 0; i < 16; i++) {
-    const st = await page.evaluate(({ k, id }) => {
-      const m = window.__FIRE_CREST__.scene.getScene(k).menu;
-      const o = m.options.find((x) => x.id === id);
-      return { exists: !!o, enabled: o ? o.enabled !== false : false, selected: m.selectedId };
-    }, { k: sceneKey, id: optionId });
-    if (!st.exists || !st.enabled) { fail(`opção ${st.exists ? 'desabilitada' : 'ausente'} em ${sceneKey}: ${optionId}`); return; }
-    if (st.selected === optionId) break;
-    await press('ArrowDown', 50);
-  }
-  await press('Enter', 350);
-};
 const pickResult = (id) => pickIn('Result', id);
 const savedNow = () => page.evaluate(() => JSON.parse(localStorage.getItem('fire-crest-save-v1')));
 const partyStep = () => page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Party').step);
@@ -408,6 +450,7 @@ await pickIn('Party', 'exit');
 await until(() => window.__FIRE_CREST__.scene.isActive('Result'), null, 10000, 'volta ao resultado');
 await page.waitForTimeout(400);
 await pickResult('next');
+await campToBattle('Cap. 2, Fase 2');
 await until(idle, null, 20000, 'Cap. 2, Fase 2 pronta');
 const s22 = await page.evaluate(() => {
   const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
@@ -431,6 +474,7 @@ const contLabel = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene
 if (!/Cap\. 2, Fase 1/.test(contLabel)) fail(`"Continuar" deveria levar ao Cap. 2: ${contLabel}`);
 await shot('24-title-c2');
 await press('Enter', 300);
+await campToBattle('Continuar do Cap. 1');
 await until(idle, null, 20000, 'Cap. 2 pelo Continuar');
 const fromSave = await page.evaluate(() => {
   const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
@@ -453,6 +497,7 @@ await page.goto(url);
 await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
 await page.waitForTimeout(500);
 await press('Enter', 300);
+await campToBattle('tier 3');
 await until(idle, null, 20000, 'Cap. 2, Fase 2 pelo Continuar');
 await page.evaluate(() => {
   const sc = window.__FIRE_CREST__.scene.getScene('Battle');
@@ -474,6 +519,45 @@ await page.waitForTimeout(200);
 await shot('23b-tier3-path');
 saved = await savedNow();
 if (saved.roster.find((r) => r.characterId === 'aren').classId !== 'crest_avatar') fail('Aren deveria ser Avatar da Crista');
+
+// --- Laços: conversa liberada vista no acampamento sobe o nível ---
+const bondSave = (pg) => pg.evaluate(() => {
+  const roster = ['aren', 'mira', 'hadric', 'kaira', 'brielle'].map((id) => ({
+    characterId: id, level: 6, exp: 0, weaponId: id === 'hadric' || id === 'brielle' ? 'iron_lance' : id === 'kaira' ? 'iron_axe' : 'iron_sword',
+    stats: { hp: 30, str: 9, mag: 1, skl: 9, spd: 9, lck: 6, def: 7, res: 3 }, items: [], alive: true,
+  }));
+  localStorage.setItem('fire-crest-save-v1', JSON.stringify({
+    version: 4, mode: 'classic', chapterId: 'c2', nextStageIndex: 3, roster, convoy: { items: [], weapons: [], armors: [] },
+    bonds: { 'aren+mira': { points: 9, rank: 0 }, 'aren+hadric': { points: 2, rank: 0 } },
+  }));
+});
+await bondSave(page);
+await page.goto(url);
+await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
+await page.waitForTimeout(500);
+await press('Enter', 300);
+await campReady().catch(() => fail('Continuar com time deveria abrir o acampamento'));
+await page.waitForTimeout(500);
+const bondsLabel = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Camp').menu.options.find((o) => o.id === 'bonds').label);
+if (!/1 pronto/.test(bondsLabel)) fail(`esperava 1 laço pronto: ${bondsLabel}`);
+await shot('24c-camp-bonds');
+await pickIn('Camp', 'bonds');
+await pickIn('Camp', 'aren+mira');
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 3000 }).catch(() => fail('o laço deveria abrir a conversa'));
+await page.waitForTimeout(600);
+await shot('24d-bond-talk');
+await press('Escape', 400);
+await campReady();
+saved = await savedNow();
+if (saved.bonds?.['aren+mira']?.rank !== 1) fail(`o laço Aren ♥ Mira deveria subir para C: ${JSON.stringify(saved.bonds)}`);
+await page.waitForTimeout(300);
+await shot('24e-bond-done');
+// Time e comboio pelo acampamento volta ao acampamento
+await pickIn('Camp', 'party');
+await until(() => window.__FIRE_CREST__.scene.isActive('Party'), null, 10000, 'time pelo acampamento');
+await page.waitForTimeout(300);
+await pickIn('Party', 'exit');
+await campReady().catch(() => fail('sair do time deveria voltar ao acampamento'));
 
 // --- Regressão: clique na ponta da linha do menu de ações com a câmera rolada (Cap. 2) ---
 await page.goto(`${url}/?stage=c2s4&seed=5`);
@@ -523,7 +607,10 @@ const padVisible = await mpage.locator('#touch-controls [data-key="confirm"]').i
 if (!padVisible) fail('os botões virtuais deveriam aparecer no celular');
 await mpage.screenshot({ path: join(shots, '25-mobile-title.png') });
 await tap('confirm', 600); // Novo jogo
-await mpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 8000 }).catch(() => fail('Enter virtual deveria iniciar o jogo'));
+await mpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 5000 }).catch(() => fail('Enter virtual deveria abrir a jornada'));
+await mpage.waitForTimeout(500);
+await mpage.screenshot({ path: join(shots, '25b-mobile-journey.png') });
+await mpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 8000 }).catch(() => fail('a jornada deveria seguir para a batalha'));
 await mpage.screenshot({ path: join(shots, '26-mobile-dialogue.png') });
 for (let i = 0; i < 20; i++) {
   const st = await mpage.evaluate(() => ({ d: window.__FIRE_CREST__.scene.isActive('Dialogue'), m: window.__FIRE_CREST__.scene.getScene('Battle')?.mode, a: window.__FIRE_CREST__.scene.isActive('Battle') }));
@@ -545,6 +632,15 @@ await mpage.screenshot({ path: join(shots, '27-mobile-selected.png') });
 await tap('cancel');
 const backMode = await mpage.evaluate(() => window.__FIRE_CREST__.scene.getScene('Battle').mode);
 if (backMode !== 'idle') fail(`Voltar virtual deveria cancelar a seleção (modo ${backMode})`);
+// Acampamento na paisagem do celular
+await bondSave(mpage);
+await mpage.goto(url);
+await mpage.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
+await mpage.waitForTimeout(500);
+await tap('confirm', 600);
+await campReady(mpage).catch(() => fail('[celular] Continuar deveria abrir o acampamento'));
+await mpage.waitForTimeout(500);
+await mpage.screenshot({ path: join(shots, '27b-mobile-camp.png') });
 await phone.close();
 
 // --- Celular em pé: resolução em retrato, toque no mapa, girar, zoom e preferência fixa ---
@@ -575,6 +671,20 @@ const view = () => tpage.evaluate(() => {
     turn: b?.battle?.turn, units: b?.battle?.units.filter((u) => u.isAlive()).length, cursor: b ? { ...b.cursor } : null,
   };
 });
+// Acampamento e jornada em pé
+await tpage.goto(url);
+await bondSave(tpage);
+await tpage.goto(url);
+await tpage.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
+await tpage.waitForTimeout(500);
+await tpage.keyboard.press('Enter');
+await campReady(tpage).catch(() => fail('[retrato] Continuar deveria abrir o acampamento'));
+await tpage.waitForTimeout(500);
+await tshot('27c-portrait-camp');
+await pickIn('Camp', 'travel', tpage);
+await tpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 8000 }).catch(() => fail('[retrato] esperava a jornada'));
+await tpage.waitForTimeout(1800);
+await tshot('27d-portrait-journey');
 await tpage.goto(`${url}/?stage=c1s1&seed=1`);
 await tpage.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Battle'));
 await tIdle('Fase 1 no retrato');

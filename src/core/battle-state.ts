@@ -1,4 +1,4 @@
-import type { CacheDef, Faction, InventorySlot, StageDef, UnitPlacement } from '../data/types';
+import type { BondState, CacheDef, Faction, InventorySlot, StageDef, UnitPlacement } from '../data/types';
 import { lookup } from '../data';
 import { MAX_ITEMS } from './party';
 import type { GameDatabase } from '../data';
@@ -8,7 +8,8 @@ import { PHASE_ORDER } from './faction';
 import { Unit } from './unit';
 import { createUnit } from './unit-factory';
 import { type ReachNode, attackTiles, buildPath, computeReach, movementTiles } from './pathfinding';
-import { type CombatResult, canAttackWith, inWeaponRange, resolveCombat } from './combat';
+import { type CombatResult, type SupportFn, canAttackWith, inWeaponRange, resolveCombat } from './combat';
+import { BondTracker, bondBonus } from './bonds';
 import { HEAL_EXP, type LevelUp, combatExp, gainExp } from './leveling';
 import { areHostile } from './faction';
 import { Rng } from './rng';
@@ -18,6 +19,8 @@ export interface BattleOptions {
   seed?: number;
   /** Unidades já montadas (campanha); padrão: criadas a partir da fase. */
   units?: Unit[];
+  /** Laços salvos (dão bônus de combate e acumulam pontos). */
+  bonds?: Record<string, BondState>;
 }
 
 /** EXP ganha por uma unidade numa ação. */
@@ -36,6 +39,8 @@ export interface TerrainHeal {
 export interface HealOutcome {
   amount: number;
   exp?: ExpGain;
+  /** Laços que acabaram de liberar uma conversa. */
+  bondsReady?: string[];
 }
 
 /** O que o grupo achou investigando nesta fase (vai para o save na vitória). */
@@ -69,6 +74,8 @@ const EMPTY_LINES = [
 export interface AttackOutcome {
   result: CombatResult;
   exp: ExpGain[];
+  /** Laços que acabaram de liberar uma conversa. */
+  bondsReady?: string[];
 }
 
 /** Áreas destacadas quando uma unidade é selecionada. */
@@ -99,6 +106,12 @@ export class BattleState {
   readonly searched = new Set<string>();
   /** Achados das investigações nesta fase. */
   readonly found: FoundLoot = { items: [], weapons: [], armors: [] };
+  /** Pontos de laço ganhos nesta fase. */
+  readonly bonds: BondTracker;
+  /** Bônus de apoio usado na previsão e no combate. */
+  readonly support: SupportFn;
+  /** Laços liberados no último fim de fase do jogador (para a cena avisar). */
+  bondsReadyAtPhaseEnd: string[] = [];
 
   constructor(stage: StageDef, db: GameDatabase, opts: BattleOptions = {}) {
     this.stage = stage;
@@ -107,6 +120,8 @@ export class BattleState {
     this.map = new BattleMap(stage.map, db.terrain);
     this.units = opts.units ?? stage.units.map((p, i) => createUnit(p, db, i));
     this.nextIndex = this.units.length;
+    this.bonds = new BondTracker(db, opts.bonds ?? {});
+    this.support = (u, at) => bondBonus(u, at, this.livingUnits, this.bonds.saved, db);
     for (const u of this.units) {
       if (!this.map.inBounds(u.position)) throw new Error(`${u.name} fora do mapa`);
       if (this.map.moveCost(u.position, u.classDef.movement) === null) throw new Error(`${u.name} em terreno intransponível`);
@@ -187,7 +202,7 @@ export class BattleState {
     if (!this.targetsInRange(attacker).includes(defender)) {
       throw new Error(`${attacker.name} não alcança ${defender.name}`);
     }
-    const result = resolveCombat(this.map, attacker, defender, this.rng);
+    const result = resolveCombat(this.map, attacker, defender, this.rng, this.support);
     const exp: ExpGain[] = [];
     for (const [u, enemy, killed] of [
       [attacker, defender, result.defenderDied],
@@ -199,7 +214,8 @@ export class BattleState {
       exp.push({ unit: u, amount, levelUps: gainExp(u, amount, this.rng) });
     }
     attacker.hasActed = true;
-    return { result, exp };
+    const bondsReady = [attacker, defender].filter((u) => u.isAlive()).flatMap((u) => this.bonds.afterCombat(u, this.livingUnits));
+    return { result, exp, bondsReady };
   }
 
   /** Aliados feridos que a unidade pode curar com o cajado da posição atual. */
@@ -218,7 +234,8 @@ export class BattleState {
     const amount = target.heal((healer.weapon.heal ?? 0) + Math.floor(healer.stats.mag / 2));
     healer.hasActed = true;
     if (healer.faction !== 'player') return { amount };
-    return { amount, exp: { unit: healer, amount: HEAL_EXP, levelUps: gainExp(healer, HEAL_EXP, this.rng) } };
+    const ready = healer.characterId && target.characterId && target.faction === 'player' ? this.bonds.add(healer.characterId, target.characterId) : undefined;
+    return { amount, exp: { unit: healer, amount: HEAL_EXP, levelUps: gainExp(healer, HEAL_EXP, this.rng) }, bondsReady: ready ? [ready] : [] };
   }
 
   /** Usa o item do slot indicado (Poção etc.); remove o item quando os usos acabam. */
@@ -309,6 +326,7 @@ export class BattleState {
    * Ao voltar ao jogador, incrementa o turno. Retorna a nova fase.
    */
   endPhase(): Faction {
+    this.bondsReadyAtPhaseEnd = this.phase === 'player' ? this.bonds.endPlayerPhase(this.livingUnits) : [];
     let idx = PHASE_ORDER.indexOf(this.phase);
     for (let i = 0; i < PHASE_ORDER.length; i++) {
       idx = (idx + 1) % PHASE_ORDER.length;
