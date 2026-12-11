@@ -2172,6 +2172,7 @@ classDiagram
     class mod_ui_pwa["pwa.ts"] {
       <<module>>
       +registerServiceWorker(nav: SwNavigator, production: boolean) boolean
+      +installMode(nav: object, standalone: boolean, available: boolean) InstallMode
       +createInstallPrompt(win: EventTarget) InstallPrompt
     }
     class HoldRepeater {
@@ -2248,7 +2249,7 @@ classDiagram
       +zoom(delta: 1 | -1) void
       +setVolume(kind: music | sfx, value: number) void
       +setMotion(motion: MotionPreference) void
-      +canInstall() boolean
+      +installMode() button | ios | none
       +install() void
     }
     class ViewOptionsHandle {

@@ -15,6 +15,23 @@ export function registerServiceWorker(nav: SwNavigator, production: boolean): bo
   return true;
 }
 
+/** Como oferecer a instalação: botão (convite do navegador), dica do iOS ou nada. */
+export type InstallMode = 'button' | 'ios' | 'none';
+
+/**
+ * No Chrome/Edge, o botão usa o convite do navegador. No iPhone/iPad (o iPad
+ * se apresenta como Mac, mas tem toque), não há convite: só a dica
+ * "Compartilhar → Adicionar à Tela de Início". Já instalado, nada.
+ */
+export function installMode(
+  nav: { userAgent: string; maxTouchPoints: number }, standalone: boolean, available: boolean,
+): InstallMode {
+  if (standalone) return 'none';
+  if (available) return 'button';
+  const ios = /iPhone|iPad|iPod/.test(nav.userAgent) || (/Macintosh/.test(nav.userAgent) && nav.maxTouchPoints > 1);
+  return ios ? 'ios' : 'none';
+}
+
 interface InstallEvent extends Event {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;

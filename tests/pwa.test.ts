@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { encodePng, pngSize } from '../scripts/pwa/png';
 import { buildServiceWorker } from '../scripts/pwa/sw';
-import { createInstallPrompt, registerServiceWorker } from '../src/ui/pwa';
+import { createInstallPrompt, installMode, registerServiceWorker } from '../src/ui/pwa';
 
 const root = join(__dirname, '..');
 const pub = (p: string) => join(root, 'public', p);
@@ -59,6 +59,21 @@ describe('instalar como app (PWA)', () => {
     expect(sw).toContain('"assets/index-xyz.js"');
     expect(sw).toMatch(/addEventListener\('fetch'/);
     expect(sw).toMatch(/addEventListener\('activate'/);
+    // Respostas de erro nunca vão para o cache (nem a página, nem os arquivos).
+    expect(sw.match(/if \(res\.ok\)/g)?.length).toBe(2);
+  });
+
+  it('como instalar: botão quando o navegador convida; dica no iPhone/iPad; nada já instalado', () => {
+    const iphone = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1', maxTouchPoints: 5 };
+    const ipad = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15', maxTouchPoints: 5 };
+    const mac = { userAgent: ipad.userAgent, maxTouchPoints: 0 };
+    const android = { userAgent: 'Mozilla/5.0 (Linux; Android 15) Chrome/131.0 Mobile Safari/537.36', maxTouchPoints: 5 };
+    expect(installMode(android, false, true)).toBe('button');
+    expect(installMode(android, false, false)).toBe('none');
+    expect(installMode(iphone, false, false)).toBe('ios');
+    expect(installMode(ipad, false, false)).toBe('ios');
+    expect(installMode(mac, false, false)).toBe('none');
+    expect(installMode(iphone, true, false)).toBe('none');
   });
 
   it('registra o service worker só em produção e se o navegador suporta', () => {

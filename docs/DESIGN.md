@@ -171,7 +171,7 @@ A resolução do jogo acompanha a orientação do aparelho (`src/render/layout.t
   - A instalação guarda o app shell (página, JS, manifest e ícones).
   - A página vem da rede primeiro, para pegar atualizações, com o cache como reserva offline. Os arquivos com hash vêm do cache primeiro.
   - Só é registrado em produção (`src/ui/pwa.ts`).
-- **Botão "Instalar app"** no painel ⚙: aparece quando o navegador oferece a instalação (`beforeinstallprompt`, no Chrome e no Edge). No iPhone, o caminho é Compartilhar → Adicionar à Tela de Início.
+- **Botão "Instalar app"** no painel ⚙: aparece quando o navegador oferece a instalação (`beforeinstallprompt`, no Chrome e no Edge). No iPhone e no iPad, o painel mostra a dica "Compartilhar → Adicionar à Tela de Início" (`installMode` em `src/ui/pwa.ts`). Com o jogo já instalado, não aparece nada.
 
 ## Música
 
