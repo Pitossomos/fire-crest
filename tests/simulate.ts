@@ -24,11 +24,10 @@ function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
     const spot = range.move.find((p) => Math.abs(p.x - other.x) + Math.abs(p.y - other.y) === 1);
     if (!spot) continue;
     if (!samePoint(spot, u.position)) s.moveUnit(u, spot);
-    const opt = ev.talkOptions(u).find(([t]) => t === e);
-    if (opt) {
-      ev.talk(u, e);
-      return;
-    }
+    // Já andou: conversa se puder; se não, a ação da unidade acaba aqui
+    // (ela não pode se mover duas vezes no mesmo turno).
+    if (ev.talkOptions(u).some(([t]) => t === e)) ev.talk(u, e);
+    return;
   }
   // Tomar o objetivo quando possível.
   if (u.isLord && o.kind === 'seize') {
@@ -64,23 +63,23 @@ function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
     const f = forecast(s.map, u, plan.target, plan.moveTo);
     const counter = f.defenderStats.damage * f.defenderStats.strikes;
     const kills = killChance(f.attackerStats, plan.target.hp) >= 0.95;
-    // Não arrisca o lorde: nem o contra-ataque, nem terminar o turno onde os
-    // inimigos que sobrarem podem matá-lo (pior caso, sem errar).
-    // Pior caso para o contra-ataque; dano esperado (com folga de 20%) para o
-    // que vem depois, na fase inimiga.
+    // Não arrisca o lorde. Recua se:
+    // - o alvo pode sobreviver e o contra-ataque, somado ao golpe dele na fase
+    //   inimiga, mata no pior caso (2 × contra-ataque); ou
+    // - o dano esperado (contra-ataque + quem alcança o tile na fase inimiga),
+    //   com folga de 20%, mata.
     const expCounter = kills ? 0 : (counter * f.defenderStats.hit) / 100;
     const later = threat(plan.moveTo, kills ? [plan.target] : [], 'expected');
-    // Se o alvo sobreviver, ele bate de novo na fase inimiga: pior caso dobrado.
     if ((!kills && 2 * counter >= u.hp) || 1.2 * (expCounter + later) >= u.hp) {
       retreat(s, u, range.move, cache);
       return;
     }
   }
   if (u.isLord && !plan.target) {
-    // Sem alvo e só com inimigos parados (chefe guardando o trono), o lorde
-    // avança com cautela rumo ao objetivo (ou aos inimigos),
-    // só por tiles onde o dano esperado da fase inimiga não o mata.
-    // Enquanto houver inimigos que vêm até o grupo, espera por eles.
+    // Sem alvo: enquanto houver inimigos que vêm até o grupo, o lorde espera
+    // (recuando se onde está for letal). Se só sobram inimigos parados (o chefe
+    // no trono), avança rumo ao objetivo só por tiles onde o pior caso da fase
+    // inimiga não o mata.
     if (s.unitsOf('enemy').some((e) => e.ai !== 'stationary')) {
       if (threat(u.position) >= u.hp) retreat(s, u, range.move, cache);
       return;
