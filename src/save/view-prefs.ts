@@ -2,7 +2,7 @@ import type { KeyValueStore } from './save';
 
 /**
  * Preferências de tela do aparelho (não fazem parte do save da campanha):
- * orientação forçada ou automática e zoom do mapa.
+ * orientação forçada ou automática, zoom do mapa e volumes.
  */
 export type ScreenPreference = 'auto' | 'landscape' | 'portrait';
 
@@ -10,10 +10,19 @@ export interface ViewPrefs {
   screen: ScreenPreference;
   /** Escala do pixel-art no mapa (2, 3 ou 4). */
   zoom: number;
+  /** Volume da música (0 a 10). */
+  music: number;
+  /** Volume dos efeitos sonoros (0 a 10). */
+  sfx: number;
 }
 
 export const VIEW_PREFS_KEY = 'fire-crest-view';
-export const DEFAULT_VIEW_PREFS: ViewPrefs = { screen: 'auto', zoom: 3 };
+export const DEFAULT_VIEW_PREFS: ViewPrefs = { screen: 'auto', zoom: 3, music: 6, sfx: 8 };
+
+function volume(v: unknown, fallback: number): number {
+  const n = Number(v);
+  return v !== undefined && v !== null && Number.isInteger(n) && n >= 0 && n <= 10 ? n : fallback;
+}
 
 const SCREENS: ScreenPreference[] = ['auto', 'landscape', 'portrait'];
 
@@ -26,6 +35,8 @@ export function loadViewPrefs(kv?: KeyValueStore): ViewPrefs {
     return {
       screen: SCREENS.includes(data.screen as ScreenPreference) ? data.screen as ScreenPreference : DEFAULT_VIEW_PREFS.screen,
       zoom: [2, 3, 4].includes(Number(data.zoom)) ? Number(data.zoom) : DEFAULT_VIEW_PREFS.zoom,
+      music: volume(data.music, DEFAULT_VIEW_PREFS.music),
+      sfx: volume(data.sfx, DEFAULT_VIEW_PREFS.sfx),
     };
   } catch {
     return { ...DEFAULT_VIEW_PREFS };

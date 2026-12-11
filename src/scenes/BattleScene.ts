@@ -20,6 +20,7 @@ import { applyVictory, buildStageUnits, currentStageId, devSaveForStage } from '
 import type { SaveData } from '../data/types';
 import { writeSave } from '../save/save';
 import { playSfx, toggleMute } from '../render/sfx';
+import { music } from '../render/music';
 import { forecast } from '../core/combat';
 import { MAP_AREA, TILE, VIEW } from '../render/layout';
 
@@ -631,7 +632,8 @@ export class BattleScene extends Phaser.Scene {
     this.panel.setHelp(result === 'victory'
       ? 'Fase concluída! Pressione Enter ou clique para continuar.'
       : 'Aren caiu e a Crista se apagou... Enter ou clique para continuar.');
-    playSfx(this, result === 'victory' ? 'victory' : 'defeat');
+    if (result === 'victory') music.play('victory', { then: 'camp' });
+    else music.play('defeat');
     await this.wait(600);
     await this.waitForConfirm();
     let save = this.save;
@@ -663,10 +665,17 @@ export class BattleScene extends Phaser.Scene {
     });
   }
 
+  /** Marcha na fase do jogador; tensão (ou tema do chefe, se houver um vivo) nas outras. */
+  private playPhaseMusic(): void {
+    if (this.state.phase === 'player') music.play('player');
+    else music.play(this.state.units.some((u) => u.boss && u.isAlive()) ? 'boss' : 'enemy');
+  }
+
   private async announcePhase(): Promise<void> {
     this.panel.setTurn(this.state.turn, this.state.phase);
     const label = { player: 'Fase do Jogador', enemy: 'Fase Inimiga', ally: 'Fase Aliada' }[this.state.phase];
     playSfx(this, 'phase');
+    this.playPhaseMusic();
     await showPhaseBanner(this, this.state.phase === 'player' ? `Turno ${this.state.turn} — ${label}` : label, this.state.phase);
   }
 

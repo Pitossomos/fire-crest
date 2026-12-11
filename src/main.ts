@@ -9,6 +9,8 @@ import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCALE, TILE, VIEW, ZOOM_LEVELS } from 
 import { ScreenManager } from './render/screen';
 import { detectTouch, installTouchControls, placeControls, positionTouchControls } from './ui/touch-controls';
 import { installViewOptions } from './ui/view-options';
+import { music } from './render/music';
+import { setSfxVolume } from './render/sfx';
 
 function storage(): Storage | undefined {
   try {
@@ -33,6 +35,13 @@ const game = new Phaser.Game({
   scene: [BootScene, TitleScene, BattleScene, DialogueScene, ResultScene, PartyScene],
 });
 screen.attach(game);
+
+// Música e efeitos: volumes salvos no aparelho; a trilha usa o AudioContext do Phaser.
+music.setVolume(screen.preferences.music);
+setSfxVolume(screen.preferences.sfx);
+game.events.once(Phaser.Core.Events.READY, () => {
+  music.attach((game.sound as Partial<Phaser.Sound.WebAudioSoundManager>).context);
+});
 
 // Botões virtuais (W/A/S/D, Enter, Esc) só em aparelhos de toque, encaixados
 // nas faixas que o layout reserva (margens na paisagem; sobre o mapa no retrato).
@@ -61,17 +70,25 @@ if (installTouchControls()) {
   window.addEventListener('resize', () => setTimeout(place, 50));
 }
 
-// Opções de tela: orientação, zoom do mapa e tela cheia.
+// Opções de tela: orientação, zoom do mapa, volumes e tela cheia.
 const options = installViewOptions({
   state: () => ({
     screen: screen.preferences.screen,
     zoom: SCALE,
     canZoomIn: SCALE < ZOOM_LEVELS[ZOOM_LEVELS.length - 1],
     canZoomOut: SCALE > ZOOM_LEVELS[0],
+    music: screen.preferences.music,
+    sfx: screen.preferences.sfx,
   }),
   setScreen: (pref) => screen.setScreen(pref),
   zoom: (delta) => {
     screen.zoom(delta);
+  },
+  setVolume: (kind, value) => {
+    const v = Math.max(0, Math.min(10, value));
+    screen.setPrefs({ [kind]: v });
+    if (kind === 'music') music.setVolume(v);
+    else setSfxVolume(v);
   },
 });
 game.registry.set('openViewOptions', () => options.open());
@@ -79,6 +96,7 @@ game.registry.set('openViewOptions', () => options.open());
 // Exposto em desenvolvimento para depuração e testes automatizados (Playwright).
 if (import.meta.env.DEV) {
   (window as unknown as { __FIRE_CREST__: Phaser.Game }).__FIRE_CREST__ = game;
+  (window as unknown as { __FIRE_CREST_MUSIC__: unknown }).__FIRE_CREST_MUSIC__ = music;
   (window as unknown as { __FIRE_CREST_LAYOUT__: unknown }).__FIRE_CREST_LAYOUT__ = {
     get tile() { return TILE; },
     get layout() { return screen.current; },

@@ -6,7 +6,6 @@ import { DB } from '../data';
 import type { SaveData } from '../data/types';
 import { COLORS, CONTENT, FONT_TITLE, FONT_UI, GAME_HEIGHT, GAME_WIDTH, fs, fsize } from '../render/layout';
 import { TextMenu, type TextMenuOption } from '../render/TextMenu';
-import { playSfx } from '../render/sfx';
 import { writeSave } from '../save/save';
 import type { PartyData, ResultData } from './scene-data';
 
@@ -38,7 +37,6 @@ export class ResultScene extends Phaser.Scene {
     const chapterDone = victory && isChapterDone(save, DB);
     const cx = CONTENT.x + CONTENT.width / 2;
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, victory ? 0x1d1410 : 0x120f18).setOrigin(0);
-    if (!data.message && !data.fromParty) playSfx(this, victory ? 'victory' : 'defeat');
 
     const title = chapterDone ? `Fim do Capítulo ${chapter.order}` : victory ? 'Vitória!' : 'Derrota...';
     this.add.text(cx, 34, title, {

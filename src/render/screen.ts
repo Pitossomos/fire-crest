@@ -65,6 +65,12 @@ export class ScreenManager {
     this.update(true);
   }
 
+  /** Grava preferências que não mexem no layout (volumes, animações). */
+  setPrefs(patch: Partial<Omit<ViewPrefs, 'screen' | 'zoom'>>): void {
+    this.prefs = { ...this.prefs, ...patch };
+    writeViewPrefs(this.prefs, this.kv);
+  }
+
   /** Aumenta (+1) ou diminui (−1) o zoom do mapa. Retorna o zoom novo. */
   zoom(delta: 1 | -1): number {
     const i = ZOOM_LEVELS.indexOf(SCALE as (typeof ZOOM_LEVELS)[number]);

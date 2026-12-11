@@ -16,18 +16,18 @@ flowchart TB
   app["<b>main.ts — bootstrap do Phaser</b><br/>1 módulo(s)"]:::layer_app
   ui["<b>ui/ — controles de toque (DOM)</b><br/>2 módulo(s)"]:::layer_ui
   scenes["<b>scenes/ — cenas Phaser (controladores)</b><br/>7 módulo(s)"]:::layer_scenes
-  render["<b>render/ — componentes visuais</b><br/>16 módulo(s)"]:::layer_render
+  render["<b>render/ — componentes visuais</b><br/>18 módulo(s)"]:::layer_render
   core["<b>core/ — regras do jogo (puro)</b><br/>16 módulo(s)"]:::layer_core
-  data["<b>data/ — definições e conteúdo</b><br/>21 módulo(s)"]:::layer_data
+  data["<b>data/ — definições e conteúdo</b><br/>22 módulo(s)"]:::layer_data
   save["<b>save/ — persistência</b><br/>2 módulo(s)"]:::layer_save
   ext_phaser[("phaser")]:::external
   app -->|"1 import(s)"| ext_phaser
-  app -->|"2 import(s)"| render
+  app -->|"4 import(s)"| render
   app -->|"6 import(s)"| scenes
   app -->|"2 import(s)"| ui
   core -->|"4 import(s), 15 só tipos"| data
   render -.->|"10 só tipos"| core
-  render -->|"1 import(s), 4 só tipos"| data
+  render -->|"2 import(s), 5 só tipos"| data
   render -->|"10 import(s), 1 só tipos"| ext_phaser
   render -->|"1 import(s), 1 só tipos"| save
   save -->|"1 import(s)"| core
@@ -35,7 +35,7 @@ flowchart TB
   scenes -->|"13 import(s), 1 só tipos"| core
   scenes -->|"7 import(s), 6 só tipos"| data
   scenes -->|"6 import(s)"| ext_phaser
-  scenes -->|"22 import(s)"| render
+  scenes -->|"23 import(s)"| render
   scenes -->|"4 import(s)"| save
   ui -.->|"1 só tipos"| save
   classDef external fill:#e9e2cc,stroke:#5c4630,color:#1f1a24
@@ -86,6 +86,8 @@ flowchart TB
     src_render_layout_ts["layout.ts"]
     src_render_map_camera_ts["map-camera.ts"]
     src_render_menu_geometry_ts["menu-geometry.ts"]
+    src_render_music_score_ts["music-score.ts"]
+    src_render_music_ts["music.ts"]
     src_render_pixel_canvas_ts["pixel-canvas.ts"]
     src_render_screen_ts["screen.ts"]
     src_render_sfx_ts["sfx.ts"]
@@ -127,6 +129,7 @@ flowchart TB
     src_data_classes_ts["classes.ts"]
     src_data_index_ts["index.ts"]
     src_data_items_ts["items.ts"]
+    src_data_music_ts["music.ts"]
     src_data_stats_ts["stats.ts"]
     src_data_terrain_ts["terrain.ts"]
     src_data_types_ts["types.ts"]
@@ -196,7 +199,9 @@ flowchart TB
   src_data_index_ts --> src_data_weapons_ts
   src_main_ts --> ext_phaser
   src_main_ts --> src_render_layout_ts
+  src_main_ts --> src_render_music_ts
   src_main_ts --> src_render_screen_ts
+  src_main_ts --> src_render_sfx_ts
   src_main_ts --> src_scenes_BattleScene_ts
   src_main_ts --> src_scenes_BootScene_ts
   src_main_ts --> src_scenes_DialogueScene_ts
@@ -219,6 +224,9 @@ flowchart TB
   src_render_MapView_ts --> src_render_map_camera_ts
   src_render_MapView_ts --> src_render_pixel_canvas_ts
   src_render_MapView_ts --> src_render_textures_ts
+  src_render_music_ts --> src_data_music_ts
+  src_render_music_ts --> src_render_music_score_ts
+  src_render_music_ts --> src_render_sfx_ts
   src_render_PhaseBanner_ts --> ext_phaser
   src_render_PhaseBanner_ts --> src_render_layout_ts
   src_render_screen_ts --> src_render_layout_ts
@@ -252,6 +260,7 @@ flowchart TB
   src_scenes_BattleScene_ts --> src_render_ForecastPanel_ts
   src_scenes_BattleScene_ts --> src_render_layout_ts
   src_scenes_BattleScene_ts --> src_render_MapView_ts
+  src_scenes_BattleScene_ts --> src_render_music_ts
   src_scenes_BattleScene_ts --> src_render_PhaseBanner_ts
   src_scenes_BattleScene_ts --> src_render_sfx_ts
   src_scenes_BattleScene_ts --> src_render_SidePanel_ts
@@ -279,13 +288,13 @@ flowchart TB
   src_scenes_ResultScene_ts --> src_core_campaign_ts
   src_scenes_ResultScene_ts --> src_data_index_ts
   src_scenes_ResultScene_ts --> src_render_layout_ts
-  src_scenes_ResultScene_ts --> src_render_sfx_ts
   src_scenes_ResultScene_ts --> src_render_TextMenu_ts
   src_scenes_ResultScene_ts --> src_save_save_ts
   src_scenes_TitleScene_ts --> ext_phaser
   src_scenes_TitleScene_ts --> src_core_campaign_ts
   src_scenes_TitleScene_ts --> src_data_index_ts
   src_scenes_TitleScene_ts --> src_render_layout_ts
+  src_scenes_TitleScene_ts --> src_render_music_ts
   src_scenes_TitleScene_ts --> src_render_screen_ts
   src_scenes_TitleScene_ts --> src_render_sfx_ts
   src_scenes_TitleScene_ts --> src_render_TextMenu_ts

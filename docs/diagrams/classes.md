@@ -118,6 +118,9 @@ classDiagram
     class mod_data_index["index.ts"] {
       <<module>>
     }
+    class TrackDef {
+      <<interface>>
+    }
     class mod_data_stats["stats.ts"] {
       <<module>>
     }
@@ -218,6 +221,19 @@ classDiagram
     }
     class mod_render_menu_geometry["menu-geometry.ts"] {
       <<module>>
+    }
+    class ScoreEvent {
+      <<interface>>
+    }
+    class ParsedTrack {
+      <<interface>>
+    }
+    class mod_render_music_score["music-score.ts"] {
+      <<module>>
+    }
+    class MusicPlayer
+    class Playing {
+      <<interface>>
     }
     class mod_render_PhaseBanner["PhaseBanner.ts"] {
       <<module>>
@@ -417,7 +433,9 @@ classDiagram
   Layout --> TouchZones : touchZones
   MapDef "1" *-- "*" TerrainDef : legend
   MapView --> BattleMap : map
+  MusicPlayer --> Playing : playing
   ObjectiveDef --> CharacterDef : targetId
+  ParsedTrack "1" *-- "*" ScoreEvent : events
   PartyData --> ResultData : result
   PartyData --> SaveData : save
   PartyScene --> PartyData : lastData
@@ -431,6 +449,7 @@ classDiagram
   Phaser_Scene <|-- PartyScene
   Phaser_Scene <|-- ResultScene
   Phaser_Scene <|-- TitleScene
+  Playing --> ParsedTrack : track
   PremadeMember --> CharacterDef : characterId
   RangeInfo "1" *-- "*" Point : attack
   RangeInfo "1" *-- "*" Point : move
@@ -862,6 +881,13 @@ classDiagram
       <<module>>
       +lookup(table: Record~string, T~, id: string, what: string) T
     }
+    class TrackDef {
+      <<interface>>
+      +bpm: number
+      +loop: boolean
+      +channels: Partial~Record~Voice, string~~
+      +waves?: Partial~Record~Exclude~Voice, drums~, OscillatorType~~
+    }
     class mod_data_stats["stats.ts"] {
       <<module>>
       +stats(hp: number, str: number, mag: number, skl: number, spd: number, lck: number, def: number, res: number) Stats
@@ -1265,6 +1291,60 @@ classDiagram
       <<module>>
       +menuHitTest(m: MenuRows, px: number, py: number) MenuHit
     }
+    class ScoreEvent {
+      <<interface>>
+      +step: number
+      +len: number
+      +voice: Voice
+      +freq?: number
+      +drum?: Drum
+    }
+    class ParsedTrack {
+      <<interface>>
+      +events: ScoreEvent[]
+      +length: number
+      +stepSeconds: number
+      +loop: boolean
+    }
+    class mod_render_music_score["music-score.ts"] {
+      <<module>>
+      +noteFrequency(name: string) number
+      +expandRepeats(src: string) string[]
+      +parseChannel(src: string, voice: Voice) object
+      +parseTrack(def: TrackDef) ParsedTrack
+      +trackSeconds(t: ParsedTrack) number
+    }
+    class MusicPlayer {
+      -ctx: AudioContext
+      -master: GainNode
+      -noise: AudioBuffer
+      -playing: Playing
+      -timer: ReturnType~typeof setInterval~
+      -volume: number
+      -wasMuted: boolean
+      -pending: TrackId
+      +current: TrackId | undefined
+      +attach(ctx: AudioContext | undefined) void
+      +setVolume(v: number) void
+      +play(id: TrackId, opts: object) void
+      +stop() void
+      -masterLevel() number
+      -applyMaster() void
+      -fadeOutCurrent() void
+      -tick() void
+      -voice(p: Playing, ev: ScoreEvent, t: number, dur: number) void
+      -drum(out: GainNode, kind: k | s | h, t: number) void
+    }
+    class Playing {
+      <<interface>>
+      +id: TrackId
+      +track: ParsedTrack
+      +gain: GainNode
+      +start: number
+      +index: number
+      +waves: object
+      +then?: TrackId
+    }
     class mod_render_PhaseBanner["PhaseBanner.ts"] {
       <<module>>
       +showPhaseBanner(scene: Phaser.Scene, label: string, faction: keyof typeof BANNER_COLOR) Promise~void~
@@ -1298,6 +1378,7 @@ classDiagram
       +attach(game: Phaser.Game) void
       +onChange(fn: Function) void
       +setScreen(screen: ScreenPref) void
+      +setPrefs(patch: Partial~Omit~ViewPrefs, screen | zoom~~) void
       +zoom(delta: 1 | -1) number
       -compute() Layout
       +update(force: boolean) void
@@ -1314,6 +1395,7 @@ classDiagram
     }
     class mod_render_sfx["sfx.ts"] {
       <<module>>
+      +setSfxVolume(v: number) void
       +isMuted() boolean
       +toggleMute() boolean
       +playSfx(scene: Phaser.Scene, name: SfxName) void
@@ -1401,6 +1483,9 @@ classDiagram
   Layout --> Rect : side
   Layout --> TouchZones : menuZones
   Layout --> TouchZones : touchZones
+  MusicPlayer --> Playing : playing
+  ParsedTrack "1" *-- "*" ScoreEvent : events
+  Playing --> ParsedTrack : track
   ScreenManager --> Layout : layout
   TextMenu "1" *-- "*" TextMenuOption : options
   TextMenu --> MenuRows : rows
@@ -1437,6 +1522,8 @@ classDiagram
       <<interface>>
       +screen: ScreenPreference
       +zoom: number
+      +music: number
+      +sfx: number
     }
     class mod_save_view_prefs["view-prefs.ts"] {
       <<module>>
@@ -1509,6 +1596,7 @@ classDiagram
       -endBattle(result: victory | defeat) Promise~void~
       -wait(ms: number) Promise~void~
       -waitForConfirm() Promise~void~
+      -playPhaseMusic() void
       -announcePhase() Promise~void~
       -setMode(mode: Mode) void
       -dialogue(lines: Parameters~typeof runDialogue~[1]) Promise~void~
@@ -1743,12 +1831,15 @@ classDiagram
       +zoom: number
       +canZoomIn: boolean
       +canZoomOut: boolean
+      +music: number
+      +sfx: number
     }
     class ViewOptionsHandlers {
       <<interface>>
       +state() ViewOptionsState
       +setScreen(pref: ScreenPreference) void
       +zoom(delta: 1 | -1) void
+      +setVolume(kind: music | sfx, value: number) void
     }
     class ViewOptionsHandle {
       <<interface>>

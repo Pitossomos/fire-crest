@@ -1,6 +1,6 @@
 /**
  * Painel "Opções de tela" (DOM puro, sem Phaser): orientação automática ou
- * fixa, zoom do mapa e tela cheia. Abre pelo botão ⚙, pela tecla O ou pelo
+ * fixa, zoom do mapa, volumes e tela cheia. Abre pelo botão ⚙, pela tecla O ou pelo
  * título; + e − mudam o zoom. As ações chegam ao jogo pelos `handlers`.
  */
 import type { ScreenPreference } from '../save/view-prefs';
@@ -10,12 +10,16 @@ export interface ViewOptionsState {
   zoom: number;
   canZoomIn: boolean;
   canZoomOut: boolean;
+  /** Volumes de 0 a 10. */
+  music: number;
+  sfx: number;
 }
 
 export interface ViewOptionsHandlers {
   state(): ViewOptionsState;
   setScreen(pref: ScreenPreference): void;
   zoom(delta: 1 | -1): void;
+  setVolume(kind: 'music' | 'sfx', value: number): void;
 }
 
 export interface ViewOptionsHandle {
@@ -44,6 +48,7 @@ const STYLE = `
 #view-options button[aria-pressed="true"] { background: #ffb347; color: #1a1420; border-color: #ffb347; font-weight: bold; }
 #view-options button:disabled { opacity: 0.4; cursor: default; }
 #view-options .zoom-value { min-width: 64px; text-align: center; }
+#view-options .meter { min-width: 84px; text-align: center; letter-spacing: 1px; color: #ffb347; font-size: 13px; }
 #view-options .close { width: 100%; margin-top: 8px; }
 `;
 
@@ -108,10 +113,23 @@ export function installViewOptions(handlers: ViewOptionsHandlers, win: Window = 
   const zoomValue = doc.createElement('span');
   zoomValue.className = 'zoom-value';
   const zoomIn = button('+', () => handlers.zoom(1), { 'data-zoom': '+', 'aria-label': 'Aumentar zoom' });
+  const volumeRow = (kind: 'music' | 'sfx', label: string) => {
+    const meter = doc.createElement('span');
+    meter.className = 'meter';
+    meter.dataset.meter = kind;
+    const current = () => handlers.state()[kind];
+    const down = button('−', () => handlers.setVolume(kind, current() - 1), { 'data-volume': `${kind}-`, 'aria-label': `Diminuir ${label}` });
+    const up = button('+', () => handlers.setVolume(kind, current() + 1), { 'data-volume': `${kind}+`, 'aria-label': `Aumentar ${label}` });
+    volumeMeters.push({ kind, meter, down, up });
+    return row(label, down, meter, up);
+  };
+  const volumeMeters: { kind: 'music' | 'sfx'; meter: HTMLSpanElement; down: HTMLButtonElement; up: HTMLButtonElement }[] = [];
   box.append(
     title,
     row('Tela (girar o celular troca sozinho no modo Automática)', ...screenButtons),
     row('Zoom do mapa (teclas + e −)', zoomOut, zoomValue, zoomIn),
+    volumeRow('music', 'Música'),
+    volumeRow('sfx', 'Efeitos sonoros (M silencia tudo)'),
   );
   let fullscreenButton: HTMLButtonElement | undefined;
   if (fullscreenSupported(doc)) {
@@ -129,6 +147,12 @@ export function installViewOptions(handlers: ViewOptionsHandlers, win: Window = 
     zoomValue.textContent = ZOOM_LABEL[st.zoom] ?? String(st.zoom);
     zoomIn.disabled = !st.canZoomIn;
     zoomOut.disabled = !st.canZoomOut;
+    for (const v of volumeMeters) {
+      const n = st[v.kind];
+      v.meter.textContent = n === 0 ? 'mudo' : '▮'.repeat(n) + '▯'.repeat(10 - n);
+      v.down.disabled = n <= 0;
+      v.up.disabled = n >= 10;
+    }
     if (fullscreenButton) fullscreenButton.textContent = doc.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
   }
   function open(): void {

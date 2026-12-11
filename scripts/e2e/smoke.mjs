@@ -41,6 +41,7 @@ const battle = () => page.evaluate(() => {
   const aren = b.units.find((u) => u.characterId === 'aren');
   return { mode: s.mode, turn: b.turn, phase: b.phase, outcome: s.outcome, aren: { x: aren.x, y: aren.y, acted: aren.hasActed, exp: aren.exp, level: aren.level } };
 });
+const musicNow = () => page.evaluate(() => window.__FIRE_CREST_MUSIC__?.current);
 const idle = () => window.__FIRE_CREST__?.scene.isActive('Battle')
   && window.__FIRE_CREST__.scene.getScene('Battle').mode === 'idle'
   && !window.__FIRE_CREST__.scene.isActive('Dialogue');
@@ -50,6 +51,7 @@ await page.goto(url);
 await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
 await page.waitForTimeout(600);
 await shot('01-title');
+if (await page.evaluate(() => window.__FIRE_CREST_MUSIC__?.current) !== 'title') fail('esperava o tema do título tocando');
 await press('Enter', 200);
 
 // --- Diálogo de abertura (M4) ---
@@ -62,6 +64,7 @@ await press('Enter', 600); // completa o texto da 1ª fala
 await shot('02-dialogue');
 await until(idle, null, 20000, 'batalha pronta');
 await shot('03-battle');
+if (await musicNow() !== 'player') fail(`esperava a marcha da fase do jogador, veio ${await musicNow()}`);
 
 // --- Movimento (M1) ---
 await press('KeyZ');
@@ -182,6 +185,7 @@ if (!s.outcome) {
   if (out !== 'victory') fail(`esperava vitória, veio ${out}`);
   await page.waitForTimeout(900);
   await shot('10-victory');
+  if (!['victory', 'camp'].includes(await musicNow())) fail(`esperava a vinheta de vitória, veio ${await musicNow()}`);
   await press('Enter', 700);
   if (!(await dialogueOpen())) fail('esperava o diálogo pós-batalha');
   await shot('11-post-dialogue');

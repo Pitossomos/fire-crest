@@ -143,8 +143,13 @@ describe('preferências de tela', () => {
   it('salva e lê; valores inválidos voltam ao padrão', () => {
     const kv = memory();
     expect(loadViewPrefs(kv)).toEqual(DEFAULT_VIEW_PREFS);
-    writeViewPrefs({ screen: 'portrait', zoom: 4 }, kv);
-    expect(loadViewPrefs(kv)).toEqual({ screen: 'portrait', zoom: 4 });
+    writeViewPrefs({ screen: 'portrait', zoom: 4, music: 0, sfx: 10 }, kv);
+    expect(loadViewPrefs(kv)).toEqual({ screen: 'portrait', zoom: 4, music: 0, sfx: 10 });
+    kv.setItem(VIEW_PREFS_KEY, JSON.stringify({ screen: 'diagonal', zoom: 9, music: 11, sfx: -1 }));
+    expect(loadViewPrefs(kv)).toEqual(DEFAULT_VIEW_PREFS);
+    // Preferências gravadas antes dos volumes existirem continuam valendo.
+    kv.setItem(VIEW_PREFS_KEY, JSON.stringify({ screen: 'landscape', zoom: 2 }));
+    expect(loadViewPrefs(kv)).toEqual({ ...DEFAULT_VIEW_PREFS, screen: 'landscape', zoom: 2 });
     kv.setItem(VIEW_PREFS_KEY, JSON.stringify({ screen: 'diagonal', zoom: 9 }));
     expect(loadViewPrefs(kv)).toEqual(DEFAULT_VIEW_PREFS);
     kv.setItem(VIEW_PREFS_KEY, '{quebrado');

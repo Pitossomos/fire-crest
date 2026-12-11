@@ -25,6 +25,12 @@ const SOUNDS: Record<SfxName, { notes: Note[]; noise?: number; gain?: number }> 
 
 const MASTER = 0.08;
 let muted = false;
+/** Volume dos efeitos, de 0 a 10 (8 = volume original). */
+let volume = 8;
+
+export function setSfxVolume(v: number): void {
+  volume = Math.max(0, Math.min(10, Math.round(v)));
+}
 
 export function isMuted(): boolean {
   return muted;
@@ -37,13 +43,13 @@ export function toggleMute(): boolean {
 
 /** Toca um efeito sonoro sintetizado. Falha em silêncio (sem WebAudio, aba sem foco etc.). */
 export function playSfx(scene: Phaser.Scene, name: SfxName): void {
-  if (muted) return;
+  if (muted || volume === 0) return;
   const ctx = (scene.sound as Partial<Phaser.Sound.WebAudioSoundManager>).context;
   if (!ctx || ctx.state === 'closed') return;
   try {
     if (ctx.state === 'suspended') void ctx.resume();
     const def = SOUNDS[name];
-    const gainLevel = MASTER * (def.gain ?? 1);
+    const gainLevel = MASTER * (volume / 8) * (def.gain ?? 1);
     const t0 = ctx.currentTime + 0.01;
     for (const [freq, dur, type, delay] of def.notes) {
       const osc = ctx.createOscillator();

@@ -8,6 +8,7 @@ import { COLORS, CONTENT, FONT_TITLE, FONT_UI, GAME_HEIGHT, GAME_WIDTH, fs } fro
 import { openViewOptions } from '../render/screen';
 import { TextMenu, type TextMenuOption } from '../render/TextMenu';
 import { isMuted, toggleMute } from '../render/sfx';
+import { music } from '../render/music';
 import { clearSave, loadSave, writeSave } from '../save/save';
 
 /** Lê parâmetros de desenvolvimento da URL (?stage=c1s3&seed=42). */
@@ -44,6 +45,7 @@ export class TitleScene extends Phaser.Scene {
     bg.fillGradientStyle(0x0d0b12, 0x0d0b12, 0x3a1410, 0x3a1410, 1);
     bg.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
     this.cameras.main.fadeIn(400);
+    music.play('title');
 
     for (let i = 0; i < 40; i++) this.spawnEmber(true);
     this.time.addEvent({ delay: 180, loop: true, callback: () => this.spawnEmber(false) });

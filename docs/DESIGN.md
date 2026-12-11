@@ -125,7 +125,7 @@ Pontuação de cada alvo: dano esperado + chance de matar − dano recebido.
 | Cancelar / voltar | X / Esc / Backspace | Clique direito |
 | Encerrar o turno | E | Clicar num tile vazio → "Encerrar turno" |
 | Ver o alcance de um inimigo | Selecionar o inimigo | Clicar no inimigo |
-| Ligar/desligar o som | M | — |
+| Ligar/desligar o som (música e efeitos) | M | — |
 | Pular diálogo | Esc | — |
 | Opções de tela | O | Botão ⚙ (canto superior esquerdo) |
 | Zoom do mapa | + / − | Opções de tela |
@@ -160,6 +160,24 @@ A resolução do jogo acompanha a orientação do aparelho (`src/render/layout.t
   - durante animações e turnos inimigos, a troca espera a cena ficar ociosa ou um diálogo abrir;
   - título, resultado, time e diálogo se redesenham no tamanho novo, sem perder o progresso.
 
+## Música
+
+Trilha chiptune sintetizada no navegador (`src/render/music.ts`), sem arquivos de áudio. As partituras ficam em texto em `src/data/music.ts`, na notação descrita em `src/render/music-score.ts`: colcheias, `[...]*n` para repetir e canais lead, harmonia, baixo e bateria.
+
+| Faixa | Onde toca |
+|---|---|
+| `title` (Ré menor, épica) | Título |
+| `player` (Dó maior, marcha) | Fase do jogador |
+| `enemy` (Lá menor, tensa) | Fase inimiga e aliada |
+| `boss` (Mi menor, rápida) | Fase inimiga enquanto houver um chefe vivo |
+| `camp` (Fá maior, calma) | Depois da vitória (resultado, time) |
+| `journey` (Sol maior, aventura) | Reservada para o mapa da jornada |
+| `victory` / `defeat` | Vinhetas no fim da batalha |
+
+- Um agendador com antecedência marca as notas ~150 ms à frente, e a troca de faixa tem fade de 0,4 s.
+- O som começa no primeiro toque ou tecla (regra de autoplay dos navegadores).
+- Volumes de música e efeitos (0 a 10) ficam nas Opções de tela, salvos no aparelho. M silencia tudo.
+
 **Atalhos de desenvolvimento** (URL): `?stage=c1s4` abre a fase direto (roster novo, modo Casual); `?seed=42` fixa o RNG.
 
 ## Balanceamento
@@ -185,13 +203,17 @@ A resolução do jogo acompanha a orientação do aparelho (`src/render/layout.t
 | C3 | Investigar construções, baú e gerenciar o time | ✅ |
 | C4 | Promoção por nível sem selos, tier 3 bifurcado (20 classes), armaduras, ruínas, mais esconderijos com armas de prata, aliados seguros | ✅ |
 | C5 | Celular: resolução por orientação (retrato e paisagem de toque), botões fora do mapa na paisagem, textos maiores, zoom do mapa, tela cheia e opções de tela | ✅ |
+| C6 | Encanto 1: trilha sonora sintetizada (título, fases, chefe, acampamento, jornada, vinhetas) e volumes | ✅ |
+| C7 | Encanto 2: golpes com impacto e falas de batalha | ⏳ |
+| C8 | Encanto 3: mapa vivo (terreno animado, nuvens, hora do dia) e retratos expressivos | ⏳ |
+| C9 | Encanto 4: laços entre heróis, acampamento e mapa da jornada | ⏳ |
 
 ### Desvios do plano original
 
 - **Arte:** pixel-art procedural feita para o projeto (`src/render/art.ts`), porque o download dos pacotes CC0 da Kenney estava bloqueado no ambiente de desenvolvimento. Os sprites podem ser trocados por assets sem mudar a lógica.
 - **Mapas:** texto (um caractere por terreno) em vez de Tiled. São mais simples de revisar em diffs e de validar em testes.
 - **Mapas 15×10 no Capítulo 1:** todas as fases cabem na tela. O Capítulo 2 trouxe a câmera e mapas de até 24×16.
-- **Sons:** sintetizados com WebAudio (`src/render/sfx.ts`), sem arquivos externos. A tecla M liga e desliga o som.
+- **Sons e música:** sintetizados com WebAudio (`src/render/sfx.ts`, `src/render/music.ts`), sem arquivos externos. A tecla M liga e desliga o som.
 - **Tela de preparação:** cortada (era opcional). Os itens iniciais vêm dos personagens e o roster passa de fase em fase.
 - **UIScene:** dividida em componentes de `render/` (painel, menus, previsão, efeitos) usados pela `BattleScene`.
 - **Ordem:** o motor de eventos foi antecipado para o M4 (dicas de tutorial), e a campanha/save para o M6 (simulação de balanceamento).
