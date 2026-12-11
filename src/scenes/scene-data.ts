@@ -1,4 +1,4 @@
-import type { SaveData } from '../data/types';
+import type { SaveData, SuspendData } from '../data/types';
 
 /** Dados passados entre as cenas de resultado e de gerenciar o time. */
 export interface ResultData {
@@ -20,6 +20,16 @@ export interface PartyData {
   returnTo?: 'camp';
   /** 'promote': abre direto na lista de heróis prontos para promover. */
   focus?: 'promote';
+}
+
+/** Abertura da batalha. */
+export interface BattleData {
+  /** Sem save: atalho de desenvolvimento (campanha Casual na fase `stageId`). */
+  save?: SaveData;
+  stageId?: string;
+  seed?: number;
+  /** Batalha suspensa a continuar (já conferida com o save). */
+  resume?: SuspendData;
 }
 
 /** Acampamento entre as fases. */

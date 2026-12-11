@@ -108,6 +108,12 @@ Os mapas são texto em `src/data/chapter1/stageN.ts`, com a legenda definida em 
 Fase do Jogador → Fase Inimiga → Fase Aliada (só quando há NPCs) → próximo turno.
 Menu da unidade: Mover → Atacar / Curar / Conversar / Item / Esperar. Antes de confirmar um ataque, o jogo mostra a **previsão de combate**.
 
+**Suspender batalha:** fechar o jogo no meio de uma fase não perde nada.
+- Na vez do jogador, sempre que a cena fica ociosa (início da fase e depois de cada ação), a batalha é gravada em `fire-crest-suspend-v1`.
+- O que entra no snapshot (`SuspendData` em `src/data/types.ts`, montado por `src/core/suspend.ts`): unidades completas, turno, fase, estado do RNG, eventos já disparados, tiles investigados, achados e pontos de laço.
+- No título, "Continuar batalha — Cap. X, Fase Y, turno N" retoma do mesmo ponto, sem repetir a abertura. O RNG continua a mesma sequência, então não dá para refazer uma ação para mudar a sorte.
+- Só vale para a fase que o save vai jogar (mesmo capítulo, fase e modo). Vitória, derrota e jogo novo apagam o snapshot, e batalhas abertas pelo atalho `?stage=` não gravam.
+
 ## IA inimiga (marco M3)
 
 - `aggressive` — vai atrás do alvo mais vantajoso que consegue alcançar.
@@ -287,6 +293,7 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 | C7 | Encanto 2: golpes com impacto (faíscas, tremor, faixa de crítico, dissolução), falas de batalha, diálogos com chefes e animações reduzidas | ✅ |
 | C8 | Encanto 3: mapa vivo (terreno animado, unidades respirando, nuvens, fumaça, hora do dia) e retratos expressivos com piscada e fala | ✅ |
 | C9 | Encanto 4: laços entre heróis (conversas C/B/A e bônus lado a lado), acampamento entre fases e mapa da jornada | ✅ |
+| C14 | Suspender batalha: snapshot automático na vez do jogador e "Continuar batalha" no título | ✅ |
 
 ### Desvios do plano original
 

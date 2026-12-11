@@ -10,7 +10,9 @@ import { TextMenu, type TextMenuOption } from '../render/TextMenu';
 import { isMuted, toggleMute } from '../render/sfx';
 import { music } from '../render/music';
 import { clearSave, loadSave, writeSave } from '../save/save';
-import type { CampData, JourneyData } from './scene-data';
+import { clearSuspend, loadSuspend } from '../save/suspend';
+import { suspendMatches } from '../core/suspend';
+import type { BattleData, CampData, JourneyData } from './scene-data';
 
 /** Lê parâmetros de desenvolvimento da URL (?stage=c1s3&seed=42). */
 export function urlParams(): { stage?: string; seed?: number } {
@@ -79,9 +81,17 @@ export class TitleScene extends Phaser.Scene {
       : undefined;
     const mode = (m: GameMode) => (m === 'classic' ? 'Clássico' : 'Casual');
     const options: TextMenuOption[] = [];
+    // Batalha suspensa da fase que o save vai jogar: "Continuar" volta direto para ela.
+    const suspended = save ? loadSuspend() : undefined;
+    const resume = save && suspended && suspendMatches(suspended, save, DB) ? suspended : undefined;
     if (save) {
       const ch = currentChapter(save, DB);
-      options.push({ id: 'continue', label: `Continuar (Cap. ${ch.order}, Fase ${save.nextStageIndex + 1} · ${mode(save.mode)})` });
+      options.push({
+        id: 'continue',
+        label: resume
+          ? `Continuar batalha — Cap. ${ch.order}, Fase ${save.nextStageIndex + 1}, turno ${resume.turn}`
+          : `Continuar (Cap. ${ch.order}, Fase ${save.nextStageIndex + 1} · ${mode(save.mode)})`,
+      });
     }
     options.push({ id: 'classic', label: 'Novo jogo — Clássico (permadeath)' });
     options.push({ id: 'casual', label: 'Novo jogo — Casual (caídos voltam)' });
@@ -93,6 +103,11 @@ export class TitleScene extends Phaser.Scene {
       if (id === 'view') {
         openViewOptions(this.game);
         this.menu?.rearm();
+      } else if (id === 'continue' && save && resume) {
+        this.cameras.main.fadeOut(300);
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+          this.scene.start('Battle', { save, resume } satisfies BattleData);
+        });
       } else if (id === 'continue' && save) {
         writeSave(save);
         // Com o time já formado, a pausa entre fases é no acampamento.
@@ -113,6 +128,7 @@ export class TitleScene extends Phaser.Scene {
 
   private newGame(mode: GameMode, chapterId = 'c1'): SaveData {
     clearSave();
+    clearSuspend();
     const save = chapterId === 'c1' ? newCampaign(mode) : newCampaignAt(mode, chapterId, DB);
     writeSave(save);
     return save;
