@@ -11,6 +11,7 @@ export const C2_STAGE_5: StageDef = {
   chapterId: 'c2',
   order: 5,
   name: 'A Catedral do Ocaso',
+  timeOfDay: 'dusk',
   objective: { kind: 'boss', description: 'Derrote o Arquidiácono Malachar', targetId: 'malachar' },
   map: {
     rows: [
@@ -63,19 +64,19 @@ export const C2_STAGE_5: StageDef = {
   ],
   preDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'A Catedral do Ocaso já foi a Catedral do Sol. Os vitrais dourados foram pintados de preto; as velas, todas apagadas.' },
-    { speakerId: 'malachar', side: 'right', text: 'O filho de Aldric Valdris, na minha catedral. O Grão-Hierofante vai me agradecer por entregar sua brasa embrulhada em silêncio.' },
-    { speakerId: 'aren', side: 'left', text: 'Você apagou o Farol de Vessa e deixou a cidade inteira no escuro. Acabou, Malachar.' },
-    { speakerId: 'malachar', side: 'right', text: 'Acabou? Criança. O Eclipse Eterno já começou. Os Faróis são só velas no vento.' },
-    { speakerId: 'ilian', side: 'left', text: 'Ele usa o Tomo do Eclipse. Cuidado com a magia dele — mas minha luz fere tudo que vem do Ocaso, inclusive ele.' },
+    { speakerId: 'malachar', side: 'right', text: 'O filho de Aldric Valdris, na minha catedral. O Grão-Hierofante vai me agradecer por entregar sua brasa embrulhada em silêncio.', mood: 'happy' },
+    { speakerId: 'aren', side: 'left', text: 'Você apagou o Farol de Vessa e deixou a cidade inteira no escuro. Acabou, Malachar.', mood: 'angry' },
+    { speakerId: 'malachar', side: 'right', text: 'Acabou? Criança. O Eclipse Eterno já começou. Os Faróis são só velas no vento.', mood: 'happy' },
+    { speakerId: 'ilian', side: 'left', text: 'Ele usa o Tomo do Eclipse. Cuidado com a magia dele — mas minha luz fere tudo que vem do Ocaso, inclusive ele.', mood: 'angry' },
     { speakerId: 'hadric', side: 'right', text: 'Os pilares dão cobertura. Avancem juntos pela nave e não deixem ninguém sozinho nas capelas.' },
   ],
   postDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'Com Malachar caído, as correntes da pira se partem. Aren sobe ao topo do Farol de Vessa e pousa a mão no fogo frio.' },
     { speakerId: 'narrator', side: 'left', text: 'A Crista arde — e a luz de Vessa corta a noite. Dois dos Sete Faróis voltaram a brilhar.' },
-    { speakerId: 'lys', side: 'left', text: 'Nas coisas de Malachar havia cartas. O Grão-Hierofante está reunindo as brasas roubadas na Capital, em Solmarch.' },
-    { speakerId: 'corvin', side: 'left', text: 'Se as cartas estiverem certas, ele quer fundir todas as brasas numa só. Isso não reacende o sol. Isso o devora.' },
-    { speakerId: 'brielle', side: 'right', text: 'Então a estrada leva à Capital. Ao trono do seu pai, Aren.' },
-    { speakerId: 'aren', side: 'left', text: 'Não vou pelo trono. Vou pelos Faróis. Mas, se o caminho passa por lá, que passe.' },
+    { speakerId: 'lys', side: 'left', text: 'Nas coisas de Malachar havia cartas. O Grão-Hierofante está reunindo as brasas roubadas na Capital, em Solmarch.', mood: 'surprised' },
+    { speakerId: 'corvin', side: 'left', text: 'Se as cartas estiverem certas, ele quer fundir todas as brasas numa só. Isso não reacende o sol. Isso o devora.', mood: 'sad' },
+    { speakerId: 'brielle', side: 'right', text: 'Então a estrada leva à Capital. Ao trono do seu pai, Aren.', mood: 'sad' },
+    { speakerId: 'aren', side: 'left', text: 'Não vou pelo trono. Vou pelos Faróis. Mas, se o caminho passa por lá, que passe.', mood: 'angry' },
     { speakerId: 'narrator', side: 'left', text: 'Fim do Capítulo 2 — O Caminho dos Faróis. A jornada continua...' },
   ],
   events: [
@@ -84,7 +85,7 @@ export const C2_STAGE_5: StageDef = {
       on: 'turnStart',
       turn: 4,
       spawns: [monk(1, 12, 8, 'aggressive'), monk(18, 12, 8, 'aggressive')],
-      dialogue: [{ speakerId: 'malachar', side: 'right', text: 'Irmãos das capelas! Cantem! Que o sono desça sobre eles!' }],
+      dialogue: [{ speakerId: 'malachar', side: 'right', text: 'Irmãos das capelas! Cantem! Que o sono desça sobre eles!', mood: 'angry' }],
     },
     {
       id: 'c2s5-malachar',
@@ -92,7 +93,7 @@ export const C2_STAGE_5: StageDef = {
       unitId: 'malachar',
       spawns: [],
       dialogue: [
-        { speakerId: 'malachar', side: 'right', text: 'Impossível... O Eclipse... foi prometido... O Hierofante... virá por você...' },
+        { speakerId: 'malachar', side: 'right', text: 'Impossível... O Eclipse... foi prometido... O Hierofante... virá por você...', mood: 'surprised' },
       ],
     },
   ],

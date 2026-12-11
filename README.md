@@ -41,7 +41,8 @@ Os **Capítulos 1 (Brasas no Vale) e 2 (O Caminho dos Faróis)** estão completo
 - 10 personagens jogáveis (cada um com uma cor de cabelo), com recrutamento por conversa, por evento e por sobrevivência;
 - combate com previsão, triângulo de armas, críticos, ataque duplo e contra-ataque;
 - EXP e level-up, cura com cajado, poções, reforços e IA inimiga com três comportamentos;
-- diálogos com retratos, falas de batalha de cada herói e diálogos com os chefes;
+- diálogos com retratos de busto expressivos (piscam e falam), falas de batalha de cada herói e diálogos com os chefes;
+- mapa vivo: água e árvores animadas, unidades respirando, nuvens, fumaça e fases de aurora, entardecer e noite;
 - golpes com peso: faíscas, tremor de tela, faixa de crítico e unidades que se desfazem em pixels;
 - campanha com save automático entre fases e capítulos, nos modos **Clássico** (permadeath) e **Casual**;
 - promoção de classe no nível 5, com dois caminhos à escolha no tier 3 (20 classes mestras); unidades montadas e mapas grandes com câmera (Capítulo 2);

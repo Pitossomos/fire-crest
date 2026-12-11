@@ -13,6 +13,9 @@ export class UnitSprite {
   readonly unit: Unit;
   private readonly container: Phaser.GameObjects.Container;
   private readonly sprite: Phaser.GameObjects.Image;
+  /** Camada do sprite que "respira" (sobe 1 pixel da arte de vez em quando). */
+  private readonly body: Phaser.GameObjects.Container;
+  private breath?: Phaser.Tweens.Tween;
   private readonly hpBar: Phaser.GameObjects.Graphics;
   private readonly scene: Phaser.Scene;
 
@@ -22,13 +25,20 @@ export class UnitSprite {
     this.sprite = scene.add.image(TILE / 2, TILE / 2, '__DEFAULT').setScale(SCALE);
     this.applyTexture();
     this.hpBar = scene.add.graphics();
-    const parts: Phaser.GameObjects.GameObject[] = [this.sprite, this.hpBar];
+    this.body = scene.add.container(0, 0, [this.sprite]);
+    const parts: Phaser.GameObjects.GameObject[] = [this.body, this.hpBar];
     if (unit.boss) {
       parts.push(
         scene.add.text(TILE - 4, 2, '★', { fontFamily: 'monospace', fontSize: '14px', color: '#ffd34d' }).setOrigin(1, 0),
       );
     }
     this.container = scene.add.container(unit.x * TILE, unit.y * TILE, parts).setDepth(10);
+    if (!MOTION.reduced) {
+      this.breath = scene.tweens.add({
+        targets: this.body, y: -SCALE, duration: 520, hold: 380, repeatDelay: 380, yoyo: true, repeat: -1,
+        ease: 'Stepped', delay: Math.floor(Math.random() * 1200),
+      });
+    }
     this.refresh();
   }
 
@@ -52,6 +62,15 @@ export class UnitSprite {
     const u = this.unit;
     if (u.hasActed) this.sprite.setTint(0x7a7a7a);
     else this.sprite.clearTint();
+    // Quem já agiu fica parado (cinza); os outros respiram.
+    if (this.breath) {
+      if (u.hasActed && this.breath.isPlaying()) {
+        this.breath.pause();
+        this.body.y = 0;
+      } else if (!u.hasActed && this.breath.isPaused()) {
+        this.breath.resume();
+      }
+    }
     const g = this.hpBar;
     g.clear();
     const w = TILE - 12;
@@ -109,7 +128,8 @@ export class UnitSprite {
   async dissolve(): Promise<void> {
     if (MOTION.reduced) return this.fadeOut();
     this.hpBar.clear();
-    await dissolve(this.scene, this.sprite, this.container.x + this.sprite.x - TILE / 2, this.container.y + this.sprite.y - TILE / 2);
+    this.breath?.stop();
+    await dissolve(this.scene, this.sprite, this.container.x + this.sprite.x - TILE / 2, this.container.y + this.body.y + this.sprite.y - TILE / 2);
     this.container.setVisible(false);
     this.sprite.setVisible(true);
   }

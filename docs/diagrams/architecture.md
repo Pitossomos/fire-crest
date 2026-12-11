@@ -16,7 +16,7 @@ flowchart TB
   app["<b>main.ts — bootstrap do Phaser</b><br/>1 módulo(s)"]:::layer_app
   ui["<b>ui/ — controles de toque (DOM)</b><br/>2 módulo(s)"]:::layer_ui
   scenes["<b>scenes/ — cenas Phaser (controladores)</b><br/>7 módulo(s)"]:::layer_scenes
-  render["<b>render/ — componentes visuais</b><br/>21 módulo(s)"]:::layer_render
+  render["<b>render/ — componentes visuais</b><br/>23 módulo(s)"]:::layer_render
   core["<b>core/ — regras do jogo (puro)</b><br/>17 módulo(s)"]:::layer_core
   data["<b>data/ — definições e conteúdo</b><br/>24 módulo(s)"]:::layer_data
   save["<b>save/ — persistência</b><br/>2 módulo(s)"]:::layer_save
@@ -26,16 +26,16 @@ flowchart TB
   app -->|"6 import(s)"| scenes
   app -->|"2 import(s)"| ui
   core -->|"4 import(s), 17 só tipos"| data
-  render -.->|"10 só tipos"| core
-  render -->|"2 import(s), 6 só tipos"| data
-  render -->|"11 import(s), 2 só tipos"| ext_phaser
+  render -.->|"11 só tipos"| core
+  render -->|"2 import(s), 8 só tipos"| data
+  render -->|"12 import(s), 2 só tipos"| ext_phaser
   render -->|"1 import(s), 1 só tipos"| save
   save -->|"1 import(s)"| core
   save -.->|"1 só tipos"| data
   scenes -->|"14 import(s), 2 só tipos"| core
   scenes -->|"7 import(s), 6 só tipos"| data
   scenes -->|"6 import(s)"| ext_phaser
-  scenes -->|"25 import(s)"| render
+  scenes -->|"27 import(s), 1 só tipos"| render
   scenes -->|"4 import(s)"| save
   ui -.->|"1 só tipos"| save
   classDef external fill:#e9e2cc,stroke:#5c4630,color:#1f1a24
@@ -75,6 +75,7 @@ flowchart TB
   end
   subgraph layer_render["src/render"]
     src_render_ActionMenu_ts["ActionMenu.ts"]
+    src_render_Ambience_ts["Ambience.ts"]
     src_render_ForecastPanel_ts["ForecastPanel.ts"]
     src_render_MapView_ts["MapView.ts"]
     src_render_PhaseBanner_ts["PhaseBanner.ts"]
@@ -92,6 +93,7 @@ flowchart TB
     src_render_music_score_ts["music-score.ts"]
     src_render_music_ts["music.ts"]
     src_render_pixel_canvas_ts["pixel-canvas.ts"]
+    src_render_portrait_art_ts["portrait-art.ts"]
     src_render_screen_ts["screen.ts"]
     src_render_sfx_ts["sfx.ts"]
     src_render_textures_ts["textures.ts"]
@@ -222,6 +224,10 @@ flowchart TB
   src_render_ActionMenu_ts --> ext_phaser
   src_render_ActionMenu_ts --> src_render_layout_ts
   src_render_ActionMenu_ts --> src_render_menu_geometry_ts
+  src_render_Ambience_ts --> ext_phaser
+  src_render_Ambience_ts --> src_render_layout_ts
+  src_render_Ambience_ts --> src_render_motion_ts
+  src_render_Ambience_ts --> src_render_pixel_canvas_ts
   src_render_art_ts --> src_render_layout_ts
   src_render_art_ts --> src_render_pixel_canvas_ts
   src_render_effects_ts --> ext_phaser
@@ -232,8 +238,10 @@ flowchart TB
   src_render_impact_ts --> src_render_layout_ts
   src_render_impact_ts --> src_render_motion_ts
   src_render_MapView_ts --> ext_phaser
+  src_render_MapView_ts --> src_render_art_ts
   src_render_MapView_ts --> src_render_layout_ts
   src_render_MapView_ts --> src_render_map_camera_ts
+  src_render_MapView_ts --> src_render_motion_ts
   src_render_MapView_ts --> src_render_pixel_canvas_ts
   src_render_MapView_ts --> src_render_textures_ts
   src_render_music_ts --> src_data_music_ts
@@ -241,6 +249,7 @@ flowchart TB
   src_render_music_ts --> src_render_sfx_ts
   src_render_PhaseBanner_ts --> ext_phaser
   src_render_PhaseBanner_ts --> src_render_layout_ts
+  src_render_portrait_art_ts --> src_render_pixel_canvas_ts
   src_render_screen_ts --> src_render_layout_ts
   src_render_screen_ts --> src_save_view_prefs_ts
   src_render_sfx_ts --> ext_phaser
@@ -254,6 +263,7 @@ flowchart TB
   src_render_TextMenu_ts --> src_render_sfx_ts
   src_render_textures_ts --> ext_phaser
   src_render_textures_ts --> src_render_art_ts
+  src_render_textures_ts --> src_render_portrait_art_ts
   src_render_UnitSprite_ts --> ext_phaser
   src_render_UnitSprite_ts --> src_render_impact_ts
   src_render_UnitSprite_ts --> src_render_layout_ts
@@ -272,6 +282,7 @@ flowchart TB
   src_scenes_BattleScene_ts --> src_core_quotes_ts
   src_scenes_BattleScene_ts --> src_data_index_ts
   src_scenes_BattleScene_ts --> src_render_ActionMenu_ts
+  src_scenes_BattleScene_ts --> src_render_Ambience_ts
   src_scenes_BattleScene_ts --> src_render_effects_ts
   src_scenes_BattleScene_ts --> src_render_ForecastPanel_ts
   src_scenes_BattleScene_ts --> src_render_impact_ts
@@ -301,6 +312,7 @@ flowchart TB
   src_scenes_PartyScene_ts --> src_render_layout_ts
   src_scenes_PartyScene_ts --> src_render_sfx_ts
   src_scenes_PartyScene_ts --> src_render_TextMenu_ts
+  src_scenes_PartyScene_ts --> src_render_textures_ts
   src_scenes_PartyScene_ts --> src_save_save_ts
   src_scenes_ResultScene_ts --> ext_phaser
   src_scenes_ResultScene_ts --> src_core_campaign_ts

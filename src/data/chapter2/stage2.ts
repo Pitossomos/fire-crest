@@ -11,6 +11,7 @@ export const C2_STAGE_2: StageDef = {
   chapterId: 'c2',
   order: 2,
   name: 'O Pântano de Vessa',
+  timeOfDay: 'dawn',
   objective: { kind: 'boss', description: 'Derrote o Guardião Afogado', targetId: 'warden' },
   map: {
     rows: [
@@ -61,16 +62,16 @@ export const C2_STAGE_2: StageDef = {
   ],
   preDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'O Pântano de Vessa cheira a ferro velho e chuva parada. O Cinzento se arrasta rente à água.' },
-    { speakerId: 'brielle', side: 'left', text: 'Meu cavalo afunda até os joelhos. Isso aqui foi feito para sapos, não para cavaleiras.' },
+    { speakerId: 'brielle', side: 'left', text: 'Meu cavalo afunda até os joelhos. Isso aqui foi feito para sapos, não para cavaleiras.', mood: 'sad' },
     { speakerId: 'wren', side: 'left', text: 'Fiquem na calçada de pedra sempre que puderem. A lama prende os pés — e a Sentinela também.' },
-    { speakerId: 'sorrel', side: 'right', text: 'Mira Tolven?! Ainda viva e ainda me devendo três moedas de prata!' },
-    { speakerId: 'mira', side: 'left', text: 'Sorrel. Você me deve cinco. E aposto que sabe o caminho seco por aqui.' },
+    { speakerId: 'sorrel', side: 'right', text: 'Mira Tolven?! Ainda viva e ainda me devendo três moedas de prata!', mood: 'surprised' },
+    { speakerId: 'mira', side: 'left', text: 'Sorrel. Você me deve cinco. E aposto que sabe o caminho seco por aqui.', mood: 'happy' },
     { speakerId: 'narrator', side: 'left', text: 'Dica: no Pântano, todos andam devagar — e os blindados mais ainda. Sorrel está logo ali e entra no time se Mira conversar com ela.' },
   ],
   postDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'A armadura do Guardião Afogado se desfaz em cinzas. No peito dela havia uma brasa fria, quase apagada. A Crista de Aren a acende com um toque.' },
-    { speakerId: 'corvin', side: 'left', text: 'Fascinante! A guarda do Farol de Vessa virou sentinela do Cinzento. A Ordem não apaga só o fogo, apaga o juramento.' },
-    { speakerId: 'sorrel', side: 'right', text: 'As muralhas de Vessaria ficam logo depois do rio. Draven patrulha o portão pessoalmente. Boa sorte — eu cobro por ela.' },
+    { speakerId: 'corvin', side: 'left', text: 'Fascinante! A guarda do Farol de Vessa virou sentinela do Cinzento. A Ordem não apaga só o fogo, apaga o juramento.', mood: 'surprised' },
+    { speakerId: 'sorrel', side: 'right', text: 'As muralhas de Vessaria ficam logo depois do rio. Draven patrulha o portão pessoalmente. Boa sorte — eu cobro por ela.', mood: 'happy' },
   ],
   events: [
     {
@@ -81,10 +82,10 @@ export const C2_STAGE_2: StageDef = {
       recruitId: 'sorrel',
       spawns: [],
       dialogue: [
-        { speakerId: 'mira', side: 'left', text: 'Vem com a gente. Tem um farol pra acender e uma Ordem inteira pra irritar.' },
-        { speakerId: 'sorrel', side: 'right', text: 'E as minhas cinco moedas?' },
-        { speakerId: 'mira', side: 'left', text: 'Três. E eu não conto pro Hadric aquela história da ponte.' },
-        { speakerId: 'sorrel', side: 'right', text: '...Fechado. Mas eu vou na frente. Vocês pisam alto demais.' },
+        { speakerId: 'mira', side: 'left', text: 'Vem com a gente. Tem um farol pra acender e uma Ordem inteira pra irritar.', mood: 'happy' },
+        { speakerId: 'sorrel', side: 'right', text: 'E as minhas cinco moedas?', mood: 'surprised' },
+        { speakerId: 'mira', side: 'left', text: 'Três. E eu não conto pro Hadric aquela história da ponte.', mood: 'happy' },
+        { speakerId: 'sorrel', side: 'right', text: '...Fechado. Mas eu vou na frente. Vocês pisam alto demais.', mood: 'happy' },
       ],
     },
     {
@@ -92,14 +93,14 @@ export const C2_STAGE_2: StageDef = {
       on: 'turnStart',
       turn: 4,
       spawns: [hollow(19, 5, 7), hollow(10, 15, 7)],
-      dialogue: [{ speakerId: 'ilian', side: 'left', text: 'Mais Esvaídos saindo da lama! Minha luz queima eles — deixem que eu cuide dos que se aproximarem.' }],
+      dialogue: [{ speakerId: 'ilian', side: 'left', text: 'Mais Esvaídos saindo da lama! Minha luz queima eles — deixem que eu cuide dos que se aproximarem.', mood: 'angry' }],
     },
     {
       id: 'c2s2-warden',
       on: 'unitDefeated',
       unitId: 'warden',
       spawns: [],
-      dialogue: [{ speakerId: 'warden', side: 'right', text: '...O Farol... de Vessa... ainda... arde...?' }],
+      dialogue: [{ speakerId: 'warden', side: 'right', text: '...O Farol... de Vessa... ainda... arde...?', mood: 'sad' }],
     },
   ],
 };

@@ -527,16 +527,18 @@ function grass(c: PixelCanvas, seed: number): void {
   if (hash2(seed, 7) > 0.6) c.set(3 + Math.floor(hash2(seed, 1) * 10), 3 + Math.floor(hash2(seed, 2) * 10), '#f4e27a');
 }
 
-function water(c: PixelCanvas, seed: number): void {
+function water(c: PixelCanvas, seed: number, frame = 0): void {
   for (let y = 0; y < N; y++) {
     for (let x = 0; x < N; x++) c.set(x, y, WATER[1]);
   }
+  // As ondas andam 2 px por quadro (com volta), dando o brilho da água.
   for (let i = 0; i < 4; i++) {
-    const wx = Math.floor(hash2(i, seed) * 12);
+    const wx = (Math.floor(hash2(i, seed) * 12) + frame * 2) % 12;
     const wy = 2 + i * 4;
     c.rect(wx, wy, 4, 1, WATER[2]);
     c.set(wx + 4, wy + 1, WATER[0]);
   }
+  if (frame === 1) c.set(Math.floor(hash2(seed, 9) * 14) + 1, Math.floor(hash2(9, seed) * 14) + 1, '#d8ecff');
 }
 
 function bricks(c: PixelCanvas, base: string, mortar: string, dark: string): void {
@@ -567,6 +569,8 @@ const TREE: readonly string[] = [
   '.......tt.......',
   '......tttt......',
 ];
+/** Linhas da copa (o resto é tronco). */
+const TREE_CANOPY_ROWS = 9;
 const TREE_PALETTE = { a: '#1f4d26', b: '#2f6b33', c: '#4c9a4a', t: '#5b3a1e' };
 
 const HILL: readonly string[] = [
@@ -655,8 +659,11 @@ const RUINS: readonly string[] = [
 ];
 const RUINS_PALETTE = { s: '#9a948a', S: '#76706a', r: '#b4aea2', m: '#5a7a3a' };
 
-/** Desenha o tile 16×16 do terreno (com variação por `variant`). */
-export function drawTerrain(terrainId: string, variant: number): PixelCanvas {
+/** Quadros de animação por terreno (os demais são estáticos). */
+export const TERRAIN_FRAMES: Record<string, number> = { water: 3, bridge: 3, forest: 2, swamp: 2 };
+
+/** Desenha o tile 16×16 do terreno (com variação por `variant` e quadro de animação `frame`). */
+export function drawTerrain(terrainId: string, variant: number, frame = 0): PixelCanvas {
   const c = new PixelCanvas(N, N);
   switch (terrainId) {
     case 'plain':
@@ -669,7 +676,9 @@ export function drawTerrain(terrainId: string, variant: number): PixelCanvas {
       break;
     case 'forest':
       grass(c, variant);
-      c.stamp(TREE, TREE_PALETTE, 0, 1);
+      // A copa balança 1 px no segundo quadro; o tronco fica parado.
+      c.stamp(TREE.slice(TREE_CANOPY_ROWS), TREE_PALETTE, 0, 1 + TREE_CANOPY_ROWS);
+      c.stamp(TREE.slice(0, TREE_CANOPY_ROWS), TREE_PALETTE, frame === 1 ? 1 : 0, 1);
       break;
     case 'hill':
       grass(c, variant);
@@ -692,7 +701,7 @@ export function drawTerrain(terrainId: string, variant: number): PixelCanvas {
       c.stamp(GATE, GATE_PALETTE, 0, 2);
       break;
     case 'bridge':
-      water(c, variant);
+      water(c, variant, frame);
       for (let y = 0; y < N; y++) {
         c.rect(2, y, 12, 1, y % 3 === 2 ? '#7a5030' : '#a07040');
       }
@@ -700,7 +709,7 @@ export function drawTerrain(terrainId: string, variant: number): PixelCanvas {
       c.rect(14, 0, 1, N, '#5b3a1e');
       break;
     case 'water':
-      water(c, variant);
+      water(c, variant, frame);
       break;
     case 'swamp':
       c.fill('#4a5a3a');
@@ -708,8 +717,9 @@ export function drawTerrain(terrainId: string, variant: number): PixelCanvas {
         const sx = Math.floor(hash2(i, variant, 5) * 12);
         const sy = Math.floor(hash2(variant, i, 9) * 14);
         c.rect(sx, sy, 4, 2, '#3a4a5a');
-        c.set(sx + 1, sy, '#5a7a8a');
+        c.set(sx + 1 + (frame === 1 && i % 2 === 0 ? 2 : 0), sy, '#5a7a8a');
       }
+      if (frame === 1) c.set(Math.floor(hash2(variant, 4) * 12) + 2, Math.floor(hash2(4, variant) * 12) + 2, '#8aa0a8');
       for (let i = 0; i < 5; i++) c.set(Math.floor(hash2(i + 3, variant) * N), Math.floor(hash2(variant, i + 7) * N), '#6a8a3a');
       break;
     case 'pillar':

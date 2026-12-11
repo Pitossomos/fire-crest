@@ -65,6 +65,7 @@ erDiagram
     string bio
     boolean villain "opcional"
     string hair "opcional"
+    PortraitLook look "opcional"
   }
   ClassDef_["ClassDef"] {
     string id PK
@@ -92,6 +93,7 @@ erDiagram
     string speakerId FK "-> CharacterDef"
     PortraitSide side
     string text
+    Mood mood "opcional"
   }
   EventTrigger {
     string id PK
@@ -126,6 +128,18 @@ erDiagram
     number y "opcional"
     number turns "opcional"
     string targetId FK "-> CharacterDef; opcional"
+  }
+  PortraitLook {
+    HairStyle hairStyle
+    string hairColor "opcional"
+    string skin "opcional"
+    string eyes "opcional"
+    string outfit "opcional"
+    string accent "opcional"
+    string trim "opcional"
+    string beardColor "opcional"
+    list accessories "opcional; PortraitAccessory[]"
+    boolean hollow "opcional"
   }
   PremadeMember {
     string characterId FK "-> CharacterDef"
@@ -163,6 +177,7 @@ erDiagram
     list events "EventTrigger[]"
     list recruitOnClear FK "-> CharacterDef; opcional"
     list caches "opcional; CacheDef[]"
+    TimeOfDay timeOfDay "opcional"
   }
   TerrainDef {
     string id PK
@@ -210,6 +225,7 @@ erDiagram
   ChapterDef ||--o{ PremadeMember : "premade"
   ChapterDef }o--o{ StageDef : "stageIds"
   ChapterDef }o--o| ChapterDef : "nextChapterId"
+  CharacterDef ||--o| PortraitLook : "look"
   CharacterDef }o--o{ ItemDef : "items"
   CharacterDef }o--|| ClassDef_ : "classId"
   CharacterDef }o--|| WeaponDef : "weaponId"
@@ -269,6 +285,7 @@ erDiagram
 | `ItemDef` | Item consumível (ex.: Poção). | `src/data/types.ts` |
 | `MapDef` | Mapa de uma fase em texto: cada caractere é um terreno. | `src/data/types.ts` |
 | `ObjectiveDef` | Condição de vitória de uma fase. | `src/data/types.ts` |
+| `PortraitLook` | Aparência do retrato de um personagem (desenhado proceduralmente). | `src/data/types.ts` |
 | `PremadeMember` | Herói de um time pré-montado (começar um capítulo sem save anterior). | `src/data/types.ts` |
 | `RosterEntry` | Estado salvo de um personagem entre fases. | `src/data/types.ts` |
 | `SaveData` | Save do jogo (localStorage). | `src/data/types.ts` |

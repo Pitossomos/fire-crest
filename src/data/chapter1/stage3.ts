@@ -11,6 +11,7 @@ export const STAGE_3: StageDef = {
   chapterId: 'c1',
   order: 3,
   name: 'O Bosque dos Sussurros',
+  timeOfDay: 'day',
   objective: { kind: 'survive', description: 'Sobreviva até o fim do turno 8', turns: 8 },
   map: {
     rows: [
@@ -48,19 +49,19 @@ export const STAGE_3: StageDef = {
   ],
   preDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'O Bosque dos Sussurros nunca foi silencioso. Hoje, nem os pássaros cantam. Uma névoa fria escorre entre as árvores.' },
-    { speakerId: 'mira', side: 'left', text: 'Que frio é esse? Estamos no verão... ou no que o Crepúsculo chama de verão.' },
-    { speakerId: 'hadric', side: 'right', text: 'É o Cinzento. A névoa que apaga. Quem respira fundo demais esquece o próprio nome.' },
-    { speakerId: 'wren', side: 'right', text: 'Vocês aí! Fiquem perto do fogo ou da luz! Os Esvaídos vêm em ondas quando a névoa sobe.' },
-    { speakerId: 'aren', side: 'left', text: 'Quem é você?' },
+    { speakerId: 'mira', side: 'left', text: 'Que frio é esse? Estamos no verão... ou no que o Crepúsculo chama de verão.', mood: 'surprised' },
+    { speakerId: 'hadric', side: 'right', text: 'É o Cinzento. A névoa que apaga. Quem respira fundo demais esquece o próprio nome.', mood: 'sad' },
+    { speakerId: 'wren', side: 'right', text: 'Vocês aí! Fiquem perto do fogo ou da luz! Os Esvaídos vêm em ondas quando a névoa sobe.', mood: 'angry' },
+    { speakerId: 'aren', side: 'left', text: 'Quem é você?', mood: 'surprised' },
     { speakerId: 'wren', side: 'right', text: 'Wren. Caço aqui desde sempre. Aguentem até a névoa baixar — oito viradas da ampulheta. Meu arco fica com vocês até lá.' },
     { speakerId: 'narrator', side: 'left', text: 'Wren, a caçadora do bosque, entra no time.' },
   ],
   postDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'Ao fim do oitavo turno, a névoa recua como uma maré. Os Esvaídos que restam simplesmente param, e esquecem por que vieram.' },
-    { speakerId: 'wren', side: 'right', text: 'Aquela mão sua... ela queimou a névoa. Nunca vi nada assim. Minha família não teve essa sorte.' },
-    { speakerId: 'wren', side: 'right', text: 'Os monges do Ocaso levaram gente daqui para Cinzaforte, a fortaleza ao norte. Se vocês vão atrás deles, eu vou junto.' },
-    { speakerId: 'aren', side: 'left', text: 'Bem-vinda, Wren.' },
-    { speakerId: 'kaira', side: 'left', text: 'Se precisar de pontas de flecha novas, Wren, a minha forja é sua.' },
+    { speakerId: 'wren', side: 'right', text: 'Aquela mão sua... ela queimou a névoa. Nunca vi nada assim. Minha família não teve essa sorte.', mood: 'sad' },
+    { speakerId: 'wren', side: 'right', text: 'Os monges do Ocaso levaram gente daqui para Cinzaforte, a fortaleza ao norte. Se vocês vão atrás deles, eu vou junto.', mood: 'angry' },
+    { speakerId: 'aren', side: 'left', text: 'Bem-vinda, Wren.', mood: 'happy' },
+    { speakerId: 'kaira', side: 'left', text: 'Se precisar de pontas de flecha novas, Wren, a minha forja é sua.', mood: 'happy' },
   ],
   events: [
     {
@@ -68,21 +69,21 @@ export const STAGE_3: StageDef = {
       on: 'turnStart',
       turn: 3,
       spawns: [hollow(14, 0, 2), hollow(14, 9, 2)],
-      dialogue: [{ speakerId: 'wren', side: 'right', text: 'Mais deles saindo da névoa a leste! Não se espalhem!' }],
+      dialogue: [{ speakerId: 'wren', side: 'right', text: 'Mais deles saindo da névoa a leste! Não se espalhem!', mood: 'surprised' }],
     },
     {
       id: 'c1s3-wave2',
       on: 'turnStart',
       turn: 5,
       spawns: [hollow(0, 0, 3), hollow(0, 9, 3)],
-      dialogue: [{ speakerId: 'hadric', side: 'right', text: 'Pelas costas também! Formem um círculo perto das ruínas!' }],
+      dialogue: [{ speakerId: 'hadric', side: 'right', text: 'Pelas costas também! Formem um círculo perto das ruínas!', mood: 'angry' }],
     },
     {
       id: 'c1s3-wave3',
       on: 'turnStart',
       turn: 7,
       spawns: [hollow(14, 4, 3), hollow(7, 0, 3), hollow(7, 9, 3)],
-      dialogue: [{ speakerId: 'mira', side: 'left', text: 'Só mais um pouco... Aren, sua mão está brilhando mais forte!' }],
+      dialogue: [{ speakerId: 'mira', side: 'left', text: 'Só mais um pouco... Aren, sua mão está brilhando mais forte!', mood: 'surprised' }],
     },
     {
       id: 'c1s3-vela',
@@ -90,8 +91,8 @@ export const STAGE_3: StageDef = {
       unitId: 'vela',
       spawns: [],
       dialogue: [
-        { speakerId: 'vela', side: 'right', text: 'Eu... eu guardava... este bosque... Obrigada... por me deixar... lembrar...' },
-        { speakerId: 'wren', side: 'right', text: 'Vela... era ela que me ensinou a caçar. Que a luz a guarde.' },
+        { speakerId: 'vela', side: 'right', text: 'Eu... eu guardava... este bosque... Obrigada... por me deixar... lembrar...', mood: 'sad' },
+        { speakerId: 'wren', side: 'right', text: 'Vela... era ela que me ensinou a caçar. Que a luz a guarde.', mood: 'sad' },
       ],
     },
   ],

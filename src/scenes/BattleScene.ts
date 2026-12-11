@@ -23,6 +23,7 @@ import { playSfx, toggleMute } from '../render/sfx';
 import { music } from '../render/music';
 import { critCutIn, damageNumber, healSparkles, hitStop, levelUpColumn, shake, sparkColors, sparks } from '../render/impact';
 import { speechBubble } from '../render/SpeechBubble';
+import { Ambience } from '../render/Ambience';
 import { QuoteBook } from '../core/quotes';
 import type { LevelUp } from '../core/leveling';
 import { forecast } from '../core/combat';
@@ -86,6 +87,7 @@ export class BattleScene extends Phaser.Scene {
   private forecastPanel!: ForecastPanel;
   private eventEngine!: EventEngine;
   private quotes!: QuoteBook;
+  private ambience?: Ambience;
   private save!: SaveData;
   private ended = false;
   /** Resultado final (lido por testes de ponta a ponta). */
@@ -117,6 +119,7 @@ export class BattleScene extends Phaser.Scene {
     this.selection = undefined;
 
     this.mapView = new MapView(this, this.state.map);
+    this.ambience = new Ambience(this, this.state.map, stage.timeOfDay);
     for (const u of this.state.units) this.sprites.set(u.id, new UnitSprite(this, u));
     this.panel = new SidePanel(this, stage.name, stage.objective.description);
     this.menu = new ActionMenu(this);
@@ -130,7 +133,10 @@ export class BattleScene extends Phaser.Scene {
     if (lord) this.mapView.centerOn(lord.position);
     this.setCursor(lord ? lord.position : { x: 0, y: 0 });
     this.bindInput();
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.mapView.destroy());
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.mapView.destroy();
+      this.ambience?.destroy();
+    });
 
     void this.intro();
   }
@@ -526,7 +532,7 @@ export class BattleScene extends Phaser.Scene {
     for (const u of [attacker, defender]) {
       if (!u.isAlive()) {
         const last = this.quotes.quote(u, this.save.mode === 'casual' && !u.isLord ? 'retreat' : 'death');
-        if (last && u.characterId) await this.dialogue([{ speakerId: u.characterId, side: 'left', text: last }]);
+        if (last && u.characterId) await this.dialogue([{ speakerId: u.characterId, side: 'left', text: last, mood: 'sad' }]);
         playSfx(this, 'death');
         await this.sprites.get(u.id)!.dissolve();
         await this.runEvents(this.eventEngine.unitDefeated(u));
@@ -762,11 +768,13 @@ export class BattleScene extends Phaser.Scene {
   private rebuildView(): void {
     this.tweens.killAll();
     this.mapView.destroy();
+    this.ambience?.destroy();
     this.menu.close();
     this.forecastPanel.hide();
     this.children.removeAll(true);
     const stage = this.state.stage;
     this.mapView = new MapView(this, this.state.map);
+    this.ambience = new Ambience(this, this.state.map, stage.timeOfDay);
     this.sprites.clear();
     for (const u of this.state.units) if (u.isAlive()) this.sprites.set(u.id, new UnitSprite(this, u));
     this.panel = new SidePanel(this, stage.name, stage.objective.description);

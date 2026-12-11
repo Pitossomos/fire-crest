@@ -22,6 +22,13 @@ export type GameMode = 'classic' | 'casual';
 export type ObjectiveKind = 'rout' | 'seize' | 'survive' | 'boss';
 export type EventKind = 'turnStart' | 'unitDefeated' | 'tileReached' | 'talk';
 export type PortraitSide = 'left' | 'right';
+export type TimeOfDay = 'dawn' | 'day' | 'dusk' | 'night';
+/** Humor de uma fala (expressão do retrato). */
+export type Mood = 'neutral' | 'happy' | 'angry' | 'sad' | 'surprised';
+export type HairStyle = 'short' | 'swept' | 'long' | 'ponytail' | 'spiky' | 'bun' | 'braid' | 'bald';
+export type PortraitAccessory =
+  | 'beard' | 'scar' | 'bandana' | 'circlet' | 'goggles' | 'feather'
+  | 'veil' | 'hood' | 'schema' | 'helm' | 'mitre' | 'pauldrons';
 /** Tipo de movimento: define custos especiais de terreno (ex.: cavalos sofrem na floresta). */
 export type MoveType = 'foot' | 'mounted' | 'armored';
 
@@ -134,6 +141,27 @@ export interface CharacterDef {
   villain?: boolean;
   /** Cor do cabelo (hex); sem valor, usa o castanho padrão do sprite. */
   hair?: string;
+  /** Aparência do retrato nos diálogos. */
+  look?: PortraitLook;
+}
+
+/** @entity Aparência do retrato de um personagem (desenhado proceduralmente). */
+export interface PortraitLook {
+  hairStyle: HairStyle;
+  /** Cor do cabelo quando o personagem não tem `hair` (vilões). */
+  hairColor?: string;
+  skin?: string;
+  eyes?: string;
+  /** Cor principal da roupa. */
+  outfit?: string;
+  /** Cor de destaque (bandana, capuz, joia, metal do elmo). */
+  accent?: string;
+  /** Faixa de acabamento na roupa. */
+  trim?: string;
+  beardColor?: string;
+  accessories?: PortraitAccessory[];
+  /** Esvaído: pele pálida e olhos sem pupila. */
+  hollow?: boolean;
 }
 
 /** @entity Mapa de uma fase em texto: cada caractere é um terreno. */
@@ -175,6 +203,8 @@ export interface DialogueLine {
   speakerId: Ref<CharacterDef>;
   side: PortraitSide;
   text: string;
+  /** Expressão do retrato nesta fala (padrão: neutra). */
+  mood?: Mood;
 }
 
 /** @entity Falas curtas de batalha de um herói, por momento. */
@@ -242,6 +272,8 @@ export interface StageDef {
   recruitOnClear?: Ref<CharacterDef>[];
   /** Esconderijos nas construções da fase. */
   caches?: CacheDef[];
+  /** Hora do dia (cor do mapa, luzes e partículas); padrão: dia. */
+  timeOfDay?: TimeOfDay;
 }
 
 /** @entity Herói de um time pré-montado (começar um capítulo sem save anterior). */

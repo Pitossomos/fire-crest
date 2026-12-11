@@ -1,8 +1,10 @@
 import Phaser from 'phaser';
 import type { ClassDef, Faction } from '../data/types';
 import type { GameDatabase } from '../data';
-import { TERRAIN_VARIANTS, type UnitArtSpec, drawTerrain, drawUnit } from './art';
+import { TERRAIN_FRAMES, TERRAIN_VARIANTS, type UnitArtSpec, drawTerrain, drawUnit } from './art';
 import type { PixelCanvas } from './pixel-canvas';
+import type { CharacterDef, Mood } from '../data/types';
+import { type PortraitFrame, drawPortrait } from './portrait-art';
 
 function register(scene: Phaser.Scene, key: string, art: PixelCanvas): void {
   if (scene.textures.exists(key)) return;
@@ -12,8 +14,9 @@ function register(scene: Phaser.Scene, key: string, art: PixelCanvas): void {
   tex.refresh();
 }
 
-export function terrainTextureKey(terrainId: string, variant: number): string {
-  return `terrain_${terrainId}_${variant % TERRAIN_VARIANTS}`;
+/** Chave da textura do terreno; quadros de animação além do primeiro ganham sufixo. */
+export function terrainTextureKey(terrainId: string, variant: number, frame = 0): string {
+  return `terrain_${terrainId}_${variant % TERRAIN_VARIANTS}${frame > 0 ? `_f${frame}` : ''}`;
 }
 
 /** Chave da textura; com `characterId`, a versão com o cabelo próprio do personagem. */
@@ -46,7 +49,9 @@ export function artSpecFor(cls: ClassDef, weaponType: string, faction: Faction, 
 /** Gera todas as texturas procedurais (terrenos + unidades por classe/arma/facção). */
 export function generateTextures(scene: Phaser.Scene, db: GameDatabase): void {
   for (const id of Object.keys(db.terrain)) {
-    for (let v = 0; v < TERRAIN_VARIANTS; v++) register(scene, terrainTextureKey(id, v), drawTerrain(id, v));
+    for (let v = 0; v < TERRAIN_VARIANTS; v++) {
+      for (let f = 0; f < (TERRAIN_FRAMES[id] ?? 1); f++) register(scene, terrainTextureKey(id, v, f), drawTerrain(id, v, f));
+    }
   }
   for (const cls of Object.values(db.classes)) {
     for (const weaponType of cls.weaponTypes) {
@@ -73,4 +78,12 @@ export function generateTextures(scene: Phaser.Scene, db: GameDatabase): void {
       }
     }
   }
+}
+
+/** Textura do retrato (criada na primeira vez que é pedida). Sem `look`, retorna undefined. */
+export function portraitTexture(scene: Phaser.Scene, ch: CharacterDef, mood: Mood = 'neutral', frame: PortraitFrame = 'base'): string | undefined {
+  if (!ch.look) return undefined;
+  const key = `portrait_${ch.id}_${mood}_${frame}`;
+  register(scene, key, drawPortrait(ch.look, ch.hair, mood, frame));
+  return key;
 }

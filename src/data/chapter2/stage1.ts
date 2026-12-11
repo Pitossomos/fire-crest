@@ -11,6 +11,7 @@ export const C2_STAGE_1: StageDef = {
   chapterId: 'c2',
   order: 1,
   name: 'A Estrada do Rei',
+  timeOfDay: 'day',
   objective: { kind: 'rout', description: 'Derrote todos os inimigos' },
   map: {
     rows: [
@@ -59,20 +60,20 @@ export const C2_STAGE_1: StageDef = {
   ],
   preDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'Capítulo 2 — O Caminho dos Faróis. O Farol de Brasalva arde de novo, mas três dos Sete Faróis continuam apagados.' },
-    { speakerId: 'corvin', side: 'left', text: 'O mais próximo é o Farol de Vessa, ao sul. E a pira de Brasalva deixou a brasa de vocês mais forte. Quem lutar bem vai... evoluir. Literalmente.' },
-    { speakerId: 'hadric', side: 'right', text: 'A Estrada do Rei leva a Vessaria em três dias. Se ainda for do rei, claro.' },
+    { speakerId: 'corvin', side: 'left', text: 'O mais próximo é o Farol de Vessa, ao sul. E a pira de Brasalva deixou a brasa de vocês mais forte. Quem lutar bem vai... evoluir. Literalmente.', mood: 'happy' },
+    { speakerId: 'hadric', side: 'right', text: 'A Estrada do Rei leva a Vessaria em três dias. Se ainda for do rei, claro.', mood: 'happy' },
     { speakerId: 'narrator', side: 'left', text: 'Ao meio-dia, ouvem cascos. Uma cavaleira de Solmarch galopa até eles, perseguida por cavaleiros de armadura negra.' },
-    { speakerId: 'brielle', side: 'right', text: 'Viajantes, saiam da estrada! Os Cavaleiros do Ocaso não deixam testemunhas!' },
-    { speakerId: 'hadric', side: 'left', text: 'Brielle Ventor? A última vez que te vi, você mal alcançava o estribo do seu pai.' },
-    { speakerId: 'brielle', side: 'right', text: 'Sir Hadric?! Meu pai dizia que o senhor tinha morrido guardando um farol de pescadores.' },
-    { speakerId: 'hadric', side: 'left', text: 'Quase. Esse garoto da espada brilhante é o motivo. Lute conosco e eu te conto o resto.' },
-    { speakerId: 'brielle', side: 'right', text: 'Por Gerold Ventor e por Solmarch: minha lança é sua.' },
+    { speakerId: 'brielle', side: 'right', text: 'Viajantes, saiam da estrada! Os Cavaleiros do Ocaso não deixam testemunhas!', mood: 'angry' },
+    { speakerId: 'hadric', side: 'left', text: 'Brielle Ventor? A última vez que te vi, você mal alcançava o estribo do seu pai.', mood: 'happy' },
+    { speakerId: 'brielle', side: 'right', text: 'Sir Hadric?! Meu pai dizia que o senhor tinha morrido guardando um farol de pescadores.', mood: 'surprised' },
+    { speakerId: 'hadric', side: 'left', text: 'Quase. Esse garoto da espada brilhante é o motivo. Lute conosco e eu te conto o resto.', mood: 'happy' },
+    { speakerId: 'brielle', side: 'right', text: 'Por Gerold Ventor e por Solmarch: minha lança é sua.', mood: 'angry' },
     { speakerId: 'narrator', side: 'left', text: 'Brielle, a Cavaleira, entra no time. Dica: montados andam longe na estrada, mas sofrem na floresta e nas colinas.' },
   ],
   postDialogue: [
-    { speakerId: 'brielle', side: 'right', text: 'Os Cavaleiros do Ocaso são comandados por Draven. Ele já foi um de nós. Agora guarda as muralhas de Vessaria.' },
-    { speakerId: 'aren', side: 'left', text: 'Então é para lá que vamos. O Farol de Vessa precisa voltar a arder.' },
-    { speakerId: 'mira', side: 'left', text: 'O caminho mais curto é pelo Pântano de Vessa. O mais seguro também é pelo pântano, o que diz muito sobre a estrada.' },
+    { speakerId: 'brielle', side: 'right', text: 'Os Cavaleiros do Ocaso são comandados por Draven. Ele já foi um de nós. Agora guarda as muralhas de Vessaria.', mood: 'sad' },
+    { speakerId: 'aren', side: 'left', text: 'Então é para lá que vamos. O Farol de Vessa precisa voltar a arder.', mood: 'angry' },
+    { speakerId: 'mira', side: 'left', text: 'O caminho mais curto é pelo Pântano de Vessa. O mais seguro também é pelo pântano, o que diz muito sobre a estrada.', mood: 'happy' },
   ],
   events: [
     {
@@ -80,7 +81,7 @@ export const C2_STAGE_1: StageDef = {
       on: 'turnStart',
       turn: 3,
       spawns: [knight(21, 3, 6), knight(21, 10, 6)],
-      dialogue: [{ speakerId: 'brielle', side: 'right', text: 'Mais cavaleiros pelo leste! Fiquem perto das árvores — os cavalos odeiam o mato!' }],
+      dialogue: [{ speakerId: 'brielle', side: 'right', text: 'Mais cavaleiros pelo leste! Fiquem perto das árvores — os cavalos odeiam o mato!', mood: 'surprised' }],
     },
   ],
 };

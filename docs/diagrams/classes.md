@@ -149,6 +149,9 @@ classDiagram
     class CharacterDef {
       <<interface>>
     }
+    class PortraitLook {
+      <<interface>>
+    }
     class MapDef {
       <<interface>>
     }
@@ -197,6 +200,7 @@ classDiagram
     class MenuOption {
       <<interface>>
     }
+    class Ambience
     class UnitArtSpec {
       <<interface>>
     }
@@ -253,6 +257,12 @@ classDiagram
     }
     class PixelCanvas
     class mod_render_pixel_canvas["pixel-canvas.ts"] {
+      <<module>>
+    }
+    class Colors {
+      <<interface>>
+    }
+    class mod_render_portrait_art["portrait-art.ts"] {
       <<module>>
     }
     class ScreenManager
@@ -378,6 +388,7 @@ classDiagram
   BattleQuotes --> CharacterDef : characterId
   BattleScene "1" *-- "*" UnitSprite : sprites
   BattleScene --> ActionMenu : menu
+  BattleScene --> Ambience : ambience
   BattleScene --> BattleState : state
   BattleScene --> EventEngine : eventEngine
   BattleScene --> ForecastPanel : forecastPanel
@@ -406,6 +417,7 @@ classDiagram
   ChapterDef "1" *-- "*" StageDef : stageIds
   CharacterDef "1" *-- "*" ItemDef : items
   CharacterDef --> ClassDef : classId
+  CharacterDef --> PortraitLook : look
   CharacterDef --> WeaponDef : weaponId
   CombatResult "1" *-- "*" Strike : strikes
   ControlPlacement --> ButtonSpot : cancel
@@ -417,6 +429,7 @@ classDiagram
   DialogueData "1" *-- "*" DialogueLine : lines
   DialogueLine --> CharacterDef : speakerId
   DialogueScene "1" *-- "*" DialogueLine : lines
+  DialogueScene --> CharacterDef : speaker
   EventEffects "1" *-- "*" DialogueLine : dialogue
   EventEffects "1" *-- "*" Unit : recruited
   EventEffects "1" *-- "*" Unit : spawned
@@ -1014,6 +1027,20 @@ classDiagram
       +bio: string
       +villain?: boolean
       +hair?: string
+      +look?: PortraitLook
+    }
+    class PortraitLook {
+      <<interface>>
+      +hairStyle: HairStyle
+      +hairColor?: string
+      +skin?: string
+      +eyes?: string
+      +outfit?: string
+      +accent?: string
+      +trim?: string
+      +beardColor?: string
+      +accessories?: PortraitAccessory[]
+      +hollow?: boolean
     }
     class MapDef {
       <<interface>>
@@ -1048,6 +1075,7 @@ classDiagram
       +speakerId: Ref~CharacterDef~
       +side: PortraitSide
       +text: string
+      +mood?: Mood
     }
     class BattleQuotes {
       <<interface>>
@@ -1101,6 +1129,7 @@ classDiagram
       +events: EventTrigger[]
       +recruitOnClear?: Ref~CharacterDef~[]
       +caches?: CacheDef[]
+      +timeOfDay?: TimeOfDay
     }
     class PremadeMember {
       <<interface>>
@@ -1155,6 +1184,7 @@ classDiagram
   ChapterDef "1" *-- "*" StageDef : stageIds
   CharacterDef "1" *-- "*" ItemDef : items
   CharacterDef --> ClassDef : classId
+  CharacterDef --> PortraitLook : look
   CharacterDef --> WeaponDef : weaponId
   Convoy "1" *-- "*" ArmorDef : armors
   Convoy "1" *-- "*" InventorySlot : items
@@ -1239,6 +1269,14 @@ classDiagram
       +label: string
       +enabled?: boolean
     }
+    class Ambience {
+      -objects: Phaser.GameObjects.GameObject[]
+      -tweens: Phaser.Tweens.Tween[]
+      +scene: Phaser.Scene
+      -add(o: T) T
+      -tween(config: Phaser.Types.Tweens.TweenBuilderConfig) void
+      +destroy() void
+    }
     class UnitArtSpec {
       <<interface>>
       +classId: string
@@ -1253,7 +1291,7 @@ classDiagram
     class mod_render_art["art.ts"] {
       <<module>>
       +drawUnit(spec: UnitArtSpec) PixelCanvas
-      +drawTerrain(terrainId: string, variant: number) PixelCanvas
+      +drawTerrain(terrainId: string, variant: number, frame: any) PixelCanvas
     }
     class mod_render_effects["effects.ts"] {
       <<module>>
@@ -1338,6 +1376,7 @@ classDiagram
       -cursor: Phaser.GameObjects.Graphics
       -cursorTween: Phaser.Tweens.Tween
       -scrollTween: Phaser.Tweens.Tween
+      -animTimer: Phaser.Time.TimerEvent
       -pixelSize: object
       +scrolls: boolean
       +toScreen(p: Point) object
@@ -1442,6 +1481,22 @@ classDiagram
       <<module>>
       +hash2(x: number, y: number, seed: any) number
     }
+    class Colors {
+      <<interface>>
+      +skin: string
+      +skinDark: string
+      +hair: string
+      +hairDark: string
+      +eyes: string
+      +outfit: string
+      +outfitDark: string
+      +lip: string
+    }
+    class mod_render_portrait_art["portrait-art.ts"] {
+      <<module>>
+      +shade(hex: string, factor: number) string
+      +drawPortrait(look: PortraitLook, hair: string | undefined, mood: Mood, frame: PortraitFrame) PixelCanvas
+    }
     class ScreenManager {
       -game: Phaser.Game
       -prefs: ViewPrefs
@@ -1532,16 +1587,19 @@ classDiagram
     }
     class mod_render_textures["textures.ts"] {
       <<module>>
-      +terrainTextureKey(terrainId: string, variant: number) string
+      +terrainTextureKey(terrainId: string, variant: number, frame: any) string
       +unitTextureKey(sprite: string, weaponType: string, faction: Faction, characterId: string) string
       +resolveUnitTexture(scene: Phaser.Scene, sprite: string, weaponType: string, faction: Faction, characterId: string) string
       +artSpecFor(cls: ClassDef, weaponType: string, faction: Faction, hair: string) UnitArtSpec
       +generateTextures(scene: Phaser.Scene, db: GameDatabase) void
+      +portraitTexture(scene: Phaser.Scene, ch: CharacterDef, mood: Mood, frame: PortraitFrame) string | undefined
     }
     class UnitSprite {
       +unit: Unit
       -container: Phaser.GameObjects.Container
       -sprite: Phaser.GameObjects.Image
+      -body: Phaser.GameObjects.Container
+      -breath: Phaser.Tweens.Tween
       -hpBar: Phaser.GameObjects.Graphics
       -scene: Phaser.Scene
       +applyTexture() void
@@ -1642,6 +1700,7 @@ classDiagram
       -forecastPanel: ForecastPanel
       -eventEngine: EventEngine
       -quotes: QuoteBook
+      -ambience: Ambience
       -save: SaveData
       -ended: boolean
       +outcome: victory | defeat
@@ -1723,11 +1782,16 @@ classDiagram
       -portraitFrame: Phaser.GameObjects.Rectangle
       -hint: Phaser.GameObjects.Text
       -typing: Phaser.Time.TimerEvent
+      -speaker: CharacterDef
+      -mood: Mood
+      -nextBlink: number
+      -animTick: number
       -fullText: string
       -finished: boolean
       +create(data: DialogueData) void
       +relayout() void
       -showLine() void
+      -animatePortrait() void
       -advance() void
       -finish() void
     }
@@ -1746,6 +1810,7 @@ classDiagram
       -save: SaveData
       -result: ResultData
       -details: Phaser.GameObjects.Text
+      -portrait: Phaser.GameObjects.Image
       -convoyText: Phaser.GameObjects.Text
       -header: Phaser.GameObjects.Text
       -message: Phaser.GameObjects.Text

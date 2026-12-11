@@ -5,6 +5,7 @@ import {
   MAX_ITEMS, canEquip, canEquipArmor, equipArmor, equipWeapon, giveItem, removeArmor, storeItem, takeItem,
 } from '../core/party';
 import { DB } from '../data';
+import { portraitTexture } from '../render/textures';
 import type { ClassDef, RosterEntry, SaveData } from '../data/types';
 import { COLORS, CONTENT, FONT_TITLE, FONT_UI, GAME_HEIGHT, GAME_WIDTH, fs, fsize } from '../render/layout';
 import { TextMenu, type TextMenuOption } from '../render/TextMenu';
@@ -57,6 +58,7 @@ export class PartyScene extends Phaser.Scene {
   private save!: SaveData;
   private result!: ResultData;
   private details!: Phaser.GameObjects.Text;
+  private portrait?: Phaser.GameObjects.Image;
   private convoyText!: Phaser.GameObjects.Text;
   private header!: Phaser.GameObjects.Text;
   private message!: Phaser.GameObjects.Text;
@@ -89,7 +91,10 @@ export class PartyScene extends Phaser.Scene {
     this.header = this.add.text(cx, 60, '', { fontFamily: FONT_UI, fontSize: fs(14), color: COLORS.textDim, align: 'center', wordWrap: { width: CONTENT.width - 20 } }).setOrigin(0.5);
     // Instrução acima do menu (até duas linhas), ancorada pela base.
     this.prompt = this.add.text(geo.menuX - 10, geo.menuY - 18, '', { fontFamily: FONT_UI, fontSize: fs(13), color: COLORS.textDim, wordWrap: { width: geo.menuW + 20 } }).setOrigin(0, 1);
-    this.details = this.add.text(geo.panelX, geo.panelY, '', { fontFamily: FONT_UI, fontSize: fs(14), color: COLORS.text, lineSpacing: 5, wordWrap: { width: geo.panelW } });
+    // Retrato do herói no canto do painel (quando há espaço); o texto contorna.
+    const bust = geo.panelW >= 300 ? 80 : 0;
+    this.portrait = bust ? this.add.image(geo.panelX + geo.panelW, geo.panelY - 4, '__DEFAULT').setOrigin(1, 0).setScale(2).setVisible(false) : undefined;
+    this.details = this.add.text(geo.panelX, geo.panelY, '', { fontFamily: FONT_UI, fontSize: fs(14), color: COLORS.text, lineSpacing: 5, wordWrap: { width: geo.panelW - bust - (bust ? 8 : 0) } });
     this.convoyText = this.add.text(geo.panelX, geo.convoyY, '', { fontFamily: FONT_UI, fontSize: fs(13), color: COLORS.text, lineSpacing: 4, wordWrap: { width: geo.panelW } });
     this.message = this.add.text(cx, CONTENT.y + CONTENT.height - 16, '', { fontFamily: FONT_UI, fontSize: fs(14), color: '#7CFC9A', align: 'center', wordWrap: { width: CONTENT.width - 20 } }).setOrigin(0.5);
     if (data.focus === 'promote') this.promoteListStep();
@@ -148,8 +153,11 @@ export class PartyScene extends Phaser.Scene {
     ].join('\n'));
     if (!heroId) {
       this.details.setText('');
+      this.portrait?.setVisible(false);
       return;
     }
+    const bust = portraitTexture(this, DB.characters[heroId], canPromote(this.entry(heroId), DB) ? 'happy' : 'neutral');
+    if (this.portrait && bust) this.portrait.setTexture(bust).setVisible(true);
     const r = this.entry(heroId);
     const cls = this.cls(r);
     const armor = r.armorId ? DB.armors[r.armorId] : undefined;

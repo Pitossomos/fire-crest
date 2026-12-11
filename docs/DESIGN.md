@@ -203,6 +203,29 @@ Trilha chiptune sintetizada no navegador (`src/render/music.ts`), sem arquivos d
 
 As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combate.
 
+## Mapa vivo e retratos
+
+**Mapa** (`src/render/MapView.ts`, `src/render/Ambience.ts`):
+- **Terreno animado:** água e pontes ondulam em diagonal (3 quadros); copas das florestas balançam fora de compasso; o pântano borbulha.
+- **Unidades respiram:** sobem 1 pixel da arte de vez em quando; quem já agiu fica cinza e parado.
+- **Hora do dia** (`StageDef.timeOfDay`): uma cor multiplicada sobre mapa e unidades.
+
+  | Fase | Hora |
+  |---|---|
+  | c1s1 A Vila em Chamas, c1s5 O Farol Apagado, c2s4 Os Becos Apagados | Noite: janelas acesas piscando, vinheta e vaga-lumes |
+  | c1s2 A Ponte de Thornmere, c2s2 O Pântano de Vessa | Aurora: tom rosado e poeira dourada |
+  | c1s4 Cinzaforte, c2s5 A Catedral do Ocaso | Entardecer: tom alaranjado e poeira dourada |
+  | Demais | Dia: folhas caindo onde há floresta |
+
+- **Sombras de nuvens** atravessam o mapa (exceto à noite), e as chaminés soltam fumaça.
+- Com **animações reduzidas**, fica só a cor da hora do dia e as luzes paradas.
+
+**Retratos** (`src/render/portrait-art.ts`):
+- Busto 40×40 desenhado em camadas a partir de `CharacterDef.look`: estilo de cabelo, pele, olhos, roupa e acessórios (barba, cicatriz, bandana, tiara, óculos, pena, véu, capuz, hábito do Grande Esquema, elmo, mitra, ombreiras). Os 18 personagens têm aparência própria.
+- **Expressões** por fala (`DialogueLine.mood`): neutra, feliz, brava, triste e surpresa. As falas dos dois capítulos e os diálogos com chefes estão marcados.
+- No diálogo, a boca mexe enquanto o texto é escrito e o retrato pisca a cada 3–5 s.
+- A tela do time mostra o retrato do herói selecionado (feliz quando pode ser promovido).
+
 **Atalhos de desenvolvimento** (URL): `?stage=c1s4` abre a fase direto (roster novo, modo Casual); `?seed=42` fixa o RNG.
 
 ## Balanceamento
@@ -230,7 +253,7 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 | C5 | Celular: resolução por orientação (retrato e paisagem de toque), botões fora do mapa na paisagem, textos maiores, zoom do mapa, tela cheia e opções de tela | ✅ |
 | C6 | Encanto 1: trilha sonora sintetizada (título, fases, chefe, acampamento, jornada, vinhetas) e volumes | ✅ |
 | C7 | Encanto 2: golpes com impacto (faíscas, tremor, faixa de crítico, dissolução), falas de batalha, diálogos com chefes e animações reduzidas | ✅ |
-| C8 | Encanto 3: mapa vivo (terreno animado, nuvens, hora do dia) e retratos expressivos | ⏳ |
+| C8 | Encanto 3: mapa vivo (terreno animado, unidades respirando, nuvens, fumaça, hora do dia) e retratos expressivos com piscada e fala | ✅ |
 | C9 | Encanto 4: laços entre heróis, acampamento e mapa da jornada | ⏳ |
 
 ### Desvios do plano original

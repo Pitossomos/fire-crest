@@ -7,6 +7,7 @@ export const STAGE_2: StageDef = {
   chapterId: 'c1',
   order: 2,
   name: 'A Ponte de Thornmere',
+  timeOfDay: 'dawn',
   objective: { kind: 'seize', description: 'Aren deve tomar o portão (leste)', x: 12, y: 4 },
   map: {
     rows: [
@@ -46,18 +47,18 @@ export const STAGE_2: StageDef = {
   preDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'Ao amanhecer, os três seguem a trilha de Grull até a ponte de Thornmere, a única travessia do rio em léguas.' },
     { speakerId: 'hadric', side: 'right', text: 'Aren. Tome isto. É a Lâmina de Brasa, a espada do último rei de Solmarch.' },
-    { speakerId: 'aren', side: 'left', text: 'Do rei? Hadric, por que você guardaria a espada de um rei numa vila de pescadores?' },
+    { speakerId: 'aren', side: 'left', text: 'Do rei? Hadric, por que você guardaria a espada de um rei numa vila de pescadores?', mood: 'surprised' },
     { speakerId: 'hadric', side: 'right', text: 'Porque um rei me pediu. E porque ela só arde na mão de quem carrega a Crista. Veja.' },
-    { speakerId: 'mira', side: 'left', text: 'Ótimo, ela brilha. Agora: Grull está naquele portão com metade do vale de capangas. Algum plano?' },
+    { speakerId: 'mira', side: 'left', text: 'Ótimo, ela brilha. Agora: Grull está naquele portão com metade do vale de capangas. Algum plano?', mood: 'happy' },
     { speakerId: 'narrator', side: 'left', text: 'Ao norte da trilha, um velho santuário do sol resiste entre as árvores. Alguém ainda acende velas ali.' },
     { speakerId: 'hadric', side: 'right', text: 'A ponte é estreita. Espadas vencem machados; minha lança cuida das lanças deles. Não deixem os arqueiros pegarem vocês em campo aberto.' },
   ],
   postDialogue: [
-    { speakerId: 'mira', side: 'left', text: 'O portão é nosso. E o Grull... nem tão rasga-cercas assim, no fim das contas.' },
-    { speakerId: 'kaira', side: 'left', text: 'E aquele portão era carvalho de lei. Quase dá pena de ter rachado.' },
-    { speakerId: 'aren', side: 'left', text: 'Ele disse "a Ordem". Que Ordem, Hadric?' },
-    { speakerId: 'hadric', side: 'right', text: 'A Ordem do Ocaso. Monges que pregam que o sol deve morrer. Eles caçam gente como você, Aren.' },
-    { speakerId: 'hadric', side: 'right', text: 'Precisamos atravessar o Bosque dos Sussurros antes que eles nos achem. E rezar para que o bosque ainda tenha guardiã.' },
+    { speakerId: 'mira', side: 'left', text: 'O portão é nosso. E o Grull... nem tão rasga-cercas assim, no fim das contas.', mood: 'happy' },
+    { speakerId: 'kaira', side: 'left', text: 'E aquele portão era carvalho de lei. Quase dá pena de ter rachado.', mood: 'happy' },
+    { speakerId: 'aren', side: 'left', text: 'Ele disse "a Ordem". Que Ordem, Hadric?', mood: 'surprised' },
+    { speakerId: 'hadric', side: 'right', text: 'A Ordem do Ocaso. Monges que pregam que o sol deve morrer. Eles caçam gente como você, Aren.', mood: 'angry' },
+    { speakerId: 'hadric', side: 'right', text: 'Precisamos atravessar o Bosque dos Sussurros antes que eles nos achem. E rezar para que o bosque ainda tenha guardiã.', mood: 'sad' },
   ],
   events: [
     {
@@ -68,11 +69,11 @@ export const STAGE_2: StageDef = {
       recruitId: 'ilian',
       spawns: [],
       dialogue: [
-        { speakerId: 'ilian', side: 'right', text: 'Essa luz na sua mão... Então a Chuva de Brasas não foi só uma lenda que meu mestre contava.' },
-        { speakerId: 'aren', side: 'left', text: 'Quem é você? Os bandidos não te atacaram?' },
+        { speakerId: 'ilian', side: 'right', text: 'Essa luz na sua mão... Então a Chuva de Brasas não foi só uma lenda que meu mestre contava.', mood: 'surprised' },
+        { speakerId: 'aren', side: 'left', text: 'Quem é você? Os bandidos não te atacaram?', mood: 'surprised' },
         { speakerId: 'ilian', side: 'right', text: 'Ilian Solvarr, guardião do santuário do sol aqui da ponte. Eles têm medo de quem ainda reza para a luz. A Ordem, não.' },
         { speakerId: 'ilian', side: 'right', text: 'Meu Tomo da Aurora queima os Esvaídos e quem serve ao Ocaso. Se você vai enfrentá-los, deixe-me ir junto.' },
-        { speakerId: 'kaira', side: 'left', text: 'Um sacerdote magricela? Tudo bem. Só fica atrás de mim.' },
+        { speakerId: 'kaira', side: 'left', text: 'Um sacerdote magricela? Tudo bem. Só fica atrás de mim.', mood: 'happy' },
       ],
     },
     {
@@ -84,7 +85,7 @@ export const STAGE_2: StageDef = {
         { classId: 'bandit', weaponId: 'iron_axe', faction: 'enemy', x: 9, y: 9, level: 2, ai: 'aggressive' },
       ],
       dialogue: [
-        { speakerId: 'grull', side: 'right', text: 'Mais gente pra cerca! Peguem o garoto da mão acesa — a Ordem paga por ele inteiro!' },
+        { speakerId: 'grull', side: 'right', text: 'Mais gente pra cerca! Peguem o garoto da mão acesa — a Ordem paga por ele inteiro!', mood: 'angry' },
       ],
     },
     {
@@ -93,7 +94,7 @@ export const STAGE_2: StageDef = {
       unitId: 'grull',
       spawns: [],
       dialogue: [
-        { speakerId: 'grull', side: 'right', text: 'Grr... a Ordem me prometeu... ouro... não me falou que a brasa... queimava tanto...' },
+        { speakerId: 'grull', side: 'right', text: 'Grr... a Ordem me prometeu... ouro... não me falou que a brasa... queimava tanto...', mood: 'sad' },
         { speakerId: 'narrator', side: 'left', text: 'Com Grull caído, os bandidos restantes hesitam. O portão está aberto — basta Aren tomá-lo.' },
       ],
     },

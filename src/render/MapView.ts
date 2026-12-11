@@ -5,6 +5,8 @@ import { hash2 } from './pixel-canvas';
 import { COLORS, MAP_AREA, SCALE, TILE } from './layout';
 import { type Scroll, clampScroll, screenToTile, scrollToCenter, scrollToShow } from './map-camera';
 import { terrainTextureKey } from './textures';
+import { TERRAIN_FRAMES } from './art';
+import { MOTION } from './motion';
 
 export type HighlightKind = 'move' | 'attack' | 'heal';
 
@@ -23,20 +25,40 @@ export class MapView {
   private readonly cursor: Phaser.GameObjects.Graphics;
   private cursorTween?: Phaser.Tweens.Tween;
   private scrollTween?: Phaser.Tweens.Tween;
+  private animTimer?: Phaser.Time.TimerEvent;
 
   constructor(scene: Phaser.Scene, map: BattleMap) {
     this.scene = scene;
     this.map = map;
+    const animated: { img: Phaser.GameObjects.Image; id: string; variant: number; frames: number; phase: number }[] = [];
     for (let y = 0; y < map.height; y++) {
       for (let x = 0; x < map.width; x++) {
         const t = map.terrainAt({ x, y });
         const variant = Math.floor(hash2(x, y, 11) * 1000);
-        scene.add
+        const img = scene.add
           .image(x * TILE, y * TILE, terrainTextureKey(t.id, variant))
           .setOrigin(0)
           .setScale(SCALE)
           .setDepth(0);
+        const frames = TERRAIN_FRAMES[t.id] ?? 1;
+        if (frames > 1) {
+          // Água ondula em diagonal; árvores balançam fora de compasso.
+          const phase = t.id === 'forest' ? Math.floor(hash2(x, y, 23) * 7) : x + y;
+          animated.push({ img, id: t.id, variant, frames, phase });
+        }
       }
+    }
+    if (animated.length && !MOTION.reduced) {
+      let tick = 0;
+      this.animTimer = scene.time.addEvent({
+        delay: 420, loop: true, callback: () => {
+          tick++;
+          for (const a of animated) {
+            const slow = a.id === 'forest' ? Math.floor((tick + a.phase) / 3) : tick + a.phase;
+            a.img.setTexture(terrainTextureKey(a.id, a.variant, slow % a.frames));
+          }
+        },
+      });
     }
     this.highlights = scene.add.graphics().setDepth(1);
     this.pathLayer = scene.add.graphics().setDepth(2);
@@ -167,6 +189,7 @@ export class MapView {
   }
 
   destroy(): void {
+    this.animTimer?.remove();
     this.cursorTween?.stop();
     this.scrollTween?.stop();
   }

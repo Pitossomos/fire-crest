@@ -14,6 +14,7 @@ export const C2_STAGE_4: StageDef = {
   chapterId: 'c2',
   order: 4,
   name: 'Os Becos Apagados',
+  timeOfDay: 'night',
   objective: { kind: 'seize', description: 'Aren deve chegar ao Farol de Vessa (leste)', x: 22, y: 7 },
   map: {
     rows: [
@@ -67,17 +68,17 @@ export const C2_STAGE_4: StageDef = {
   ],
   preDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'As ruas de Vessaria estão vazias. Janelas fechadas, lampiões apagados. Só os sinos da Ordem tocam, lentos como um coração cansado.' },
-    { speakerId: 'seraphine', side: 'right', text: 'Pequena brasa. Você cresceu. Trouxe amigos, até. Que pena que vão todos dormir na mesma praça.' },
-    { speakerId: 'aren', side: 'left', text: 'Seraphine. Saia da frente. Eu vou acender aquele farol.' },
-    { speakerId: 'seraphine', side: 'right', text: 'Então atravesse a cidade. Eu espero aqui — ou não. Tanto faz. O Arquidiácono já sabe que você veio.' },
+    { speakerId: 'seraphine', side: 'right', text: 'Pequena brasa. Você cresceu. Trouxe amigos, até. Que pena que vão todos dormir na mesma praça.', mood: 'happy' },
+    { speakerId: 'aren', side: 'left', text: 'Seraphine. Saia da frente. Eu vou acender aquele farol.', mood: 'angry' },
+    { speakerId: 'seraphine', side: 'right', text: 'Então atravesse a cidade. Eu espero aqui — ou não. Tanto faz. O Arquidiácono já sabe que você veio.', mood: 'happy' },
     { speakerId: 'sorrel', side: 'left', text: 'Os becos ligam tudo, mas são estreitos. Deixem os cavalos nas ruas largas e não entrem na praça sem plano.' },
     { speakerId: 'narrator', side: 'left', text: 'Objetivo: levar Aren até o Farol de Vessa. Não é preciso derrotar Seraphine — mas ela não vai facilitar se você passar perto.' },
   ],
   postDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'Aren sobe a escadaria do Farol de Vessa. A pira está fria — e acorrentada com correntes de prata negra, seladas por magia.' },
-    { speakerId: 'lys', side: 'left', text: 'Esse selo é do Arquidiácono Malachar. Só se rompe se ele cair. Ele está na Catedral do Ocaso, no alto da cidade.' },
-    { speakerId: 'corvin', side: 'left', text: 'E aqui, entre as correntes... mais uma brasa adormecida. Quanto mais delas acordamos, mais forte a Crista fica.' },
-    { speakerId: 'kaira', side: 'left', text: 'Ótimo. Então a gente sobe, derruba o tal arquidiácono e quebra as correntes. Nessa ordem.' },
+    { speakerId: 'lys', side: 'left', text: 'Esse selo é do Arquidiácono Malachar. Só se rompe se ele cair. Ele está na Catedral do Ocaso, no alto da cidade.', mood: 'angry' },
+    { speakerId: 'corvin', side: 'left', text: 'E aqui, entre as correntes... mais uma brasa adormecida. Quanto mais delas acordamos, mais forte a Crista fica.', mood: 'surprised' },
+    { speakerId: 'kaira', side: 'left', text: 'Ótimo. Então a gente sobe, derruba o tal arquidiácono e quebra as correntes. Nessa ordem.', mood: 'happy' },
   ],
   events: [
     {
@@ -85,14 +86,14 @@ export const C2_STAGE_4: StageDef = {
       on: 'turnStart',
       turn: 3,
       spawns: [knight(12, 0, 7), knight(12, 15, 7)],
-      dialogue: [{ speakerId: 'brielle', side: 'left', text: 'Cavaleiros pelas avenidas, norte e sul! Segurem os cruzamentos!' }],
+      dialogue: [{ speakerId: 'brielle', side: 'left', text: 'Cavaleiros pelas avenidas, norte e sul! Segurem os cruzamentos!', mood: 'angry' }],
     },
     {
       id: 'c2s4-reinforcements-2',
       on: 'turnStart',
       turn: 5,
       spawns: [monk(7, 0), monk(7, 15)],
-      dialogue: [{ speakerId: 'ilian', side: 'left', text: 'Monges cantando o Salmo do Sono! Minha luz responde — fiquem perto de mim.' }],
+      dialogue: [{ speakerId: 'ilian', side: 'left', text: 'Monges cantando o Salmo do Sono! Minha luz responde — fiquem perto de mim.', mood: 'angry' }],
     },
     {
       id: 'c2s4-seraphine',
@@ -100,8 +101,8 @@ export const C2_STAGE_4: StageDef = {
       unitId: 'seraphine',
       spawns: [],
       dialogue: [
-        { speakerId: 'seraphine', side: 'right', text: 'De novo... De novo essa luz teimosa. Por que ela não se apaga?' },
-        { speakerId: 'seraphine', side: 'right', text: 'Malachar que tente segurá-la. Eu... preciso pensar.' },
+        { speakerId: 'seraphine', side: 'right', text: 'De novo... De novo essa luz teimosa. Por que ela não se apaga?', mood: 'surprised' },
+        { speakerId: 'seraphine', side: 'right', text: 'Malachar que tente segurá-la. Eu... preciso pensar.', mood: 'sad' },
         { speakerId: 'narrator', side: 'left', text: 'Seraphine some numa nuvem de cinzas. Pela primeira vez, ela parecia em dúvida.' },
       ],
     },

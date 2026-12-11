@@ -7,6 +7,7 @@ export const STAGE_1: StageDef = {
   chapterId: 'c1',
   order: 1,
   name: 'A Vila em Chamas',
+  timeOfDay: 'night',
   objective: { kind: 'rout', description: 'Derrote todos os inimigos' },
   map: {
     rows: [
@@ -43,18 +44,18 @@ export const STAGE_1: StageDef = {
   ],
   preDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'Ano 300 do Longo Crepúsculo. O sol nasce cada vez mais pálido sobre o vale de Brasalva.' },
-    { speakerId: 'mira', side: 'left', text: 'Aren! Bandidos cruzaram as pontes. Estão incendiando as casas do lado norte!' },
-    { speakerId: 'kaira', side: 'left', text: 'Ouvi os gritos lá da forja. Ninguém põe fogo na minha vila e vai embora inteiro.' },
+    { speakerId: 'mira', side: 'left', text: 'Aren! Bandidos cruzaram as pontes. Estão incendiando as casas do lado norte!', mood: 'surprised' },
+    { speakerId: 'kaira', side: 'left', text: 'Ouvi os gritos lá da forja. Ninguém põe fogo na minha vila e vai embora inteiro.', mood: 'angry' },
     { speakerId: 'hadric', side: 'right', text: 'São homens de Grull. Alguém pagou bem para que viessem esta noite... justo esta noite.' },
-    { speakerId: 'aren', side: 'left', text: 'Minha mão... está queimando. Hadric, o que é isto?' },
+    { speakerId: 'aren', side: 'left', text: 'Minha mão... está queimando. Hadric, o que é isto?', mood: 'surprised' },
     { speakerId: 'hadric', side: 'right', text: 'Depois, rapaz. Primeiro, defendemos o Farol. Se ele cair, Brasalva cai junto.' },
-    { speakerId: 'brom', side: 'right', text: 'Ali! O garoto com a mão em chamas! Grull paga o dobro por ele vivo... ou o mesmo por ele morto!' },
-    { speakerId: 'kaira', side: 'left', text: 'Vem buscar, então. Meu machado anda com saudade de lenha teimosa.' },
+    { speakerId: 'brom', side: 'right', text: 'Ali! O garoto com a mão em chamas! Grull paga o dobro por ele vivo... ou o mesmo por ele morto!', mood: 'happy' },
+    { speakerId: 'kaira', side: 'left', text: 'Vem buscar, então. Meu machado anda com saudade de lenha teimosa.', mood: 'happy' },
   ],
   postDialogue: [
     { speakerId: 'mira', side: 'left', text: 'Esses eram só os batedores. Grull ainda está do outro lado da ponte de Thornmere.' },
-    { speakerId: 'kaira', side: 'left', text: 'Eu vou junto. Alguém precisa manter essa lâmina afiada — e esse garoto vivo.' },
-    { speakerId: 'hadric', side: 'right', text: 'A marca na sua mão, Aren... é a Crista de Fogo. E agora toda a Ordem do Ocaso vai sentir o cheiro dela.' },
+    { speakerId: 'kaira', side: 'left', text: 'Eu vou junto. Alguém precisa manter essa lâmina afiada — e esse garoto vivo.', mood: 'happy' },
+    { speakerId: 'hadric', side: 'right', text: 'A marca na sua mão, Aren... é a Crista de Fogo. E agora toda a Ordem do Ocaso vai sentir o cheiro dela.', mood: 'sad' },
   ],
   events: [
     {
@@ -76,7 +77,7 @@ export const STAGE_1: StageDef = {
       spawns: [],
       dialogue: [
         { speakerId: 'mira', side: 'left', text: 'Não deixe eles te cercarem, Aren. Use as casas, lute um de cada vez.' },
-        { speakerId: 'hadric', side: 'right', text: 'E fique perto de mim. Minha armadura aguenta o que esses machados têm a oferecer.' },
+        { speakerId: 'hadric', side: 'right', text: 'E fique perto de mim. Minha armadura aguenta o que esses machados têm a oferecer.', mood: 'happy' },
       ],
     },
     {
@@ -85,7 +86,7 @@ export const STAGE_1: StageDef = {
       unitId: 'brom',
       spawns: [],
       dialogue: [
-        { speakerId: 'brom', side: 'right', text: 'Ugh... Grull vai... arrancar a sua pele, garoto... e a Ordem... vai ficar com essa sua mão brilhante...' },
+        { speakerId: 'brom', side: 'right', text: 'Ugh... Grull vai... arrancar a sua pele, garoto... e a Ordem... vai ficar com essa sua mão brilhante...', mood: 'angry' },
       ],
     },
   ],
