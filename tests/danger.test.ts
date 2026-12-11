@@ -86,4 +86,13 @@ describe('ameaça num tile', () => {
     expect(threatAt(s, s.units[0], { x: 12, y: 6 })).toBeGreaterThan(0);
     expect(threatAt(s, s.units[0], { x: 11, y: 6 })).toBe(threatAt(s, s.units[0], { x: 11, y: 6 }, [s.units[2]]));
   });
+
+  it('modo esperado pondera pela chance de acerto', () => {
+    const s = state(open(), foes);
+    const [aren, bandit] = s.units;
+    const at = { x: 3, y: 3 };
+    const st = strikeStats(bandit, aren, s.map.terrainAt(at));
+    const doubles = bandit.stats.spd >= aren.stats.spd + 4 ? 2 : 1;
+    expect(threatAt(s, aren, at, [], 'expected')).toBeCloseTo((st.damage * doubles * Math.min(100, Math.max(0, st.hit))) / 100);
+  });
 });
