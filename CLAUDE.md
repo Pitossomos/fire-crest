@@ -13,6 +13,12 @@ RPG tático (TypeScript + Phaser 3 + Vite). Os textos do jogo e a documentação
 - O conteúdo (classes, armas, personagens, fases, diálogos) é dado em `src/data/`, não código.
 - Ao concluir um marco, atualize o roadmap em `docs/DESIGN.md`.
 
+## Commits e o gráfico de contribuições
+
+- O GitHub coloca cada commit no gráfico de contribuições (e no *streak*) pelo **fuso gravado no próprio commit**. Commits com fuso UTC feitos à noite no Brasil caem no dia seguinte.
+- Por isso, commite sempre no horário de Brasília: `TZ=America/Sao_Paulo git commit ...`. Isso vale também para ambientes na nuvem, que rodam em UTC.
+- Autor: `Pitossomos <pitossomo@gmail.com>`, o e-mail ligado à conta do GitHub.
+
 ## Antes de commitar
 
 ```bash
