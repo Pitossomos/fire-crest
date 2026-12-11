@@ -4,7 +4,7 @@ import { BattleState } from '../src/core/battle-state';
 import { buildStageUnits, currentStageId, newCampaign } from '../src/core/campaign';
 import { EventEngine } from '../src/core/events';
 import { samePoint } from '../src/core/grid';
-import { restoreBattle, snapshotBattle, suspendMatches } from '../src/core/suspend';
+import { canRestore, restoreBattle, snapshotBattle, suspendMatches } from '../src/core/suspend';
 import { DB, lookup } from '../src/data';
 import type { SaveData } from '../src/data/types';
 import { SUSPEND_KEY, clearSuspend, loadSuspend, writeSuspend } from '../src/save/suspend';
@@ -78,6 +78,17 @@ describe('suspender batalha', () => {
     expect(suspendMatches(snap, { ...save, nextStageIndex: 1 }, DB)).toBe(false);
     expect(suspendMatches(snap, { ...save, mode: 'classic' }, DB)).toBe(false);
     expect(suspendMatches({ ...snap, stageId: 'c1s2' }, save, DB)).toBe(false);
+  });
+
+  it('snapshot que não cabe mais na fase (após atualização do jogo) não pode ser restaurado', () => {
+    const { state, events } = battleAfter(save, 1);
+    const snap = snapshotBattle(state, events, save);
+    expect(canRestore(snap, save, DB)).toBe(true);
+    const renamed = { ...snap, units: snap.units.map((u, i) => (i === 0 ? { ...u, weaponId: 'arma_que_nao_existe' } : u)) };
+    expect(canRestore(renamed, save, DB)).toBe(false);
+    const outside = { ...snap, units: snap.units.map((u, i) => (i === 0 ? { ...u, x: 99 } : u)) };
+    expect(canRestore(outside, save, DB)).toBe(false);
+    expect(canRestore({ ...snap, stageId: 'c1s2' }, save, DB)).toBe(false);
   });
 
   it('armazenamento: grava, lê, apaga; lixo e versão errada viram "nada suspenso"', () => {

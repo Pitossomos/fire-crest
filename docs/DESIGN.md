@@ -113,6 +113,8 @@ Menu da unidade: Mover → Atacar / Curar / Conversar / Item / Esperar. Antes de
 - O que entra no snapshot (`SuspendData` em `src/data/types.ts`, montado por `src/core/suspend.ts`): unidades completas, turno, fase, estado do RNG, eventos já disparados, tiles investigados, achados e pontos de laço.
 - No título, "Continuar batalha — Cap. X, Fase Y, turno N" retoma do mesmo ponto, sem repetir a abertura. O RNG continua a mesma sequência, então não dá para refazer uma ação para mudar a sorte.
 - Só vale para a fase que o save vai jogar (mesmo capítulo, fase e modo). Vitória, derrota e jogo novo apagam o snapshot, e batalhas abertas pelo atalho `?stage=` não gravam.
+- Um snapshot que não pode mais ser reconstruído (`canRestore`: por exemplo, a fase mudou numa atualização do jogo) é descartado no título, que volta ao "Continuar" normal.
+- **Limitação conhecida:** o snapshot é gravado quando a cena volta a ficar ociosa, depois das animações. Quem fecha o jogo durante a animação de um ataque volta para antes dele. Repetir a ação dá o mesmo resultado (o RNG é o mesmo), mas dá para escolher outra.
 
 ## IA inimiga (marco M3)
 

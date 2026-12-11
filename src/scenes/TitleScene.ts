@@ -11,7 +11,7 @@ import { isMuted, toggleMute } from '../render/sfx';
 import { music } from '../render/music';
 import { clearSave, loadSave, writeSave } from '../save/save';
 import { clearSuspend, loadSuspend } from '../save/suspend';
-import { suspendMatches } from '../core/suspend';
+import { canRestore } from '../core/suspend';
 import type { BattleData, CampData, JourneyData } from './scene-data';
 
 /** Lê parâmetros de desenvolvimento da URL (?stage=c1s3&seed=42). */
@@ -83,7 +83,9 @@ export class TitleScene extends Phaser.Scene {
     const options: TextMenuOption[] = [];
     // Batalha suspensa da fase que o save vai jogar: "Continuar" volta direto para ela.
     const suspended = save ? loadSuspend() : undefined;
-    const resume = save && suspended && suspendMatches(suspended, save, DB) ? suspended : undefined;
+    const resume = save && suspended && canRestore(suspended, save, DB) ? suspended : undefined;
+    // Snapshot velho (outra fase, ou de antes de uma atualização do jogo): descarta.
+    if (suspended && !resume) clearSuspend();
     if (save) {
       const ch = currentChapter(save, DB);
       options.push({

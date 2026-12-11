@@ -98,6 +98,21 @@ export function restoreBattle(snap: SuspendData, save: SaveData, db: GameDatabas
   return { state, events: new EventEngine(state, snap.firedEvents) };
 }
 
+/**
+ * O snapshot casa com o save e ainda pode ser reconstruído com os dados atuais
+ * do jogo? (Depois de uma atualização, uma arma pode ter sumido ou uma posição
+ * pode ter virado parede.)
+ */
+export function canRestore(snap: SuspendData, save: SaveData, db: GameDatabase): boolean {
+  if (!suspendMatches(snap, save, db)) return false;
+  try {
+    restoreBattle(snap, save, db);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** O snapshot é da fase que este save vai jogar agora (mesmo capítulo, fase e modo)? */
 export function suspendMatches(snap: SuspendData, save: SaveData, db: GameDatabase): boolean {
   return snap.version === SUSPEND_VERSION

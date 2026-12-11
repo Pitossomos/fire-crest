@@ -970,6 +970,7 @@ classDiagram
       <<module>>
       +snapshotBattle(state: BattleState, events: EventEngine, save: SaveData) SuspendData
       +restoreBattle(snap: SuspendData, save: SaveData, db: GameDatabase) object
+      +canRestore(snap: SuspendData, save: SaveData, db: GameDatabase) boolean
       +suspendMatches(snap: SuspendData, save: SaveData, db: GameDatabase) boolean
     }
     class mod_core_unit_factory["unit-factory.ts"] {
