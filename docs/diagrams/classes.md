@@ -1876,6 +1876,7 @@ classDiagram
       -pendingRelayout: boolean
       -inDialogue: boolean
       -turbo: boolean
+      -awaitingInput: boolean
       +battle: BattleState
       +create(data: object) void
       -intro() Promise~void~

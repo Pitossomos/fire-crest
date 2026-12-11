@@ -105,6 +105,8 @@ export class BattleScene extends Phaser.Scene {
   private inDialogue = false;
   /** Turbo da fase inimiga (Enter/✓ durante o turno deles): 4×, sem cut-ins nem balões. */
   private turbo = false;
+  /** Um painel que fecha com qualquer tecla está aberto (ex.: level-up). */
+  private awaitingInput = false;
 
   constructor() {
     super('Battle');
@@ -582,7 +584,13 @@ export class BattleScene extends Phaser.Scene {
     for (const up of ups) {
       playSfx(this, 'levelup');
       await levelUpColumn(this, unit.x, unit.y);
-      await levelUpPopup(this, unit, up);
+      // O painel fecha com qualquer tecla: essa tecla não deve ligar o turbo.
+      this.awaitingInput = true;
+      try {
+        await levelUpPopup(this, unit, up);
+      } finally {
+        this.awaitingInput = false;
+      }
     }
     if (ups.length) await this.say(unit, this.quotes.quote(unit, 'levelUp'));
   }
@@ -689,7 +697,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Liga o turbo se a fase inimiga estiver rodando (fora de diálogos). Retorna true se ligou agora. */
   private startTurbo(): boolean {
-    if (this.turbo || this.mode !== 'busy' || this.state.phase === 'player' || this.inDialogue) return false;
+    if (this.turbo || this.mode !== 'busy' || this.state.phase === 'player' || this.inDialogue || this.awaitingInput) return false;
     this.turbo = true;
     this.panel.setHelp('⏩ Turbo: fase inimiga acelerada');
     return true;
