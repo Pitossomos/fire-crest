@@ -2,7 +2,7 @@ import type { KeyValueStore } from './save';
 
 /**
  * Preferências de tela do aparelho (não fazem parte do save da campanha):
- * orientação forçada ou automática, zoom do mapa e volumes.
+ * orientação forçada ou automática, zoom do mapa, volumes e animações.
  */
 export type ScreenPreference = 'auto' | 'landscape' | 'portrait';
 
@@ -16,12 +16,15 @@ export interface ViewPrefs {
   sfx: number;
   /** Animações completas (tremor, crítico, ambiente) ou reduzidas. */
   motion: MotionPreference;
+  /** Velocidade das animações da batalha. */
+  speed: SpeedPreference;
 }
 
 export type MotionPreference = 'full' | 'reduced';
+export type SpeedPreference = 'normal' | 'fast';
 
 export const VIEW_PREFS_KEY = 'fire-crest-view';
-export const DEFAULT_VIEW_PREFS: ViewPrefs = { screen: 'auto', zoom: 3, music: 6, sfx: 8, motion: 'full' };
+export const DEFAULT_VIEW_PREFS: ViewPrefs = { screen: 'auto', zoom: 3, music: 6, sfx: 8, motion: 'full', speed: 'normal' };
 
 function volume(v: unknown, fallback: number): number {
   const n = Number(v);
@@ -42,6 +45,7 @@ export function loadViewPrefs(kv?: KeyValueStore): ViewPrefs {
       music: volume(data.music, DEFAULT_VIEW_PREFS.music),
       sfx: volume(data.sfx, DEFAULT_VIEW_PREFS.sfx),
       motion: data.motion === 'reduced' ? 'reduced' : 'full',
+      speed: data.speed === 'fast' ? 'fast' : 'normal',
     };
   } catch {
     return { ...DEFAULT_VIEW_PREFS };

@@ -118,8 +118,25 @@ await press('KeyZ', 300);
 s = await battle();
 if (!s.aren.acted) fail('Aren deveria ter agido');
 
-// --- Fim de turno + IA inimiga (M3) ---
+// --- Velocidade rápida pelo painel ⚙ (C13) ---
+const timeScale = () => page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Battle').time.timeScale);
+await press('KeyO', 200);
+await page.click('#view-options [data-speed="fast"]');
+await press('Escape', 200);
+if (await timeScale() !== 2) fail(`velocidade rápida deveria dar escala 2, veio ${await timeScale()}`);
+await page.click('#view-options-toggle').catch(() => undefined);
+await page.click('#view-options [data-speed="normal"]');
+await press('Escape', 200);
+if (await timeScale() !== 1) fail(`velocidade normal deveria dar escala 1, veio ${await timeScale()}`);
+
+// --- Fim de turno + IA inimiga (M3), com turbo ---
 await press('KeyE');
+await until(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  return sc.battle.phase === 'enemy' && sc.mode === 'busy' && !window.__FIRE_CREST__.scene.isActive('Dialogue');
+}, null, 20000, 'fase inimiga');
+await press('Enter', 100);
+if (await timeScale() !== 4) fail(`turbo deveria dar escala 4, veio ${await timeScale()}`);
 await until(() => {
   const sc = window.__FIRE_CREST__.scene.getScene('Battle');
   return sc.outcome !== undefined || (sc.battle.turn === 2 && sc.mode === 'idle' && !window.__FIRE_CREST__.scene.isActive('Dialogue'));
@@ -127,6 +144,7 @@ await until(() => {
 s = await battle();
 await shot('05-turn2');
 if (s.outcome) fail(`batalha terminou cedo demais: ${s.outcome}`);
+if (await timeScale() !== 1) fail(`o turbo deveria desligar na fase do jogador, escala ${await timeScale()}`);
 
 // --- Inspeção de inimigo ---
 const foe = await page.evaluate(() => {
