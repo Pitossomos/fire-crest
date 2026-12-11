@@ -3,6 +3,8 @@ import type { Point } from '../core/grid';
 import type { Unit } from '../core/unit';
 import { COLORS, SCALE, TILE } from './layout';
 import { resolveUnitTexture } from './textures';
+import { dissolve, dust } from './impact';
+import { MOTION } from './motion';
 
 const HP_COLOR = { player: COLORS.hpPlayer, enemy: COLORS.hpEnemy, ally: COLORS.hpAlly } as const;
 
@@ -68,6 +70,7 @@ export class UnitSprite {
   /** Anima o deslocamento tile a tile ao longo do caminho. */
   async walk(path: Point[], msPerTile = 90): Promise<void> {
     for (const p of path.slice(1)) {
+      dust(this.scene, this.container.x + TILE / 2, this.container.y + TILE - 4);
       await new Promise<void>((resolve) => {
         this.scene.tweens.add({
           targets: this.container, x: p.x * TILE, y: p.y * TILE,
@@ -93,6 +96,22 @@ export class UnitSprite {
   flash(): void {
     this.sprite.setTintFill(0xffffff);
     this.scene.time.delayedCall(90, () => this.refresh());
+  }
+
+  /** Recuo curto para longe de quem bateu. */
+  recoil(from: Point): void {
+    const dx = Math.sign(this.unit.x - from.x) * 5;
+    const dy = Math.sign(this.unit.y - from.y) * 5;
+    this.scene.tweens.add({ targets: this.sprite, x: TILE / 2 + dx, y: TILE / 2 + dy, duration: 60, yoyo: true, ease: 'Quad.easeOut' });
+  }
+
+  /** Morre desfazendo-se em pixels (ou só some, com animações reduzidas). */
+  async dissolve(): Promise<void> {
+    if (MOTION.reduced) return this.fadeOut();
+    this.hpBar.clear();
+    await dissolve(this.scene, this.sprite, this.container.x + this.sprite.x - TILE / 2, this.container.y + this.sprite.y - TILE / 2);
+    this.container.setVisible(false);
+    this.sprite.setVisible(true);
   }
 
   /** Treme sem tomar dano (golpe errado). */

@@ -177,6 +177,30 @@ export interface DialogueLine {
   text: string;
 }
 
+/** @entity Falas curtas de batalha de um herói, por momento. */
+export interface BattleQuotes {
+  characterId: Ref<CharacterDef>;
+  /** Golpe crítico (aparece na faixa do crítico). */
+  crit: string[];
+  /** Ao atacar um chefe. */
+  bossAttack: string[];
+  levelUp: string[];
+  /** HP baixo depois de um combate (uma vez por batalha). */
+  lowHp: string[];
+  /** Ao cair em combate (modo Clássico, ou Aren em qualquer modo). */
+  death: string[];
+  /** Ao cair no modo Casual, em que os caídos voltam na fase seguinte. */
+  retreat: string[];
+}
+
+/** @entity Diálogo no primeiro combate entre um herói e um inimigo nomeado. */
+export interface BossTalk {
+  bossId: Ref<CharacterDef>;
+  /** Ausente = vale para qualquer herói. */
+  heroId?: Ref<CharacterDef>;
+  lines: DialogueLine[];
+}
+
 /** @entity Evento disparado durante a batalha. */
 export interface EventTrigger {
   id: string;

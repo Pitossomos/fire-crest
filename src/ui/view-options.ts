@@ -3,7 +3,7 @@
  * fixa, zoom do mapa, volumes e tela cheia. Abre pelo botão ⚙, pela tecla O ou pelo
  * título; + e − mudam o zoom. As ações chegam ao jogo pelos `handlers`.
  */
-import type { ScreenPreference } from '../save/view-prefs';
+import type { MotionPreference, ScreenPreference } from '../save/view-prefs';
 
 export interface ViewOptionsState {
   screen: ScreenPreference;
@@ -13,6 +13,7 @@ export interface ViewOptionsState {
   /** Volumes de 0 a 10. */
   music: number;
   sfx: number;
+  motion: MotionPreference;
 }
 
 export interface ViewOptionsHandlers {
@@ -20,6 +21,7 @@ export interface ViewOptionsHandlers {
   setScreen(pref: ScreenPreference): void;
   zoom(delta: 1 | -1): void;
   setVolume(kind: 'music' | 'sfx', value: number): void;
+  setMotion(motion: MotionPreference): void;
 }
 
 export interface ViewOptionsHandle {
@@ -38,7 +40,15 @@ const STYLE = `
   background: rgba(0, 0, 0, 0.5); font: 16px/1.3 system-ui, sans-serif; color: #f2e6d0; }
 #view-options.open { display: flex; }
 #view-options .box { background: #1b1622; border: 2px solid #5c4630; border-radius: 10px; padding: 16px 18px;
-  min-width: 260px; max-width: calc(100vw - 32px); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
+  min-width: 260px; max-width: calc(100vw - 32px); max-height: calc(100vh - 24px); overflow-y: auto;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); }
+@media (max-height: 520px) {
+  #view-options .box { padding: 10px 14px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+  #view-options h2, #view-options .close { grid-column: 1 / -1; }
+  #view-options h2 { margin-bottom: 4px; font-size: 17px; }
+  #view-options .row { margin: 5px 0; }
+  #view-options button { min-height: 36px; }
+}
 #view-options h2 { margin: 0 0 12px; font: bold 20px Georgia, serif; color: #ffb347; }
 #view-options .row { margin: 10px 0; }
 #view-options .label { font-size: 13px; color: #a89c88; margin-bottom: 6px; }
@@ -107,7 +117,7 @@ export function installViewOptions(handlers: ViewOptionsHandlers, win: Window = 
   };
 
   const title = doc.createElement('h2');
-  title.textContent = 'Opções de tela';
+  title.textContent = 'Opções';
   const screenButtons = SCREEN_LABELS.map(([pref, label]) => button(label, () => handlers.setScreen(pref), { 'data-screen': pref }));
   const zoomOut = button('−', () => handlers.zoom(-1), { 'data-zoom': '-', 'aria-label': 'Diminuir zoom' });
   const zoomValue = doc.createElement('span');
@@ -123,6 +133,8 @@ export function installViewOptions(handlers: ViewOptionsHandlers, win: Window = 
     volumeMeters.push({ kind, meter, down, up });
     return row(label, down, meter, up);
   };
+  const motionButtons = ([['full', 'Completas'], ['reduced', 'Reduzidas']] as [MotionPreference, string][])
+    .map(([m, label]) => button(label, () => handlers.setMotion(m), { 'data-motion': m }));
   const volumeMeters: { kind: 'music' | 'sfx'; meter: HTMLSpanElement; down: HTMLButtonElement; up: HTMLButtonElement }[] = [];
   box.append(
     title,
@@ -130,6 +142,7 @@ export function installViewOptions(handlers: ViewOptionsHandlers, win: Window = 
     row('Zoom do mapa (teclas + e −)', zoomOut, zoomValue, zoomIn),
     volumeRow('music', 'Música'),
     volumeRow('sfx', 'Efeitos sonoros (M silencia tudo)'),
+    row('Animações (tremor de tela, crítico, ambiente do mapa)', ...motionButtons),
   );
   let fullscreenButton: HTMLButtonElement | undefined;
   if (fullscreenSupported(doc)) {
@@ -147,6 +160,7 @@ export function installViewOptions(handlers: ViewOptionsHandlers, win: Window = 
     zoomValue.textContent = ZOOM_LABEL[st.zoom] ?? String(st.zoom);
     zoomIn.disabled = !st.canZoomIn;
     zoomOut.disabled = !st.canZoomOut;
+    for (const b of motionButtons) b.setAttribute('aria-pressed', String(b.dataset.motion === st.motion));
     for (const v of volumeMeters) {
       const n = st[v.kind];
       v.meter.textContent = n === 0 ? 'mudo' : '▮'.repeat(n) + '▯'.repeat(10 - n);

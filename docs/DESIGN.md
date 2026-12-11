@@ -151,7 +151,9 @@ A resolução do jogo acompanha a orientação do aparelho (`src/render/layout.t
 - **Opções de tela** (botão ⚙, tecla O ou o item no título):
   - **Tela:** Automática (girar o celular troca sozinho), Paisagem ou Retrato fixos;
   - **Zoom do mapa:** tiles de 32, 48 ou 64 px;
-  - **Tela cheia:** onde o navegador permite; o iPhone não deixa páginas usarem tela cheia.
+  - **Tela cheia:** onde o navegador permite; o iPhone não deixa páginas usarem tela cheia;
+  - **Música e efeitos:** volumes de 0 a 10;
+  - **Animações:** completas ou reduzidas.
 
   As escolhas ficam salvas no aparelho (`fire-crest-view`), separadas do save da campanha.
 - **Textos:** no toque, as fontes de painéis, menus, diálogos e previsão ficam 20% maiores (`fs()`/`fsize()`), e a ajuda da batalha troca as teclas pelos botões.
@@ -177,6 +179,29 @@ Trilha chiptune sintetizada no navegador (`src/render/music.ts`), sem arquivos d
 - Um agendador com antecedência marca as notas ~150 ms à frente, e a troca de faixa tem fade de 0,4 s.
 - O som começa no primeiro toque ou tecla (regra de autoplay dos navegadores).
 - Volumes de música e efeitos (0 a 10) ficam nas Opções de tela, salvos no aparelho. M silencia tudo.
+
+## Impacto e falas de batalha
+
+**Golpes** (`src/render/impact.ts`):
+- **Acerto:** faíscas na cor da arma (aço, fogo, luz, trevas), pausa curta, tremor leve, recuo do alvo e número de dano que salta.
+- **Crítico:** antes do golpe, o fundo escurece e entra uma faixa diagonal com o nome do atacante e a fala de crítico do herói; depois, tremor forte e flash branco.
+- **Queda:** a unidade se desfaz em pixels nas próprias cores. Heróis dizem uma última fala na caixa de diálogo. No modo Casual, em que os caídos voltam, a fala é de recuo; Aren sempre usa a fala de queda, porque perdê-lo é derrota.
+- **Cura e nível:** brilhos verdes ao curar; coluna de luz dourada ao subir de nível.
+- **Passos:** poeira a cada tile.
+- **Animações reduzidas** (Opções): sem tremor, faixa, dissolução nem poeira; ficam o flash e os números.
+
+**Falas** (`src/data/quotes.ts`, `src/data/boss-talks.ts`, regra em `src/core/quotes.ts`):
+
+| Momento | Onde aparece |
+|---|---|
+| Crítico | Na faixa do crítico |
+| Atacar um chefe | Balão sobre o herói |
+| Subir de nível | Balão depois do painel de atributos |
+| HP baixo (≤ 30%) | Balão, uma vez por batalha por herói |
+| Queda / recuo | Caixa de diálogo, antes da dissolução |
+| Primeiro combate com um inimigo nomeado | Caixa de diálogo: o diálogo do par (ex.: Brielle × Draven, Lys × Seraphine) ou, se não houver, o genérico do inimigo (uma vez por batalha) |
+
+As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combate.
 
 **Atalhos de desenvolvimento** (URL): `?stage=c1s4` abre a fase direto (roster novo, modo Casual); `?seed=42` fixa o RNG.
 
@@ -204,7 +229,7 @@ Trilha chiptune sintetizada no navegador (`src/render/music.ts`), sem arquivos d
 | C4 | Promoção por nível sem selos, tier 3 bifurcado (20 classes), armaduras, ruínas, mais esconderijos com armas de prata, aliados seguros | ✅ |
 | C5 | Celular: resolução por orientação (retrato e paisagem de toque), botões fora do mapa na paisagem, textos maiores, zoom do mapa, tela cheia e opções de tela | ✅ |
 | C6 | Encanto 1: trilha sonora sintetizada (título, fases, chefe, acampamento, jornada, vinhetas) e volumes | ✅ |
-| C7 | Encanto 2: golpes com impacto e falas de batalha | ⏳ |
+| C7 | Encanto 2: golpes com impacto (faíscas, tremor, faixa de crítico, dissolução), falas de batalha, diálogos com chefes e animações reduzidas | ✅ |
 | C8 | Encanto 3: mapa vivo (terreno animado, nuvens, hora do dia) e retratos expressivos | ⏳ |
 | C9 | Encanto 4: laços entre heróis, acampamento e mapa da jornada | ⏳ |
 

@@ -21,6 +21,10 @@ import type { SaveData } from '../data/types';
 import { writeSave } from '../save/save';
 import { playSfx, toggleMute } from '../render/sfx';
 import { music } from '../render/music';
+import { critCutIn, damageNumber, healSparkles, hitStop, levelUpColumn, shake, sparkColors, sparks } from '../render/impact';
+import { speechBubble } from '../render/SpeechBubble';
+import { QuoteBook } from '../core/quotes';
+import type { LevelUp } from '../core/leveling';
 import { forecast } from '../core/combat';
 import { MAP_AREA, TILE, VIEW } from '../render/layout';
 
@@ -40,6 +44,9 @@ interface Selection {
   range: RangeInfo;
   moveKeys: Set<string>;
 }
+
+/** Cor da faixa de crítico por facção. */
+const FACTION_BAND = { player: 0x1f4f8a, enemy: 0x8a1f2a, ally: 0x2f7a3a } as const;
 
 const HELP: Record<Mode, string> = {
   idle: 'Setas/WASD ou mouse: cursor · Z/Enter/clique: selecionar · E: encerrar turno · M: som',
@@ -78,6 +85,7 @@ export class BattleScene extends Phaser.Scene {
   private menuCancel?: () => void;
   private forecastPanel!: ForecastPanel;
   private eventEngine!: EventEngine;
+  private quotes!: QuoteBook;
   private save!: SaveData;
   private ended = false;
   /** Resultado final (lido por testes de ponta a ponta). */
@@ -103,6 +111,7 @@ export class BattleScene extends Phaser.Scene {
     this.state = new BattleState(stage, DB, { seed: data.seed, units: buildStageUnits(stage, this.save, DB) });
     this.cameras.main.fadeIn(350);
     this.eventEngine = new EventEngine(this.state);
+    this.quotes = new QuoteBook(DB);
     this.sprites.clear();
     this.mode = 'busy';
     this.selection = undefined;
@@ -409,6 +418,7 @@ export class BattleScene extends Phaser.Scene {
     const amount = this.state.useItem(unit, index);
     playSfx(this, 'heal');
     this.sprites.get(unit.id)?.refresh();
+    healSparkles(this, unit.x, unit.y);
     await floatText(this, unit.x, unit.y, `+${amount} HP`, '#7CFC9A', 18);
     await this.finishAction(unit);
   }
@@ -427,13 +437,11 @@ export class BattleScene extends Phaser.Scene {
     const out = this.state.healUnit(healer, target);
     playSfx(this, 'heal');
     this.sprites.get(target.id)?.refresh();
+    healSparkles(this, target.x, target.y);
     await floatText(this, target.x, target.y, `+${out.amount} HP`, '#7CFC9A', 20);
     if (out.exp) {
       await floatText(this, healer.x, healer.y, `+${out.exp.amount} EXP`, '#9fe3b0', 16);
-      for (const up of out.exp.levelUps) {
-        playSfx(this, 'levelup');
-        await levelUpPopup(this, healer, up);
-      }
+      await this.celebrateLevelUps(healer, out.exp.levelUps);
     }
     this.refreshPanel();
     await this.finishAction(healer);
@@ -486,11 +494,18 @@ export class BattleScene extends Phaser.Scene {
   /** Anima os golpes, mortes, EXP e level-ups de um combate já resolvido. */
   private async playCombat(attacker: Unit, defender: Unit, outcome: AttackOutcome): Promise<void> {
     const byId = (id: string) => (id === attacker.id ? attacker : defender);
+    // Primeiro encontro com um inimigo nomeado: diálogo; atacar um chefe: fala curta.
+    const talk = this.quotes.bossTalk(attacker, defender);
+    if (talk) await this.dialogue(talk);
+    else if (defender.boss) await this.say(attacker, this.quotes.quote(attacker, 'bossAttack'));
     for (const strike of outcome.result.strikes) {
       const a = byId(strike.attackerId);
       const d = byId(strike.targetId);
       const aSprite = this.sprites.get(a.id)!;
       const dSprite = this.sprites.get(d.id)!;
+      if (strike.hit && strike.crit) {
+        await critCutIn(this, a.name, this.quotes.quote(a, 'crit'), FACTION_BAND[a.faction]);
+      }
       await aSprite.lunge(d.position);
       if (!strike.hit) {
         playSfx(this, 'miss');
@@ -499,28 +514,48 @@ export class BattleScene extends Phaser.Scene {
       } else {
         playSfx(this, strike.crit ? 'crit' : 'hit');
         dSprite.flash();
+        sparks(this, d.x, d.y, sparkColors(a.weapon.type, a.weapon.magic), strike.crit);
+        shake(this, strike.crit ? 'heavy' : 'light');
+        await hitStop(this, strike.crit ? 120 : 60);
+        dSprite.recoil(a.position);
         dSprite.refresh();
-        const label = strike.crit ? `CRÍTICO! -${strike.damage}` : `-${strike.damage}`;
-        await floatText(this, d.x, d.y, label, strike.crit ? '#ffd34d' : '#ff6b6b', strike.crit ? 22 : 20);
+        await damageNumber(this, d.x, d.y, strike.damage, strike.crit);
       }
       this.refreshPanel();
     }
     for (const u of [attacker, defender]) {
       if (!u.isAlive()) {
+        const last = this.quotes.quote(u, this.save.mode === 'casual' && !u.isLord ? 'retreat' : 'death');
+        if (last && u.characterId) await this.dialogue([{ speakerId: u.characterId, side: 'left', text: last }]);
         playSfx(this, 'death');
-        await this.sprites.get(u.id)!.fadeOut();
+        await this.sprites.get(u.id)!.dissolve();
         await this.runEvents(this.eventEngine.unitDefeated(u));
       }
     }
     for (const gain of outcome.exp) {
       await floatText(this, gain.unit.x, gain.unit.y, `+${gain.amount} EXP`, '#9fe3b0', 16);
-      for (const up of gain.levelUps) {
-        playSfx(this, 'levelup');
-        await levelUpPopup(this, gain.unit, up);
-      }
+      await this.celebrateLevelUps(gain.unit, gain.levelUps);
     }
+    for (const u of [attacker, defender]) await this.say(u, this.quotes.lowHp(u));
     this.refreshSprites();
     this.refreshPanel();
+  }
+
+  /** Coluna de luz, painel de atributos e a fala do herói para cada nível ganho. */
+  private async celebrateLevelUps(unit: Unit, ups: LevelUp[]): Promise<void> {
+    for (const up of ups) {
+      playSfx(this, 'levelup');
+      await levelUpColumn(this, unit.x, unit.y);
+      await levelUpPopup(this, unit, up);
+    }
+    if (ups.length) await this.say(unit, this.quotes.quote(unit, 'levelUp'));
+  }
+
+  /** Balão de fala sobre a unidade (se houver fala). */
+  private async say(unit: Unit, text: string | undefined): Promise<void> {
+    if (!text || !unit.isAlive()) return;
+    this.mapView.ensureVisible(unit.position, 2, false);
+    await speechBubble(this, unit.x, unit.y, text);
   }
 
   private undoMove(sel: Selection): void {

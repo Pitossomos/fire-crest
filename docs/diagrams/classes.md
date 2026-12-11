@@ -99,6 +99,10 @@ classDiagram
     class mod_core_pathfinding["pathfinding.ts"] {
       <<module>>
     }
+    class QuoteBook
+    class Speaker {
+      <<interface>>
+    }
     class Rng
     class mod_core_unit_factory["unit-factory.ts"] {
       <<module>>
@@ -157,6 +161,12 @@ classDiagram
     class DialogueLine {
       <<interface>>
     }
+    class BattleQuotes {
+      <<interface>>
+    }
+    class BossTalk {
+      <<interface>>
+    }
     class EventTrigger {
       <<interface>>
     }
@@ -197,6 +207,9 @@ classDiagram
       <<module>>
     }
     class ForecastPanel
+    class mod_render_impact["impact.ts"] {
+      <<module>>
+    }
     class Rect {
       <<interface>>
     }
@@ -253,6 +266,9 @@ classDiagram
       <<module>>
     }
     class SidePanel
+    class mod_render_SpeechBubble["SpeechBubble.ts"] {
+      <<module>>
+    }
     class TextMenu
     class TextMenuOption {
       <<interface>>
@@ -359,6 +375,7 @@ classDiagram
   AttackOutcome --> CombatResult : result
   BattleMap "1" *-- "*" TerrainDef : tiles
   BattleOptions "1" *-- "*" Unit : units
+  BattleQuotes --> CharacterDef : characterId
   BattleScene "1" *-- "*" UnitSprite : sprites
   BattleScene --> ActionMenu : menu
   BattleScene --> BattleState : state
@@ -366,6 +383,7 @@ classDiagram
   BattleScene --> ForecastPanel : forecastPanel
   BattleScene --> MapView : mapView
   BattleScene --> Point : cursor
+  BattleScene --> QuoteBook : quotes
   BattleScene --> SaveData : save
   BattleScene --> Selection : selection
   BattleScene --> SidePanel : panel
@@ -377,6 +395,9 @@ classDiagram
   BattleState --> GameDatabase : db
   BattleState --> Rng : rng
   BattleState --> StageDef : stage
+  BossTalk "1" *-- "*" DialogueLine : lines
+  BossTalk --> CharacterDef : bossId
+  BossTalk --> CharacterDef : heroId
   CacheDef --> ArmorDef : armorId
   CacheDef --> ItemDef : itemId
   CacheDef --> WeaponDef : weaponId
@@ -414,6 +435,8 @@ classDiagram
   Forecast --> Unit : defender
   FoundLoot "1" *-- "*" InventorySlot : items
   GameDatabase "1" *-- "*" ArmorDef : armors
+  GameDatabase "1" *-- "*" BattleQuotes : quotes
+  GameDatabase "1" *-- "*" BossTalk : bossTalks
   GameDatabase "1" *-- "*" ChapterDef : chapters
   GameDatabase "1" *-- "*" CharacterDef : characters
   GameDatabase "1" *-- "*" ClassDef : classes
@@ -451,6 +474,7 @@ classDiagram
   Phaser_Scene <|-- TitleScene
   Playing --> ParsedTrack : track
   PremadeMember --> CharacterDef : characterId
+  QuoteBook --> GameDatabase : db
   RangeInfo "1" *-- "*" Point : attack
   RangeInfo "1" *-- "*" Point : move
   RangeInfo "1" *-- "*" ReachNode : reach
@@ -757,6 +781,23 @@ classDiagram
       +buildPath(reach: Map~string, ReachNode~, target: Point) Point[]
       +distanceField(map: BattleMap, targets: Point[], moveType: MoveType) Map~string, number~
     }
+    class QuoteBook {
+      -counters: Map~string, number~
+      -lowHpShown: Set~string~
+      -talksDone: Set~string~
+      +db: GameDatabase
+      +quote(unit: Speaker, moment: QuoteMoment) string | undefined
+      +lowHp(unit: Speaker) string | undefined
+      +bossTalk(a: Speaker, b: Speaker) DialogueLine[] | undefined
+    }
+    class Speaker {
+      <<interface>>
+      +characterId?: string
+      +faction: Faction
+      +hp: number
+      +maxHp: number
+      +boss?: boolean
+    }
     class Rng {
       -state: number
       +next() number
@@ -876,6 +917,8 @@ classDiagram
       +stages: Record~string, StageDef~
       +chapters: Record~string, ChapterDef~
       +chapterOrder: string[]
+      +quotes: Record~string, BattleQuotes~
+      +bossTalks: BossTalk[]
     }
     class mod_data_index["index.ts"] {
       <<module>>
@@ -1006,6 +1049,22 @@ classDiagram
       +side: PortraitSide
       +text: string
     }
+    class BattleQuotes {
+      <<interface>>
+      +characterId: Ref~CharacterDef~
+      +crit: string[]
+      +bossAttack: string[]
+      +levelUp: string[]
+      +lowHp: string[]
+      +death: string[]
+      +retreat: string[]
+    }
+    class BossTalk {
+      <<interface>>
+      +bossId: Ref~CharacterDef~
+      +heroId?: Ref~CharacterDef~
+      +lines: DialogueLine[]
+    }
     class EventTrigger {
       <<interface>>
       +id: string
@@ -1085,6 +1144,10 @@ classDiagram
       +convoy: Convoy
     }
   }
+  BattleQuotes --> CharacterDef : characterId
+  BossTalk "1" *-- "*" DialogueLine : lines
+  BossTalk --> CharacterDef : bossId
+  BossTalk --> CharacterDef : heroId
   CacheDef --> ArmorDef : armorId
   CacheDef --> ItemDef : itemId
   CacheDef --> WeaponDef : weaponId
@@ -1103,6 +1166,8 @@ classDiagram
   EventTrigger --> CharacterDef : recruitId
   EventTrigger --> CharacterDef : unitId
   GameDatabase "1" *-- "*" ArmorDef : armors
+  GameDatabase "1" *-- "*" BattleQuotes : quotes
+  GameDatabase "1" *-- "*" BossTalk : bossTalks
   GameDatabase "1" *-- "*" ChapterDef : chapters
   GameDatabase "1" *-- "*" CharacterDef : characters
   GameDatabase "1" *-- "*" ClassDef : classes
@@ -1202,6 +1267,19 @@ classDiagram
       +show(f: Forecast, unitsOnTop: any) void
       +hide() void
       -column(u: Unit, s: StrikeStats, foe: Unit, x: number, width: number) Phaser.GameObjects.Text[]
+    }
+    class mod_render_impact["impact.ts"] {
+      <<module>>
+      +shake(scene: Phaser.Scene, strength: light | heavy) void
+      +hitStop(scene: Phaser.Scene, ms: number) Promise~void~
+      +sparkColors(type: WeaponType, magic: boolean) number[]
+      +sparks(scene: Phaser.Scene, tileX: number, tileY: number, colors: number[], big: any) void
+      +dust(scene: Phaser.Scene, worldX: number, worldY: number) void
+      +damageNumber(scene: Phaser.Scene, tileX: number, tileY: number, damage: number, crit: boolean) Promise~void~
+      +critCutIn(scene: Phaser.Scene, name: string, line: string | undefined, color: number) Promise~void~
+      +dissolve(scene: Phaser.Scene, image: Phaser.GameObjects.Image, left: number, top: number) Promise~void~
+      +healSparkles(scene: Phaser.Scene, tileX: number, tileY: number) void
+      +levelUpColumn(scene: Phaser.Scene, tileX: number, tileY: number) Promise~void~
     }
     class Rect {
       <<interface>>
@@ -1414,6 +1492,10 @@ classDiagram
       +setUnit(u: Unit | undefined) void
       +setHelp(message: string) void
     }
+    class mod_render_SpeechBubble["SpeechBubble.ts"] {
+      <<module>>
+      +speechBubble(scene: Phaser.Scene, tileX: number, tileY: number, text: string, name: string) Promise~void~
+    }
     class TextMenu {
       -scene: Phaser.Scene
       -items: Phaser.GameObjects.Text[]
@@ -1469,6 +1551,8 @@ classDiagram
       +walk(path: Point[], msPerTile: any) Promise~void~
       +lunge(toward: Point) Promise~void~
       +flash() void
+      +recoil(from: Point) void
+      +dissolve() Promise~void~
       +dodge() void
       +fadeOut() Promise~void~
       +setSelected(selected: boolean) void
@@ -1524,6 +1608,7 @@ classDiagram
       +zoom: number
       +music: number
       +sfx: number
+      +motion: MotionPreference
     }
     class mod_save_view_prefs["view-prefs.ts"] {
       <<module>>
@@ -1556,6 +1641,7 @@ classDiagram
       -menuCancel: Function
       -forecastPanel: ForecastPanel
       -eventEngine: EventEngine
+      -quotes: QuoteBook
       -save: SaveData
       -ended: boolean
       +outcome: victory | defeat
@@ -1586,6 +1672,8 @@ classDiagram
       -cancelTargeting() void
       -executeAttack(attacker: Unit, defender: Unit) Promise~void~
       -playCombat(attacker: Unit, defender: Unit, outcome: AttackOutcome) Promise~void~
+      -celebrateLevelUps(unit: Unit, ups: LevelUp[]) Promise~void~
+      -say(unit: Unit, text: string | undefined) Promise~void~
       -undoMove(sel: Selection) void
       -finishAction(unit: Unit) Promise~void~
       -openMapMenu() void
@@ -1833,6 +1921,7 @@ classDiagram
       +canZoomOut: boolean
       +music: number
       +sfx: number
+      +motion: MotionPreference
     }
     class ViewOptionsHandlers {
       <<interface>>
@@ -1840,6 +1929,7 @@ classDiagram
       +setScreen(pref: ScreenPreference) void
       +zoom(delta: 1 | -1) void
       +setVolume(kind: music | sfx, value: number) void
+      +setMotion(motion: MotionPreference) void
     }
     class ViewOptionsHandle {
       <<interface>>

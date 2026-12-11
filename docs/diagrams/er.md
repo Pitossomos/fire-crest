@@ -22,6 +22,20 @@ erDiagram
     number spd "opcional"
     boolean heavy "opcional"
   }
+  BattleQuotes {
+    string characterId FK "-> CharacterDef"
+    list crit "string[]"
+    list bossAttack "string[]"
+    list levelUp "string[]"
+    list lowHp "string[]"
+    list death "string[]"
+    list retreat "string[]"
+  }
+  BossTalk {
+    string bossId FK "-> CharacterDef"
+    string heroId FK "-> CharacterDef; opcional"
+    list lines "DialogueLine[]"
+  }
   CacheDef {
     number x
     number y
@@ -186,6 +200,10 @@ erDiagram
     number heal "opcional"
     list effective FK "-> ClassDef; opcional"
   }
+  BattleQuotes }o--|| CharacterDef : "characterId"
+  BossTalk ||--o{ DialogueLine : "lines"
+  BossTalk }o--o| CharacterDef : "heroId"
+  BossTalk }o--|| CharacterDef : "bossId"
   CacheDef }o--o| ArmorDef : "armorId"
   CacheDef }o--o| ItemDef : "itemId"
   CacheDef }o--o| WeaponDef : "weaponId"
@@ -238,6 +256,8 @@ erDiagram
 | Entidade | Descrição | Arquivo |
 |---|---|---|
 | `ArmorDef` | Armadura: um espaço por herói; bônus somados aos atributos. | `src/data/types.ts` |
+| `BattleQuotes` | Falas curtas de batalha de um herói, por momento. | `src/data/types.ts` |
+| `BossTalk` | Diálogo no primeiro combate entre um herói e um inimigo nomeado. | `src/data/types.ts` |
 | `CacheDef` | Esconderijo numa construção: o que se acha ao investigar o tile. | `src/data/types.ts` |
 | `ChapterDef` | Capítulo da campanha. | `src/data/types.ts` |
 | `CharacterDef` | Personagem nomeado (jogável ou chefe). | `src/data/types.ts` |

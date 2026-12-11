@@ -14,10 +14,14 @@ export interface ViewPrefs {
   music: number;
   /** Volume dos efeitos sonoros (0 a 10). */
   sfx: number;
+  /** Animações completas (tremor, crítico, ambiente) ou reduzidas. */
+  motion: MotionPreference;
 }
 
+export type MotionPreference = 'full' | 'reduced';
+
 export const VIEW_PREFS_KEY = 'fire-crest-view';
-export const DEFAULT_VIEW_PREFS: ViewPrefs = { screen: 'auto', zoom: 3, music: 6, sfx: 8 };
+export const DEFAULT_VIEW_PREFS: ViewPrefs = { screen: 'auto', zoom: 3, music: 6, sfx: 8, motion: 'full' };
 
 function volume(v: unknown, fallback: number): number {
   const n = Number(v);
@@ -37,6 +41,7 @@ export function loadViewPrefs(kv?: KeyValueStore): ViewPrefs {
       zoom: [2, 3, 4].includes(Number(data.zoom)) ? Number(data.zoom) : DEFAULT_VIEW_PREFS.zoom,
       music: volume(data.music, DEFAULT_VIEW_PREFS.music),
       sfx: volume(data.sfx, DEFAULT_VIEW_PREFS.sfx),
+      motion: data.motion === 'reduced' ? 'reduced' : 'full',
     };
   } catch {
     return { ...DEFAULT_VIEW_PREFS };

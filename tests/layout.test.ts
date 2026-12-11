@@ -143,9 +143,9 @@ describe('preferências de tela', () => {
   it('salva e lê; valores inválidos voltam ao padrão', () => {
     const kv = memory();
     expect(loadViewPrefs(kv)).toEqual(DEFAULT_VIEW_PREFS);
-    writeViewPrefs({ screen: 'portrait', zoom: 4, music: 0, sfx: 10 }, kv);
-    expect(loadViewPrefs(kv)).toEqual({ screen: 'portrait', zoom: 4, music: 0, sfx: 10 });
-    kv.setItem(VIEW_PREFS_KEY, JSON.stringify({ screen: 'diagonal', zoom: 9, music: 11, sfx: -1 }));
+    writeViewPrefs({ screen: 'portrait', zoom: 4, music: 0, sfx: 10, motion: 'reduced' }, kv);
+    expect(loadViewPrefs(kv)).toEqual({ screen: 'portrait', zoom: 4, music: 0, sfx: 10, motion: 'reduced' });
+    kv.setItem(VIEW_PREFS_KEY, JSON.stringify({ screen: 'diagonal', zoom: 9, music: 11, sfx: -1, motion: 'tremendo' }));
     expect(loadViewPrefs(kv)).toEqual(DEFAULT_VIEW_PREFS);
     // Preferências gravadas antes dos volumes existirem continuam valendo.
     kv.setItem(VIEW_PREFS_KEY, JSON.stringify({ screen: 'landscape', zoom: 2 }));

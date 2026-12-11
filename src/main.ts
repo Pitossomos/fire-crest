@@ -11,6 +11,7 @@ import { detectTouch, installTouchControls, placeControls, positionTouchControls
 import { installViewOptions } from './ui/view-options';
 import { music } from './render/music';
 import { setSfxVolume } from './render/sfx';
+import { MOTION } from './render/motion';
 
 function storage(): Storage | undefined {
   try {
@@ -39,6 +40,7 @@ screen.attach(game);
 // Música e efeitos: volumes salvos no aparelho; a trilha usa o AudioContext do Phaser.
 music.setVolume(screen.preferences.music);
 setSfxVolume(screen.preferences.sfx);
+MOTION.reduced = screen.preferences.motion === 'reduced';
 game.events.once(Phaser.Core.Events.READY, () => {
   music.attach((game.sound as Partial<Phaser.Sound.WebAudioSoundManager>).context);
 });
@@ -79,6 +81,7 @@ const options = installViewOptions({
     canZoomOut: SCALE > ZOOM_LEVELS[0],
     music: screen.preferences.music,
     sfx: screen.preferences.sfx,
+    motion: screen.preferences.motion,
   }),
   setScreen: (pref) => screen.setScreen(pref),
   zoom: (delta) => {
@@ -89,6 +92,10 @@ const options = installViewOptions({
     screen.setPrefs({ [kind]: v });
     if (kind === 'music') music.setVolume(v);
     else setSfxVolume(v);
+  },
+  setMotion: (motion) => {
+    screen.setPrefs({ motion });
+    MOTION.reduced = motion === 'reduced';
   },
 });
 game.registry.set('openViewOptions', () => options.open());

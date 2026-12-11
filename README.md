@@ -41,13 +41,14 @@ Os **Capítulos 1 (Brasas no Vale) e 2 (O Caminho dos Faróis)** estão completo
 - 10 personagens jogáveis (cada um com uma cor de cabelo), com recrutamento por conversa, por evento e por sobrevivência;
 - combate com previsão, triângulo de armas, críticos, ataque duplo e contra-ataque;
 - EXP e level-up, cura com cajado, poções, reforços e IA inimiga com três comportamentos;
-- diálogos com retratos;
+- diálogos com retratos, falas de batalha de cada herói e diálogos com os chefes;
+- golpes com peso: faíscas, tremor de tela, faixa de crítico e unidades que se desfazem em pixels;
 - campanha com save automático entre fases e capítulos, nos modos **Clássico** (permadeath) e **Casual**;
 - promoção de classe no nível 5, com dois caminhos à escolha no tier 3 (20 classes mestras); unidades montadas e mapas grandes com câmera (Capítulo 2);
 - investigar casas, fortalezas e ruínas em busca de itens, armas e armaduras, e gerenciar o time entre as fases (trocar itens, baú do grupo, equipar armas e armaduras, promover);
 - trilha sonora chiptune e efeitos sonoros, ambos sintetizados no navegador (tecla M liga e desliga);
 - no celular, botões virtuais (direcional, Confirmar e Voltar), resolução que acompanha a orientação (retrato ou paisagem), textos maiores e zoom do mapa;
-- opções de tela (botão ⚙ ou tecla O): orientação automática ou fixa, zoom, volumes de música e efeitos e tela cheia.
+- opções de tela (botão ⚙ ou tecla O): orientação automática ou fixa, zoom, volumes de música e efeitos, animações reduzidas e tela cheia.
 
 Veja o [roadmap e os desvios do plano](docs/DESIGN.md#roadmap).
 

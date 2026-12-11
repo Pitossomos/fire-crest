@@ -16,26 +16,26 @@ flowchart TB
   app["<b>main.ts — bootstrap do Phaser</b><br/>1 módulo(s)"]:::layer_app
   ui["<b>ui/ — controles de toque (DOM)</b><br/>2 módulo(s)"]:::layer_ui
   scenes["<b>scenes/ — cenas Phaser (controladores)</b><br/>7 módulo(s)"]:::layer_scenes
-  render["<b>render/ — componentes visuais</b><br/>18 módulo(s)"]:::layer_render
-  core["<b>core/ — regras do jogo (puro)</b><br/>16 módulo(s)"]:::layer_core
-  data["<b>data/ — definições e conteúdo</b><br/>22 módulo(s)"]:::layer_data
+  render["<b>render/ — componentes visuais</b><br/>21 módulo(s)"]:::layer_render
+  core["<b>core/ — regras do jogo (puro)</b><br/>17 módulo(s)"]:::layer_core
+  data["<b>data/ — definições e conteúdo</b><br/>24 módulo(s)"]:::layer_data
   save["<b>save/ — persistência</b><br/>2 módulo(s)"]:::layer_save
   ext_phaser[("phaser")]:::external
   app -->|"1 import(s)"| ext_phaser
-  app -->|"4 import(s)"| render
+  app -->|"5 import(s)"| render
   app -->|"6 import(s)"| scenes
   app -->|"2 import(s)"| ui
-  core -->|"4 import(s), 15 só tipos"| data
+  core -->|"4 import(s), 17 só tipos"| data
   render -.->|"10 só tipos"| core
-  render -->|"2 import(s), 5 só tipos"| data
-  render -->|"10 import(s), 1 só tipos"| ext_phaser
+  render -->|"2 import(s), 6 só tipos"| data
+  render -->|"11 import(s), 2 só tipos"| ext_phaser
   render -->|"1 import(s), 1 só tipos"| save
   save -->|"1 import(s)"| core
   save -.->|"1 só tipos"| data
-  scenes -->|"13 import(s), 1 só tipos"| core
+  scenes -->|"14 import(s), 2 só tipos"| core
   scenes -->|"7 import(s), 6 só tipos"| data
   scenes -->|"6 import(s)"| ext_phaser
-  scenes -->|"23 import(s)"| render
+  scenes -->|"25 import(s)"| render
   scenes -->|"4 import(s)"| save
   ui -.->|"1 só tipos"| save
   classDef external fill:#e9e2cc,stroke:#5c4630,color:#1f1a24
@@ -79,13 +79,16 @@ flowchart TB
     src_render_MapView_ts["MapView.ts"]
     src_render_PhaseBanner_ts["PhaseBanner.ts"]
     src_render_SidePanel_ts["SidePanel.ts"]
+    src_render_SpeechBubble_ts["SpeechBubble.ts"]
     src_render_TextMenu_ts["TextMenu.ts"]
     src_render_UnitSprite_ts["UnitSprite.ts"]
     src_render_art_ts["art.ts"]
     src_render_effects_ts["effects.ts"]
+    src_render_impact_ts["impact.ts"]
     src_render_layout_ts["layout.ts"]
     src_render_map_camera_ts["map-camera.ts"]
     src_render_menu_geometry_ts["menu-geometry.ts"]
+    src_render_motion_ts["motion.ts"]
     src_render_music_score_ts["music-score.ts"]
     src_render_music_ts["music.ts"]
     src_render_pixel_canvas_ts["pixel-canvas.ts"]
@@ -107,12 +110,14 @@ flowchart TB
     src_core_objectives_ts["objectives.ts"]
     src_core_party_ts["party.ts"]
     src_core_pathfinding_ts["pathfinding.ts"]
+    src_core_quotes_ts["quotes.ts"]
     src_core_rng_ts["rng.ts"]
     src_core_unit_factory_ts["unit-factory.ts"]
     src_core_unit_ts["unit.ts"]
   end
   subgraph layer_data["src/data"]
     src_data_armors_ts["armors.ts"]
+    src_data_boss_talks_ts["boss-talks.ts"]
     src_data_chapter1_index_ts["chapter1/index.ts"]
     src_data_chapter1_stage1_ts["chapter1/stage1.ts"]
     src_data_chapter1_stage2_ts["chapter1/stage2.ts"]
@@ -130,6 +135,7 @@ flowchart TB
     src_data_index_ts["index.ts"]
     src_data_items_ts["items.ts"]
     src_data_music_ts["music.ts"]
+    src_data_quotes_ts["quotes.ts"]
     src_data_stats_ts["stats.ts"]
     src_data_terrain_ts["terrain.ts"]
     src_data_types_ts["types.ts"]
@@ -190,15 +196,18 @@ flowchart TB
   src_data_characters_ts --> src_data_stats_ts
   src_data_classes_ts --> src_data_stats_ts
   src_data_index_ts --> src_data_armors_ts
+  src_data_index_ts --> src_data_boss_talks_ts
   src_data_index_ts --> src_data_chapter1_index_ts
   src_data_index_ts --> src_data_chapter2_index_ts
   src_data_index_ts --> src_data_characters_ts
   src_data_index_ts --> src_data_classes_ts
   src_data_index_ts --> src_data_items_ts
+  src_data_index_ts --> src_data_quotes_ts
   src_data_index_ts --> src_data_terrain_ts
   src_data_index_ts --> src_data_weapons_ts
   src_main_ts --> ext_phaser
   src_main_ts --> src_render_layout_ts
+  src_main_ts --> src_render_motion_ts
   src_main_ts --> src_render_music_ts
   src_main_ts --> src_render_screen_ts
   src_main_ts --> src_render_sfx_ts
@@ -219,6 +228,9 @@ flowchart TB
   src_render_effects_ts --> src_render_layout_ts
   src_render_ForecastPanel_ts --> ext_phaser
   src_render_ForecastPanel_ts --> src_render_layout_ts
+  src_render_impact_ts --> ext_phaser
+  src_render_impact_ts --> src_render_layout_ts
+  src_render_impact_ts --> src_render_motion_ts
   src_render_MapView_ts --> ext_phaser
   src_render_MapView_ts --> src_render_layout_ts
   src_render_MapView_ts --> src_render_map_camera_ts
@@ -235,6 +247,7 @@ flowchart TB
   src_render_SidePanel_ts --> ext_phaser
   src_render_SidePanel_ts --> src_data_index_ts
   src_render_SidePanel_ts --> src_render_layout_ts
+  src_render_SpeechBubble_ts --> src_render_layout_ts
   src_render_TextMenu_ts --> ext_phaser
   src_render_TextMenu_ts --> src_render_layout_ts
   src_render_TextMenu_ts --> src_render_menu_geometry_ts
@@ -242,7 +255,9 @@ flowchart TB
   src_render_textures_ts --> ext_phaser
   src_render_textures_ts --> src_render_art_ts
   src_render_UnitSprite_ts --> ext_phaser
+  src_render_UnitSprite_ts --> src_render_impact_ts
   src_render_UnitSprite_ts --> src_render_layout_ts
+  src_render_UnitSprite_ts --> src_render_motion_ts
   src_render_UnitSprite_ts --> src_render_textures_ts
   src_save_save_ts --> src_core_campaign_ts
   src_scenes_BattleScene_ts --> ext_phaser
@@ -254,16 +269,19 @@ flowchart TB
   src_scenes_BattleScene_ts --> src_core_grid_ts
   src_scenes_BattleScene_ts --> src_core_objectives_ts
   src_scenes_BattleScene_ts --> src_core_pathfinding_ts
+  src_scenes_BattleScene_ts --> src_core_quotes_ts
   src_scenes_BattleScene_ts --> src_data_index_ts
   src_scenes_BattleScene_ts --> src_render_ActionMenu_ts
   src_scenes_BattleScene_ts --> src_render_effects_ts
   src_scenes_BattleScene_ts --> src_render_ForecastPanel_ts
+  src_scenes_BattleScene_ts --> src_render_impact_ts
   src_scenes_BattleScene_ts --> src_render_layout_ts
   src_scenes_BattleScene_ts --> src_render_MapView_ts
   src_scenes_BattleScene_ts --> src_render_music_ts
   src_scenes_BattleScene_ts --> src_render_PhaseBanner_ts
   src_scenes_BattleScene_ts --> src_render_sfx_ts
   src_scenes_BattleScene_ts --> src_render_SidePanel_ts
+  src_scenes_BattleScene_ts --> src_render_SpeechBubble_ts
   src_scenes_BattleScene_ts --> src_render_UnitSprite_ts
   src_scenes_BattleScene_ts --> src_save_save_ts
   src_scenes_BattleScene_ts --> src_scenes_DialogueScene_ts
