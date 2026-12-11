@@ -17,7 +17,7 @@ flowchart TB
   ui["<b>ui/ — controles de toque (DOM)</b><br/>2 módulo(s)"]:::layer_ui
   scenes["<b>scenes/ — cenas Phaser (controladores)</b><br/>9 módulo(s)"]:::layer_scenes
   render["<b>render/ — componentes visuais</b><br/>23 módulo(s)"]:::layer_render
-  core["<b>core/ — regras do jogo (puro)</b><br/>19 módulo(s)"]:::layer_core
+  core["<b>core/ — regras do jogo (puro)</b><br/>20 módulo(s)"]:::layer_core
   data["<b>data/ — definições e conteúdo</b><br/>27 módulo(s)"]:::layer_data
   save["<b>save/ — persistência</b><br/>2 módulo(s)"]:::layer_save
   ext_phaser[("phaser")]:::external
@@ -25,14 +25,14 @@ flowchart TB
   app -->|"5 import(s)"| render
   app -->|"8 import(s)"| scenes
   app -->|"2 import(s)"| ui
-  core -->|"4 import(s), 21 só tipos"| data
-  render -.->|"12 só tipos"| core
+  core -->|"4 import(s), 22 só tipos"| data
+  render -->|"1 import(s), 11 só tipos"| core
   render -->|"2 import(s), 8 só tipos"| data
   render -->|"12 import(s), 2 só tipos"| ext_phaser
   render -->|"1 import(s), 1 só tipos"| save
   save -->|"1 import(s)"| core
   save -.->|"1 só tipos"| data
-  scenes -->|"19 import(s), 2 só tipos"| core
+  scenes -->|"20 import(s), 2 só tipos"| core
   scenes -->|"10 import(s), 8 só tipos"| data
   scenes -->|"8 import(s)"| ext_phaser
   scenes -->|"37 import(s), 1 só tipos"| render
@@ -108,6 +108,7 @@ flowchart TB
     src_core_camp_ts["camp.ts"]
     src_core_campaign_ts["campaign.ts"]
     src_core_combat_ts["combat.ts"]
+    src_core_danger_ts["danger.ts"]
     src_core_equipment_ts["equipment.ts"]
     src_core_events_ts["events.ts"]
     src_core_faction_ts["faction.ts"]
@@ -177,6 +178,8 @@ flowchart TB
   src_core_campaign_ts --> src_data_index_ts
   src_core_combat_ts --> src_core_bonds_ts
   src_core_combat_ts --> src_core_grid_ts
+  src_core_danger_ts --> src_core_combat_ts
+  src_core_danger_ts --> src_core_grid_ts
   src_core_events_ts --> src_core_grid_ts
   src_core_party_ts --> src_core_equipment_ts
   src_core_party_ts --> src_data_index_ts
@@ -252,6 +255,7 @@ flowchart TB
   src_render_impact_ts --> src_render_layout_ts
   src_render_impact_ts --> src_render_motion_ts
   src_render_MapView_ts --> ext_phaser
+  src_render_MapView_ts --> src_core_grid_ts
   src_render_MapView_ts --> src_render_art_ts
   src_render_MapView_ts --> src_render_layout_ts
   src_render_MapView_ts --> src_render_map_camera_ts
@@ -289,6 +293,7 @@ flowchart TB
   src_scenes_BattleScene_ts --> src_core_battle_state_ts
   src_scenes_BattleScene_ts --> src_core_campaign_ts
   src_scenes_BattleScene_ts --> src_core_combat_ts
+  src_scenes_BattleScene_ts --> src_core_danger_ts
   src_scenes_BattleScene_ts --> src_core_events_ts
   src_scenes_BattleScene_ts --> src_core_grid_ts
   src_scenes_BattleScene_ts --> src_core_objectives_ts

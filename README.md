@@ -40,6 +40,7 @@ Os **Capítulos 1 (Brasas no Vale) e 2 (O Caminho dos Faróis)** estão completo
 - 5 fases com objetivos diferentes: derrotar todos, tomar o portão, sobreviver, derrotar o chefe;
 - 10 personagens jogáveis (cada um com uma cor de cabelo), com recrutamento por conversa, por evento e por sobrevivência;
 - combate com previsão, triângulo de armas, críticos, ataque duplo e contra-ataque;
+- zona de perigo (tecla Q): mostra tudo que os inimigos alcançam no próximo turno;
 - EXP e level-up, cura com cajado, poções, reforços e IA inimiga com três comportamentos;
 - diálogos com retratos de busto expressivos (piscam e falam), falas de batalha de cada herói e diálogos com os chefes;
 - mapa vivo: água e árvores animadas, unidades respirando, nuvens, fumaça e fases de aurora, entardecer e noite;
