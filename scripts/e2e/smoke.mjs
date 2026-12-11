@@ -81,6 +81,14 @@ await page.goto(url);
 await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
 await page.waitForTimeout(600);
 await shot('01-title');
+// --- Instalar como app (C15): manifest ligado e servido ---
+const manifest = await page.evaluate(async () => {
+  const link = document.querySelector('link[rel="manifest"]');
+  if (!link) return null;
+  const res = await fetch(link.href);
+  return res.ok ? (await res.json()).short_name : null;
+});
+if (manifest !== 'Fire Crest') fail(`manifest do PWA ausente ou inválido (${manifest})`);
 if (await page.evaluate(() => window.__FIRE_CREST_MUSIC__?.current) !== 'title') fail('esperava o tema do título tocando');
 await press('Enter', 200);
 

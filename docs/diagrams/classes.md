@@ -374,6 +374,18 @@ classDiagram
     }
   }
   namespace ui {
+    class SwNavigator {
+      <<interface>>
+    }
+    class InstallEvent {
+      <<interface>>
+    }
+    class InstallPrompt {
+      <<interface>>
+    }
+    class mod_ui_pwa["pwa.ts"] {
+      <<module>>
+    }
     class HoldRepeater
     class VirtualKey {
       <<interface>>
@@ -408,6 +420,9 @@ classDiagram
     class mod_ui_view_options["view-options.ts"] {
       <<module>>
     }
+  }
+  class Event["Event"] {
+    <<external>>
   }
   class Phaser_Scene["Phaser.Scene"] {
     <<external>>
@@ -478,6 +493,7 @@ classDiagram
   DialogueLine --> CharacterDef : speakerId
   DialogueScene "1" *-- "*" DialogueLine : lines
   DialogueScene --> CharacterDef : speaker
+  Event <|-- InstallEvent
   EventEffects "1" *-- "*" DialogueLine : dialogue
   EventEffects "1" *-- "*" Unit : recruited
   EventEffects "1" *-- "*" Unit : spawned
@@ -2138,6 +2154,26 @@ title: Classes — ui
 classDiagram
   direction LR
   namespace ui {
+    class SwNavigator {
+      <<interface>>
+      +serviceWorker?: object
+    }
+    class InstallEvent {
+      <<interface>>
+      +userChoice: Promise~object~
+      +prompt() Promise~void~
+    }
+    class InstallPrompt {
+      <<interface>>
+      +available: boolean
+      +prompt() Promise~boolean~
+      +onChange(fn: Function) void
+    }
+    class mod_ui_pwa["pwa.ts"] {
+      <<module>>
+      +registerServiceWorker(nav: SwNavigator, production: boolean) boolean
+      +createInstallPrompt(win: EventTarget) InstallPrompt
+    }
     class HoldRepeater {
       -delayId: unknown
       -intervalId: unknown
@@ -2212,6 +2248,8 @@ classDiagram
       +zoom(delta: 1 | -1) void
       +setVolume(kind: music | sfx, value: number) void
       +setMotion(motion: MotionPreference) void
+      +canInstall() boolean
+      +install() void
     }
     class ViewOptionsHandle {
       <<interface>>
@@ -2225,8 +2263,12 @@ classDiagram
       +installViewOptions(handlers: ViewOptionsHandlers, win: Window) ViewOptionsHandle
     }
   }
+  class Event["Event"] {
+    <<external>>
+  }
   ControlPlacement --> ButtonSpot : cancel
   ControlPlacement --> ButtonSpot : confirm
   ControlPlacement --> ButtonSpot : pad
+  Event <|-- InstallEvent
   HoldRepeater --> Timers : timers
 ```

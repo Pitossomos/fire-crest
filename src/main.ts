@@ -11,6 +11,7 @@ import { COLORS, GAME_HEIGHT, GAME_WIDTH, SCALE, TILE, VIEW, ZOOM_LEVELS } from 
 import { ScreenManager } from './render/screen';
 import { detectTouch, installTouchControls, placeControls, positionTouchControls } from './ui/touch-controls';
 import { installViewOptions } from './ui/view-options';
+import { createInstallPrompt, registerServiceWorker } from './ui/pwa';
 import { music } from './render/music';
 import { setSfxVolume } from './render/sfx';
 import { MOTION } from './render/motion';
@@ -75,7 +76,13 @@ if (installTouchControls()) {
 }
 
 // Opções de tela: orientação, zoom do mapa, volumes e tela cheia.
+// Instalar como app: service worker (só no build) e convite de instalação do navegador.
+registerServiceWorker(navigator, import.meta.env.PROD);
+const installPrompt = createInstallPrompt(window);
+
 const options = installViewOptions({
+  canInstall: () => installPrompt.available,
+  install: () => void installPrompt.prompt(),
   state: () => ({
     screen: screen.preferences.screen,
     zoom: SCALE,
@@ -101,6 +108,7 @@ const options = installViewOptions({
   },
 });
 game.registry.set('openViewOptions', () => options.open());
+installPrompt.onChange(() => options.refresh());
 
 // Exposto em desenvolvimento para depuração e testes automatizados (Playwright).
 if (import.meta.env.DEV) {

@@ -51,6 +51,7 @@ Os **Capítulos 1 (Brasas no Vale) e 2 (O Caminho dos Faróis)** estão completo
 - investigar casas, fortalezas e ruínas em busca de itens, armas e armaduras, e gerenciar o time entre as fases (trocar itens, baú do grupo, equipar armas e armaduras, promover);
 - trilha sonora chiptune e efeitos sonoros, ambos sintetizados no navegador (tecla M liga e desliga);
 - no celular, botões virtuais (direcional, Confirmar e Voltar), resolução que acompanha a orientação (retrato ou paisagem), textos maiores e zoom do mapa;
+- instalável como app (PWA): ícone na tela inicial, tela cheia e jogo offline depois da primeira visita;
 - opções de tela (botão ⚙ ou tecla O): orientação automática ou fixa, zoom, volumes de música e efeitos, animações reduzidas e tela cheia.
 
 Veja o [roadmap e os desvios do plano](docs/DESIGN.md#roadmap).

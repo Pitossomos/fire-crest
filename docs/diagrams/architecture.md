@@ -14,7 +14,7 @@ title: Arquitetura — camadas
 ---
 flowchart TB
   app["<b>main.ts — bootstrap do Phaser</b><br/>1 módulo(s)"]:::layer_app
-  ui["<b>ui/ — controles de toque (DOM)</b><br/>2 módulo(s)"]:::layer_ui
+  ui["<b>ui/ — controles de toque (DOM)</b><br/>3 módulo(s)"]:::layer_ui
   scenes["<b>scenes/ — cenas Phaser (controladores)</b><br/>9 módulo(s)"]:::layer_scenes
   render["<b>render/ — componentes visuais</b><br/>23 módulo(s)"]:::layer_render
   core["<b>core/ — regras do jogo (puro)</b><br/>19 módulo(s)"]:::layer_core
@@ -24,7 +24,7 @@ flowchart TB
   app -->|"1 import(s)"| ext_phaser
   app -->|"5 import(s)"| render
   app -->|"8 import(s)"| scenes
-  app -->|"2 import(s)"| ui
+  app -->|"3 import(s)"| ui
   core -->|"4 import(s), 21 só tipos"| data
   render -.->|"12 só tipos"| core
   render -->|"2 import(s), 8 só tipos"| data
@@ -61,6 +61,7 @@ flowchart TB
     src_main_ts["main.ts"]
   end
   subgraph layer_ui["src/ui"]
+    src_ui_pwa_ts["pwa.ts"]
     src_ui_touch_controls_ts["touch-controls.ts"]
     src_ui_view_options_ts["view-options.ts"]
   end
@@ -233,6 +234,7 @@ flowchart TB
   src_main_ts --> src_scenes_PartyScene_ts
   src_main_ts --> src_scenes_ResultScene_ts
   src_main_ts --> src_scenes_TitleScene_ts
+  src_main_ts --> src_ui_pwa_ts
   src_main_ts --> src_ui_touch_controls_ts
   src_main_ts --> src_ui_view_options_ts
   src_render_ActionMenu_ts --> ext_phaser

@@ -162,6 +162,17 @@ A resolução do jogo acompanha a orientação do aparelho (`src/render/layout.t
   - durante animações e turnos inimigos, a troca espera a cena ficar ociosa ou um diálogo abrir;
   - título, resultado, time e diálogo se redesenham no tamanho novo, sem perder o progresso.
 
+## Instalar como app (PWA)
+
+- `public/manifest.webmanifest`: nome, tela cheia, qualquer orientação, `start_url: './'` (funciona no subcaminho do GitHub Pages).
+- **Ícones** em `public/icons/`: a crista de fogo em pixel-art, comum e *maskable*, mais o ícone do iPhone. São gerados por `npm run icons` (`scripts/icons.ts`, com um codificador PNG mínimo sobre o `zlib` do Node, sem dependências).
+- **Service worker:** gerado no build por um plugin do Vite (`scripts/pwa/sw.ts` → `dist/sw.js`).
+  - O cache leva a versão do build, e a ativação apaga os caches antigos.
+  - A instalação guarda o app shell (página, JS, manifest e ícones).
+  - A página vem da rede primeiro, para pegar atualizações, com o cache como reserva offline. Os arquivos com hash vêm do cache primeiro.
+  - Só é registrado em produção (`src/ui/pwa.ts`).
+- **Botão "Instalar app"** no painel ⚙: aparece quando o navegador oferece a instalação (`beforeinstallprompt`, no Chrome e no Edge). No iPhone, o caminho é Compartilhar → Adicionar à Tela de Início.
+
 ## Música
 
 Trilha chiptune sintetizada no navegador (`src/render/music.ts`), sem arquivos de áudio. As partituras ficam em texto em `src/data/music.ts`, na notação descrita em `src/render/music-score.ts`: colcheias, `[...]*n` para repetir e canais lead, harmonia, baixo e bateria.
@@ -287,6 +298,7 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 | C7 | Encanto 2: golpes com impacto (faíscas, tremor, faixa de crítico, dissolução), falas de batalha, diálogos com chefes e animações reduzidas | ✅ |
 | C8 | Encanto 3: mapa vivo (terreno animado, unidades respirando, nuvens, fumaça, hora do dia) e retratos expressivos com piscada e fala | ✅ |
 | C9 | Encanto 4: laços entre heróis (conversas C/B/A e bônus lado a lado), acampamento entre fases e mapa da jornada | ✅ |
+| C15 | Instalar como app (PWA): manifest, ícones em pixel-art, service worker offline e botão "Instalar app" no painel ⚙ | ✅ |
 
 ### Desvios do plano original
 
