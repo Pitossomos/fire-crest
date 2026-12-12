@@ -200,6 +200,43 @@ erDiagram
     list caches "opcional; CacheDef[]"
     TimeOfDay timeOfDay "opcional"
   }
+  SuspendData {
+    object version "1"
+    string stageId FK "-> StageDef"
+    string chapterId FK "-> ChapterDef"
+    GameMode mode
+    number nextStageIndex
+    number turn
+    Faction phase
+    boolean seized
+    number rngState
+    number spawnIndex
+    list units "SuspendedUnit[]"
+    list firedEvents "string[]"
+    list searched "string[]"
+    Convoy found
+    map bondsGained "Record<string, number>"
+  }
+  SuspendedUnit {
+    string id PK
+    string name
+    Faction faction
+    string classId FK "-> ClassDef"
+    string weaponId FK "-> WeaponDef"
+    string armorId FK "-> ArmorDef; opcional"
+    string characterId FK "-> CharacterDef; opcional"
+    AiBehavior ai
+    boolean boss
+    number level
+    number exp
+    Stats stats
+    Stats growths
+    number hp
+    number x
+    number y
+    boolean hasActed
+    list items "InventorySlot[]"
+  }
   TerrainDef {
     string id PK
     string name
@@ -287,6 +324,15 @@ erDiagram
   StageDef ||--|| ObjectiveDef : "objective"
   StageDef }o--o{ CharacterDef : "recruitOnClear"
   StageDef }o--|| ChapterDef : "chapterId"
+  SuspendData ||--o{ SuspendedUnit : "units"
+  SuspendData ||--|| Convoy : "found"
+  SuspendData }o--|| ChapterDef : "chapterId"
+  SuspendData }o--|| StageDef : "stageId"
+  SuspendedUnit ||--o{ InventorySlot : "items"
+  SuspendedUnit }o--o| ArmorDef : "armorId"
+  SuspendedUnit }o--o| CharacterDef : "characterId"
+  SuspendedUnit }o--|| ClassDef_ : "classId"
+  SuspendedUnit }o--|| WeaponDef : "weaponId"
   UnitPlacement }o--o| CharacterDef : "characterId"
   UnitPlacement }o--o| ClassDef_ : "classId"
   UnitPlacement }o--o| WeaponDef : "weaponId"
@@ -320,6 +366,9 @@ erDiagram
 | `RosterEntry` | Estado salvo de um personagem entre fases. | `src/data/types.ts` |
 | `SaveData` | Save do jogo (localStorage). | `src/data/types.ts` |
 | `StageDef` | Fase (batalha) de um capítulo. | `src/data/types.ts` |
+| `SuspendData` | Batalha suspensa (localStorage): a fase em andamento, para continuar
+depois de fechar o jogo. Só vale para o save do mesmo capítulo, fase e modo. | `src/data/types.ts` |
+| `SuspendedUnit` | Unidade de uma batalha suspensa (estado completo no momento da suspensão). | `src/data/types.ts` |
 | `TerrainDef` | Tipo de terreno do mapa e seus modificadores. | `src/data/types.ts` |
 | `UnitPlacement` | Posição inicial de uma unidade numa fase. | `src/data/types.ts` |
 | `WeaponDef` | Arma, tomo ou cajado. | `src/data/types.ts` |

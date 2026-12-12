@@ -134,6 +134,21 @@ await press('KeyZ', 300);
 s = await battle();
 if (!s.aren.acted) fail('Aren deveria ter agido');
 
+// --- Suspender batalha (C14): recarregar a página e continuar do mesmo ponto ---
+const suspended = await page.evaluate(() => JSON.parse(localStorage.getItem('fire-crest-suspend-v1')));
+if (!suspended || suspended.turn !== 1 || suspended.stageId !== 'c1s1') fail('a batalha deveria estar suspensa na Fase 1, turno 1');
+await page.reload();
+await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
+await page.waitForTimeout(600);
+const continueLabel = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').menu.items[0].text);
+if (!continueLabel.includes('Continuar batalha')) fail(`o título deveria oferecer "Continuar batalha", mostra "${continueLabel.trim()}"`);
+await shot('03c-continue');
+await press('Enter', 200);
+await until(idle, null, 20000, 'batalha retomada');
+s = await battle();
+if (s.turn !== 1 || s.aren.x !== 4 || s.aren.y !== 6 || !s.aren.acted) fail(`a batalha retomada deveria ter o Aren em (4,6) já tendo agido, veio ${JSON.stringify(s)}`);
+if (await page.evaluate(() => window.__FIRE_CREST__.scene.isActive('Dialogue'))) fail('a batalha retomada não deveria repetir o diálogo de abertura');
+
 // --- Velocidade rápida pelo painel ⚙ (C13) ---
 const timeScale = () => page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Battle').time.timeScale);
 if (await timeScale() !== BASE_SCALE) fail(`a batalha deveria começar na escala ${BASE_SCALE}, veio ${await timeScale()}`);

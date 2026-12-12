@@ -123,6 +123,9 @@ classDiagram
       <<interface>>
     }
     class Rng
+    class mod_core_suspend["suspend.ts"] {
+      <<module>>
+    }
     class mod_core_unit_factory["unit-factory.ts"] {
       <<module>>
     }
@@ -223,6 +226,12 @@ classDiagram
       <<interface>>
     }
     class SaveData {
+      <<interface>>
+    }
+    class SuspendedUnit {
+      <<interface>>
+    }
+    class SuspendData {
       <<interface>>
     }
   }
@@ -332,6 +341,9 @@ classDiagram
     class mod_save_save["save.ts"] {
       <<module>>
     }
+    class mod_save_suspend["suspend.ts"] {
+      <<module>>
+    }
     class ViewPrefs {
       <<interface>>
     }
@@ -366,6 +378,9 @@ classDiagram
       <<interface>>
     }
     class PartyData {
+      <<interface>>
+    }
+    class BattleData {
       <<interface>>
     }
     class CampData {
@@ -425,6 +440,8 @@ classDiagram
   AiPlan --> Unit : unit
   AttackOutcome "1" *-- "*" ExpGain : exp
   AttackOutcome --> CombatResult : result
+  BattleData --> SaveData : save
+  BattleData --> SuspendData : resume
   BattleMap "1" *-- "*" TerrainDef : tiles
   BattleOptions "1" *-- "*" BondState : bonds
   BattleOptions "1" *-- "*" Unit : units
@@ -586,6 +603,15 @@ classDiagram
   StageDef --> ChapterDef : chapterId
   StageDef --> MapDef : map
   StageDef --> ObjectiveDef : objective
+  SuspendData "1" *-- "*" SuspendedUnit : units
+  SuspendData --> ChapterDef : chapterId
+  SuspendData --> Convoy : found
+  SuspendData --> StageDef : stageId
+  SuspendedUnit "1" *-- "*" InventorySlot : items
+  SuspendedUnit --> ArmorDef : armorId
+  SuspendedUnit --> CharacterDef : characterId
+  SuspendedUnit --> ClassDef : classId
+  SuspendedUnit --> WeaponDef : weaponId
   Targeting "1" *-- "*" Unit : targets
   Targeting --> Selection : sel
   TerrainHeal --> Unit : unit
@@ -659,6 +685,7 @@ classDiagram
       +bonds: BondTracker
       +support: SupportFn
       +bondsReadyAtPhaseEnd: string[]
+      +spawnIndex: number
       +livingUnits: Unit[]
       +unitAt(p: Point) Unit | undefined
       +unitsOf(faction: Faction) Unit[]
@@ -685,6 +712,7 @@ classDiagram
       +seed?: number
       +units?: Unit[]
       +bonds?: Record~string, BondState~
+      +spawnIndex?: number
     }
     class ExpGain {
       <<interface>>
@@ -850,6 +878,7 @@ classDiagram
     class EventEngine {
       -state: BattleState
       -fired: Set~string~
+      +firedIds: string[]
       +hasFired(id: string) boolean
       -pending(kind: EventTrigger[on]) EventTrigger[]
       +turnStart() EventEffects[]
@@ -943,10 +972,18 @@ classDiagram
       +boss?: boolean
     }
     class Rng {
-      -state: number
+      -s: number
+      +state: number
       +next() number
       +int(max: number) number
       +roll(percent: number) boolean
+    }
+    class mod_core_suspend["suspend.ts"] {
+      <<module>>
+      +snapshotBattle(state: BattleState, events: EventEngine, save: SaveData) SuspendData
+      +restoreBattle(snap: SuspendData, save: SaveData, db: GameDatabase) object
+      +canRestore(snap: SuspendData, save: SaveData, db: GameDatabase) boolean
+      +suspendMatches(snap: SuspendData, save: SaveData, db: GameDatabase) boolean
     }
     class mod_core_unit_factory["unit-factory.ts"] {
       <<module>>
@@ -1334,6 +1371,45 @@ classDiagram
       +convoy: Convoy
       +bonds?: Record~string, BondState~
     }
+    class SuspendedUnit {
+      <<interface>>
+      +id: string
+      +name: string
+      +faction: Faction
+      +classId: Ref~ClassDef~
+      +weaponId: Ref~WeaponDef~
+      +armorId?: Ref~ArmorDef~
+      +characterId?: Ref~CharacterDef~
+      +ai: AiBehavior
+      +boss: boolean
+      +level: number
+      +exp: number
+      +stats: Stats
+      +growths: Stats
+      +hp: number
+      +x: number
+      +y: number
+      +hasActed: boolean
+      +items: InventorySlot[]
+    }
+    class SuspendData {
+      <<interface>>
+      +version: 1
+      +stageId: Ref~StageDef~
+      +chapterId: Ref~ChapterDef~
+      +mode: GameMode
+      +nextStageIndex: number
+      +turn: number
+      +phase: Faction
+      +seized: boolean
+      +rngState: number
+      +spawnIndex: number
+      +units: SuspendedUnit[]
+      +firedEvents: string[]
+      +searched: string[]
+      +found: Convoy
+      +bondsGained: Record~string, number~
+    }
   }
   BattleQuotes --> CharacterDef : characterId
   BondDef "1" *-- "*" DialogueLine : talks
@@ -1398,6 +1474,15 @@ classDiagram
   StageDef --> ChapterDef : chapterId
   StageDef --> MapDef : map
   StageDef --> ObjectiveDef : objective
+  SuspendData "1" *-- "*" SuspendedUnit : units
+  SuspendData --> ChapterDef : chapterId
+  SuspendData --> Convoy : found
+  SuspendData --> StageDef : stageId
+  SuspendedUnit "1" *-- "*" InventorySlot : items
+  SuspendedUnit --> ArmorDef : armorId
+  SuspendedUnit --> CharacterDef : characterId
+  SuspendedUnit --> ClassDef : classId
+  SuspendedUnit --> WeaponDef : weaponId
   UnitPlacement --> CharacterDef : characterId
   UnitPlacement --> ClassDef : classId
   UnitPlacement --> WeaponDef : weaponId
@@ -1838,6 +1923,12 @@ classDiagram
       +writeSave(data: SaveData, store: KeyValueStore | undefined) boolean
       +clearSave(store: KeyValueStore | undefined) void
     }
+    class mod_save_suspend["suspend.ts"] {
+      <<module>>
+      +loadSuspend(store: KeyValueStore | undefined) SuspendData | undefined
+      +writeSuspend(data: SuspendData, store: KeyValueStore | undefined) void
+      +clearSuspend(store: KeyValueStore | undefined) void
+    }
     class ViewPrefs {
       <<interface>>
       +screen: ScreenPreference
@@ -1887,10 +1978,13 @@ classDiagram
       -targeting: Targeting
       -pendingRelayout: boolean
       -inDialogue: boolean
+      -canSuspend: boolean
       -turbo: boolean
       -awaitingInput: boolean
       +battle: BattleState
-      +create(data: object) void
+      +create(data: BattleData) void
+      -resumeIntro() Promise~void~
+      -suspend() void
       -intro() Promise~void~
       -runEvents(effects: EventEffects[]) Promise~void~
       -bindInput() void
@@ -2107,6 +2201,13 @@ classDiagram
       +result?: ResultData
       +returnTo?: camp
       +focus?: promote
+    }
+    class BattleData {
+      <<interface>>
+      +save?: SaveData
+      +stageId?: string
+      +seed?: number
+      +resume?: SuspendData
     }
     class CampData {
       <<interface>>

@@ -17,9 +17,12 @@ import { evaluate } from '../core/objectives';
 import { type EventEffects, EventEngine } from '../core/events';
 import { runDialogue } from './DialogueScene';
 import type { ResultData } from './ResultScene';
+import type { BattleData } from './scene-data';
 import { applyVictory, buildStageUnits, currentStageId, devSaveForStage } from '../core/campaign';
 import type { SaveData } from '../data/types';
-import { writeSave } from '../save/save';
+import { loadSave, writeSave } from '../save/save';
+import { clearSuspend, writeSuspend } from '../save/suspend';
+import { restoreBattle, snapshotBattle } from '../core/suspend';
 import { playSfx, toggleMute } from '../render/sfx';
 import { music } from '../render/music';
 import { critCutIn, damageNumber, healSparkles, hitStop, levelUpColumn, shake, sparkColors, sparks } from '../render/impact';
@@ -106,6 +109,8 @@ export class BattleScene extends Phaser.Scene {
   /** Troca de layout/zoom esperando a cena ficar ociosa. */
   private pendingRelayout = false;
   private inDialogue = false;
+  /** A batalha é da campanha gravada e pode ser suspensa. */
+  private canSuspend = false;
   /** Turbo da fase inimiga (Enter/✓ durante o turno deles): 4×, sem cut-ins nem balões. */
   private turbo = false;
   /** Um painel que fecha com qualquer tecla está aberto (ex.: level-up). */
@@ -120,13 +125,25 @@ export class BattleScene extends Phaser.Scene {
     return this.state;
   }
 
-  create(data: { save?: SaveData; stageId?: string; seed?: number }): void {
+  create(data: BattleData): void {
     // Sem save (atalho de desenvolvimento): campanha Casual começando na fase pedida.
     this.save = data.save ?? devSaveForStage(data.stageId ?? 'c1s1', DB);
-    const stage = lookup(DB.stages, currentStageId(this.save, DB) ?? data.stageId ?? 'c1s1', 'Fase');
-    this.state = new BattleState(stage, DB, { seed: data.seed, units: buildStageUnits(stage, this.save, DB), bonds: this.save.bonds });
+    if (data.resume) {
+      // Continuar uma batalha suspensa: estado, RNG e eventos de onde pararam.
+      const back = restoreBattle(data.resume, this.save, DB);
+      this.state = back.state;
+      this.eventEngine = back.events;
+    } else {
+      const stage = lookup(DB.stages, currentStageId(this.save, DB) ?? data.stageId ?? 'c1s1', 'Fase');
+      this.state = new BattleState(stage, DB, { seed: data.seed, units: buildStageUnits(stage, this.save, DB), bonds: this.save.bonds });
+      this.eventEngine = new EventEngine(this.state);
+    }
+    const stage = this.state.stage;
+    // Só suspende batalhas da campanha gravada (não as abertas por atalho de desenvolvimento).
+    const stored = data.save ? loadSave() : undefined;
+    this.canSuspend = !!stored && stored.chapterId === this.save.chapterId && stored.mode === this.save.mode
+      && stored.nextStageIndex === this.save.nextStageIndex;
     this.cameras.main.fadeIn(350);
-    this.eventEngine = new EventEngine(this.state);
     this.quotes = new QuoteBook(DB);
     this.sprites.clear();
     this.mode = 'busy';
@@ -134,7 +151,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.mapView = new MapView(this, this.state.map);
     this.ambience = new Ambience(this, this.state.map, stage.timeOfDay);
-    for (const u of this.state.units) this.sprites.set(u.id, new UnitSprite(this, u));
+    for (const u of this.state.livingUnits) this.sprites.set(u.id, new UnitSprite(this, u));
     this.panel = new SidePanel(this, stage.name, stage.objective.description);
     this.menu = new ActionMenu(this);
     this.forecastPanel = new ForecastPanel(this);
@@ -157,7 +174,22 @@ export class BattleScene extends Phaser.Scene {
       this.ambience?.destroy();
     });
 
-    void this.intro();
+    void (data.resume ? this.resumeIntro() : this.intro());
+  }
+
+  /** Batalha retomada: sem o diálogo de abertura, direto para o banner da fase. */
+  private async resumeIntro(): Promise<void> {
+    await this.wait(300);
+    await this.announcePhase();
+    this.setMode('idle');
+    // Suspensa logo depois da última ação do turno: segue para a fase inimiga.
+    if (this.state.phaseExhausted()) void this.runEndPhase();
+  }
+
+  /** Grava a batalha para continuar depois (só na vez do jogador, com a cena ociosa). */
+  private suspend(): void {
+    if (!this.canSuspend || this.ended || this.state.phase !== 'player') return;
+    writeSuspend(snapshotBattle(this.state, this.eventEngine, this.save));
   }
 
   /** Diálogo de abertura → banner do turno 1 → eventos de início de turno. */
@@ -730,6 +762,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async endBattle(result: 'victory' | 'defeat'): Promise<void> {
+    if (this.canSuspend) clearSuspend();
     this.turbo = false;
     this.menu.close();
     this.forecastPanel.hide();
@@ -804,6 +837,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private setMode(mode: Mode): void {
+    if (mode === 'idle' && this.mode !== 'idle') this.suspend();
     this.mode = mode;
     if (mode === 'idle') this.refreshDanger();
     this.panel.setHelp((VIEW.touch ? TOUCH_HELP : HELP)[mode]);
