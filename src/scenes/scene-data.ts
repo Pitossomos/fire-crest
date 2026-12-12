@@ -11,6 +11,8 @@ export interface ResultData {
   message?: string;
   /** Voltando da tela de gerenciar o time (não repete a fanfarra). */
   fromParty?: boolean;
+  /** Escaramuça de treino: volta ao acampamento, sem avançar a fase. */
+  skirmish?: boolean;
 }
 
 export interface PartyData {
@@ -31,6 +33,8 @@ export interface BattleData {
   seed?: number;
   /** Batalha suspensa a continuar (já conferida com o save). */
   resume?: SuspendData;
+  /** Escaramuça de treino com esta semente (mapa gerado; não é suspensa). */
+  skirmish?: number;
 }
 
 /** Acampamento entre as fases. */

@@ -12,7 +12,18 @@ import { TextMenu, type TextMenuOption } from '../render/TextMenu';
 import { resolveUnitTexture } from '../render/textures';
 import { writeSave } from '../save/save';
 import { runDialogue } from './DialogueScene';
-import type { CampData, GlossaryData, JourneyData, PartyData } from './scene-data';
+import type { BattleData, CampData, GlossaryData, JourneyData, PartyData } from './scene-data';
+
+/** Semente da escaramuça: `?seed=` na URL (testes) ou sorteada. */
+function skirmishSeed(): number {
+  try {
+    const seed = new URLSearchParams(window.location.search).get('seed');
+    if (seed) return Number(seed);
+  } catch {
+    /* sem URL: sorteia */
+  }
+  return Math.floor(Math.random() * 1_000_000_000);
+}
 
 /** Primeiro nome do herói, sem título. */
 function shortName(id: string): string {
@@ -112,6 +123,7 @@ export class CampScene extends Phaser.Scene {
       { id: 'talk', label: 'Conversar ao pé do fogo' },
       { id: 'bonds', label: pending > 0 ? `Laços ♥ (${pending} pronto${pending === 1 ? '' : 's'})` : 'Laços ♥ (nenhum pronto)', enabled: pending > 0 },
       { id: 'party', label: 'Time e comboio' },
+      { id: 'skirmish', label: 'Escaramuça (treino)', enabled: this.alive().length > 0 },
       { id: 'glossary', label: 'Glossário e bestiário' },
     ];
     if (nextId) {
@@ -123,6 +135,7 @@ export class CampScene extends Phaser.Scene {
       if (id === 'talk') this.talkMenu();
       else if (id === 'bonds') this.bondsMenu();
       else if (id === 'party') this.leave(() => this.scene.start('Party', { save: this.save, returnTo: 'camp' } satisfies PartyData));
+      else if (id === 'skirmish') this.leave(() => this.scene.start('Battle', { save: this.save, skirmish: skirmishSeed() } satisfies BattleData));
       else if (id === 'glossary') this.leave(() => this.scene.start('Glossary', { save: this.save, returnTo: 'camp' } satisfies GlossaryData));
       else if (id === 'travel') this.leave(() => this.scene.start('Journey', { save: this.save } satisfies JourneyData));
       else this.leave(() => this.scene.start('Title'));

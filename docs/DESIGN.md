@@ -303,6 +303,13 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 - **Classes:** todas, com tier, movimento, armas, atributos-base, armas eficazes contra ela e caminhos de promoção.
 - **Bestiário:** só o que já foi enfrentado. A vitória grava em `SaveData.seen` as classes inimigas e os inimigos nomeados da fase. Saves antigos, sem `seen`, carregam com o bestiário vazio.
 
+## Escaramuças (treino)
+
+"Escaramuça (treino)" no acampamento abre uma batalha num mapa gerado (`src/core/skirmish.ts`):
+- **Mapa 15×10** por ruído com semente: planície, floresta, colinas, um rio no miolo, uma estrada de ponta a ponta (ponte sobre o rio), uma fortaleza e duas casas ou ruínas. Bolsões isolados viram água, então todo tile transponível fica conectado. A mesma semente gera sempre a mesma fase, e `tests/skirmish.test.ts` passa cada mapa pelo validador das fases (`tests/stage-checks.ts`).
+- **Heróis:** o lorde e os vivos de nível mais alto, até 6. **Inimigos:** um a mais que os heróis, das classes já vistas no bestiário (Bandido se ainda não houver nenhuma), no nível médio do time ±1. O nível conta as promoções (cada tier soma 5).
+- **Vitória:** grava EXP, níveis, laços e achados, sem avançar a fase. Os caídos sempre voltam, mesmo no Clássico. A derrota não muda nada. O resultado volta ao acampamento e a batalha não é suspensa.
+
 ## Roadmap
 
 | Marco | Conteúdo | Status |
@@ -330,6 +337,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C14 | Suspender batalha: snapshot automático na vez do jogador e "Continuar batalha" no título | ✅ |
 | C15 | Instalar como app (PWA): manifest, ícones em pixel-art, service worker offline e botão "Instalar app" no painel ⚙ | ✅ |
 | C16 | Glossário e bestiário: termos (terrenos gerados dos dados), todas as classes e inimigos já enfrentados, pelo título e pelo acampamento | ✅ |
+| C17 | Escaramuças: treino no acampamento, em mapa 15×10 gerado pela semente, contra classes já vistas no nível do time | ✅ |
 
 ### Desvios do plano original
 

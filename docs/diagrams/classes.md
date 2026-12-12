@@ -129,6 +129,9 @@ classDiagram
       <<interface>>
     }
     class Rng
+    class mod_core_skirmish["skirmish.ts"] {
+      <<module>>
+    }
     class mod_core_suspend["suspend.ts"] {
       <<module>>
     }
@@ -1041,6 +1044,17 @@ classDiagram
       +next() number
       +int(max: number) number
       +roll(percent: number) boolean
+    }
+    class mod_core_skirmish["skirmish.ts"] {
+      <<module>>
+      +scaledLevel(level: number, classDef: ClassDef) number
+      +teamLevel(save: SaveData, heroIds: string[], db: GameDatabase) number
+      +skirmishHeroes(save: SaveData, db: GameDatabase) string[]
+      +skirmishClasses(save: SaveData, db: GameDatabase) string[]
+      +weaponFor(c: ClassDef, level: number, db: GameDatabase) WeaponDef | undefined
+      +generateSkirmishMap(seed: number) string[]
+      +generateSkirmish(seed: number, save: SaveData, db: GameDatabase) StageDef
+      +applySkirmish(save: SaveData, state: BattleState) SaveData
     }
     class mod_core_suspend["suspend.ts"] {
       <<module>>
@@ -2065,6 +2079,7 @@ classDiagram
       -pendingRelayout: boolean
       -inDialogue: boolean
       -canSuspend: boolean
+      -skirmish: number
       -turbo: boolean
       -awaitingInput: boolean
       +battle: BattleState
@@ -2310,6 +2325,7 @@ classDiagram
       +save: SaveData
       +message?: string
       +fromParty?: boolean
+      +skirmish?: boolean
     }
     class PartyData {
       <<interface>>
@@ -2324,6 +2340,7 @@ classDiagram
       +stageId?: string
       +seed?: number
       +resume?: SuspendData
+      +skirmish?: number
     }
     class CampData {
       <<interface>>
