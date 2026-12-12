@@ -2,6 +2,7 @@ import { planAction } from '../src/core/ai';
 import { actionOrder } from '../src/core/ai';
 import { BattleState } from '../src/core/battle-state';
 import { forecast } from '../src/core/combat';
+import { threatAt } from '../src/core/danger';
 import { EventEngine } from '../src/core/events';
 import { type Point, pointKey, samePoint } from '../src/core/grid';
 import { evaluate } from '../src/core/objectives';
@@ -10,8 +11,24 @@ import type { Unit } from '../src/core/unit';
 
 /** Joga como o "jogador" de forma simples: lorde cauteloso, curandeira cura, poções quando fraco. */
 function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
+  // Os tiles ameaçados por cada inimigo não mudam enquanto esta unidade decide.
+  const cache = new Map<Unit, Set<string>>();
+  const threat = (p: Point, ignore: Unit[] = [], mode: 'worst' | 'expected' = 'worst') => threatAt(s, u, p, ignore, mode, cache);
   const range = s.rangeFor(u);
   const o = s.stage.objective;
+  // Conversas de recrutamento: vai até o interlocutor e conversa (como o jogador faria).
+  for (const e of s.stage.events) {
+    if (e.on !== 'talk' || e.unitId !== u.characterId || ev.hasFired(e.id)) continue;
+    const other = s.livingUnits.find((x) => x.characterId === e.otherUnitId);
+    if (!other) continue;
+    const spot = range.move.find((p) => Math.abs(p.x - other.x) + Math.abs(p.y - other.y) === 1);
+    if (!spot) continue;
+    if (!samePoint(spot, u.position)) s.moveUnit(u, spot);
+    // Já andou: conversa se puder; se não, a ação da unidade acaba aqui
+    // (ela não pode se mover duas vezes no mesmo turno).
+    if (ev.talkOptions(u).some(([t]) => t === e)) ev.talk(u, e);
+    return;
+  }
   // Tomar o objetivo quando possível.
   if (u.isLord && o.kind === 'seize') {
     const goal = { x: o.x!, y: o.y! };
@@ -45,20 +62,70 @@ function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
   if (u.isLord && plan.target) {
     const f = forecast(s.map, u, plan.target, plan.moveTo);
     const counter = f.defenderStats.damage * f.defenderStats.strikes;
-    const kills = f.attackerStats.damage * f.attackerStats.strikes >= plan.target.hp;
-    if (counter >= u.hp || (!kills && (counter > u.maxHp * 0.3 || u.hp < u.maxHp * 0.6))) return; // não arrisca o lorde
+    const kills = killChance(f.attackerStats, plan.target.hp) >= 0.95;
+    // Não arrisca o lorde. Recua se:
+    // - o alvo pode sobreviver e o contra-ataque, somado ao golpe dele na fase
+    //   inimiga, mata no pior caso (2 × contra-ataque); ou
+    // - o dano esperado (contra-ataque + quem alcança o tile na fase inimiga),
+    //   com folga de 20%, mata.
+    const expCounter = kills ? 0 : (counter * f.defenderStats.hit) / 100;
+    const later = threat(plan.moveTo, kills ? [plan.target] : [], 'expected');
+    if ((!kills && 2 * counter >= u.hp) || 1.2 * (expCounter + later) >= u.hp) {
+      retreat(s, u, range.move, cache);
+      return;
+    }
   }
-  if (u.isLord && o.kind === 'seize' && !plan.target && !s.unitAt({ x: o.x!, y: o.y! })) {
-    approach(s, u, range.move, [{ x: o.x!, y: o.y! }]);
+  if (u.isLord && !plan.target) {
+    // Sem alvo: enquanto houver inimigos que vêm até o grupo, o lorde espera
+    // (recuando se onde está for letal). Se só sobram inimigos parados (o chefe
+    // no trono), avança rumo ao objetivo só por tiles onde o pior caso da fase
+    // inimiga não o mata.
+    if (s.unitsOf('enemy').some((e) => e.ai !== 'stationary')) {
+      if (threat(u.position) >= u.hp) retreat(s, u, range.move, cache);
+      return;
+    }
+    const goals = o.kind === 'seize' ? [{ x: o.x!, y: o.y! }] : s.unitsOf('enemy').map((e) => e.position);
+    const safe = [u.position, ...range.move].filter((p) => threat(p) < u.hp);
+    if (safe.length > 0) approach(s, u, safe, goals);
+    else retreat(s, u, range.move, cache);
     return;
   }
-  if (u.isLord && !plan.target) return; // o lorde não avança sozinho
+  if (!u.isLord && plan.target) {
+    // Os outros também evitam ataques suicidas: se o contra-ataque mais o que
+    // sobra de inimigos em volta deve matar (dano esperado), recua em vez disso.
+    const f = forecast(s.map, u, plan.target, plan.moveTo);
+    const kills = killChance(f.attackerStats, plan.target.hp) >= 0.9;
+    const counter = kills ? 0 : (f.defenderStats.damage * f.defenderStats.strikes * f.defenderStats.hit) / 100;
+    if (counter + threat(plan.moveTo, kills ? [plan.target] : [], 'expected') >= u.hp) {
+      retreat(s, u, range.move, cache);
+      return;
+    }
+  }
   if (!samePoint(plan.moveTo, u.position)) s.moveUnit(u, plan.moveTo);
   ev.tileReached(u);
   if (plan.target) {
     s.attack(u, plan.target);
     for (const x of [u, plan.target]) if (!x.isAlive()) ev.unitDefeated(x);
   }
+}
+
+/** Chance de o atacante derrubar um alvo com `hp` (ignora críticos). */
+function killChance(st: { damage: number; hit: number; strikes: number }, hp: number): number {
+  const h = st.hit / 100;
+  if (st.damage >= hp) return 1 - (1 - h) ** st.strikes;
+  if (st.strikes >= 2 && st.damage * 2 >= hp) return h * h;
+  return 0;
+}
+
+/** Vai para o tile menos ameaçado do alcance (empate: fica onde está). */
+function retreat(s: BattleState, u: Unit, moves: Point[], cache?: Map<Unit, Set<string>>): void {
+  let best = u.position;
+  let bestThreat = threatAt(s, u, u.position, [], 'worst', cache);
+  for (const p of moves) {
+    const t = threatAt(s, u, p, [], 'worst', cache);
+    if (t < bestThreat) { best = p; bestThreat = t; }
+  }
+  if (!samePoint(best, u.position)) s.moveUnit(u, best);
 }
 
 function approach(s: BattleState, u: Unit, moves: Point[], goals: Point[]): void {

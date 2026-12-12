@@ -81,6 +81,9 @@ classDiagram
     class mod_core_combat["combat.ts"] {
       <<module>>
     }
+    class mod_core_danger["danger.ts"] {
+      <<module>>
+    }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
     }
@@ -832,6 +835,12 @@ classDiagram
       +forecast(map: BattleMap, attacker: Unit, defender: Unit, from: Point, support: SupportFn) Forecast
       +resolveCombat(map: BattleMap, attacker: Unit, defender: Unit, rng: Rng, support: SupportFn) CombatResult
     }
+    class mod_core_danger["danger.ts"] {
+      <<module>>
+      +threatenedTiles(state: BattleState, unit: Unit) Set~string~
+      +dangerZone(state: BattleState, faction: Faction) Set~string~
+      +threatAt(state: BattleState, target: Unit, at: Point, ignore: readonly Unit[], mode: worst | expected, cache: Map~Unit, Set~string~~) number
+    }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
       +applyArmor(stats: Stats, armor: ArmorDef | undefined, sign: 1 | -1) Stats
@@ -1535,6 +1544,7 @@ classDiagram
       -scene: Phaser.Scene
       -map: BattleMap
       -highlights: Phaser.GameObjects.Graphics
+      -dangerLayer: Phaser.GameObjects.Graphics
       -pathLayer: Phaser.GameObjects.Graphics
       -cursor: Phaser.GameObjects.Graphics
       -cursorTween: Phaser.Tweens.Tween
@@ -1549,6 +1559,7 @@ classDiagram
       +toPixel(p: Point) object$
       +toTile(screenX: number, screenY: number) Point | null
       +showRanges(move: Point[], attack: Point[], attackKind: HighlightKind) void
+      +showDanger(keys: ReadonlySet~string~ | undefined) void
       +clearRanges() void
       +showPath(path: Point[]) void
       +clearPath() void
@@ -1862,6 +1873,7 @@ classDiagram
       -menu: ActionMenu
       -sprites: Map~string, UnitSprite~
       -mode: Mode
+      +dangerOn: boolean
       -cursor: Point
       -selection: Selection
       -menuCancel: Function
@@ -1918,6 +1930,8 @@ classDiagram
       -waitForConfirm() Promise~void~
       -playPhaseMusic() void
       -announcePhase() Promise~void~
+      -toggleDanger() void
+      -refreshDanger() void
       -setMode(mode: Mode) void
       -dialogue(lines: Parameters~typeof runDialogue~[1]) Promise~void~
       +relayout() void
