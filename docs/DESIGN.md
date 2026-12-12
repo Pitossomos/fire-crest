@@ -295,6 +295,7 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 | C7 | Encanto 2: golpes com impacto (faíscas, tremor, faixa de crítico, dissolução), falas de batalha, diálogos com chefes e animações reduzidas | ✅ |
 | C8 | Encanto 3: mapa vivo (terreno animado, unidades respirando, nuvens, fumaça, hora do dia) e retratos expressivos com piscada e fala | ✅ |
 | C9 | Encanto 4: laços entre heróis (conversas C/B/A e bônus lado a lado), acampamento entre fases e mapa da jornada | ✅ |
+| C10 | Processo: issues, PRs com template e code review automatizado (Claude Code Action) | ✅ |
 | C11 | Zona de perigo: alcance somado dos inimigos (Q ou menu do mapa), sempre atualizado | ✅ |
 | C12 | Balanceamento do Cap. 1: jogador simulado ciente da zona de perigo; metas da Fase 4 e 2 em `tests/balance.test.ts` | ✅ |
 

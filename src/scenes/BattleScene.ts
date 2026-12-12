@@ -62,7 +62,7 @@ const HELP: Record<Mode, string> = {
 
 /** Ajuda para o celular (botões virtuais e toque no mapa). */
 const TOUCH_HELP: Record<Mode, string> = {
-  idle: 'Toque numa unidade ou use o direcional · ✓ seleciona · ✓ no vazio: zona de perigo e fim de turno',
+  idle: 'Toque numa unidade ou use o direcional · ✓ seleciona · ✓ no vazio: perigo e fim de turno · ⚙ tela',
   selected: 'Toque no destino (azul) · vermelho = alcance da arma · ✕ cancela',
   moving: '',
   menu: 'Toque na ação ou use ▲/▼ e ✓ · ✕ volta',
