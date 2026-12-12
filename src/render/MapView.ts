@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { BattleMap } from '../core/battle-map';
-import type { Point } from '../core/grid';
+import { type Point, parseKey, pointKey } from '../core/grid';
 import { hash2 } from './pixel-canvas';
 import { COLORS, MAP_AREA, SCALE, TILE } from './layout';
 import { type Scroll, clampScroll, screenToTile, scrollToCenter, scrollToShow } from './map-camera';
@@ -21,6 +21,7 @@ export class MapView {
   private readonly scene: Phaser.Scene;
   private readonly map: BattleMap;
   private readonly highlights: Phaser.GameObjects.Graphics;
+  private readonly dangerLayer: Phaser.GameObjects.Graphics;
   private readonly pathLayer: Phaser.GameObjects.Graphics;
   private readonly cursor: Phaser.GameObjects.Graphics;
   private cursorTween?: Phaser.Tweens.Tween;
@@ -60,6 +61,7 @@ export class MapView {
         },
       });
     }
+    this.dangerLayer = scene.add.graphics().setDepth(0.5);
     this.highlights = scene.add.graphics().setDepth(1);
     this.pathLayer = scene.add.graphics().setDepth(2);
     this.cursor = scene.add.graphics().setDepth(20);
@@ -126,6 +128,30 @@ export class MapView {
     this.highlights.clear();
     this.fillTiles(attack, HIGHLIGHT_COLOR[attackKind], 0.38);
     this.fillTiles(move, HIGHLIGHT_COLOR.move, 0.42);
+  }
+
+  /**
+   * Zona de perigo: tiles que os inimigos alcançam, em vermelho translúcido com
+   * contorno só na borda da área (fica por baixo dos alcances de seleção).
+   * `undefined` apaga.
+   */
+  showDanger(keys: ReadonlySet<string> | undefined): void {
+    const g = this.dangerLayer;
+    g.clear();
+    if (!keys || keys.size === 0) return;
+    g.fillStyle(COLORS.danger, 0.24);
+    g.lineStyle(2, COLORS.danger, 0.85);
+    for (const key of keys) {
+      const p = parseKey(key);
+      const x = p.x * TILE;
+      const y = p.y * TILE;
+      g.fillRect(x, y, TILE, TILE);
+      const edge = (dx: number, dy: number) => !keys.has(pointKey({ x: p.x + dx, y: p.y + dy }));
+      if (edge(0, -1)) g.lineBetween(x, y + 1, x + TILE, y + 1);
+      if (edge(0, 1)) g.lineBetween(x, y + TILE - 1, x + TILE, y + TILE - 1);
+      if (edge(-1, 0)) g.lineBetween(x + 1, y, x + 1, y + TILE);
+      if (edge(1, 0)) g.lineBetween(x + TILE - 1, y, x + TILE - 1, y + TILE);
+    }
   }
 
   clearRanges(): void {

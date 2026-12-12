@@ -81,6 +81,9 @@ classDiagram
     class mod_core_combat["combat.ts"] {
       <<module>>
     }
+    class mod_core_danger["danger.ts"] {
+      <<module>>
+    }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
     }
@@ -274,6 +277,9 @@ classDiagram
       <<interface>>
     }
     class mod_render_menu_geometry["menu-geometry.ts"] {
+      <<module>>
+    }
+    class mod_render_motion["motion.ts"] {
       <<module>>
     }
     class ScoreEvent {
@@ -856,6 +862,12 @@ classDiagram
       +strikeStats(a: Unit, d: Unit, dTerrain: TerrainDef, aBonus: CombatBonus, dBonus: CombatBonus) Omit~StrikeStats, strikes~
       +forecast(map: BattleMap, attacker: Unit, defender: Unit, from: Point, support: SupportFn) Forecast
       +resolveCombat(map: BattleMap, attacker: Unit, defender: Unit, rng: Rng, support: SupportFn) CombatResult
+    }
+    class mod_core_danger["danger.ts"] {
+      <<module>>
+      +threatenedTiles(state: BattleState, unit: Unit) Set~string~
+      +dangerZone(state: BattleState, faction: Faction) Set~string~
+      +threatAt(state: BattleState, target: Unit, at: Point, ignore: readonly Unit[], mode: worst | expected, cache: Map~Unit, Set~string~~) number
     }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
@@ -1617,6 +1629,7 @@ classDiagram
       -scene: Phaser.Scene
       -map: BattleMap
       -highlights: Phaser.GameObjects.Graphics
+      -dangerLayer: Phaser.GameObjects.Graphics
       -pathLayer: Phaser.GameObjects.Graphics
       -cursor: Phaser.GameObjects.Graphics
       -cursorTween: Phaser.Tweens.Tween
@@ -1631,6 +1644,7 @@ classDiagram
       +toPixel(p: Point) object$
       +toTile(screenX: number, screenY: number) Point | null
       +showRanges(move: Point[], attack: Point[], attackKind: HighlightKind) void
+      +showDanger(keys: ReadonlySet~string~ | undefined) void
       +clearRanges() void
       +showPath(path: Point[]) void
       +clearPath() void
@@ -1652,6 +1666,10 @@ classDiagram
     class mod_render_menu_geometry["menu-geometry.ts"] {
       <<module>>
       +menuHitTest(m: MenuRows, px: number, py: number) MenuHit
+    }
+    class mod_render_motion["motion.ts"] {
+      <<module>>
+      +timeScaleFor(speed: SpeedPreference, turbo: boolean) number
     }
     class ScoreEvent {
       <<interface>>
@@ -1918,6 +1936,7 @@ classDiagram
       +music: number
       +sfx: number
       +motion: MotionPreference
+      +speed: SpeedPreference
     }
     class mod_save_view_prefs["view-prefs.ts"] {
       <<module>>
@@ -1945,6 +1964,7 @@ classDiagram
       -menu: ActionMenu
       -sprites: Map~string, UnitSprite~
       -mode: Mode
+      +dangerOn: boolean
       -cursor: Point
       -selection: Selection
       -menuCancel: Function
@@ -1959,6 +1979,8 @@ classDiagram
       -pendingRelayout: boolean
       -inDialogue: boolean
       -canSuspend: boolean
+      -turbo: boolean
+      -awaitingInput: boolean
       +battle: BattleState
       +create(data: BattleData) void
       -resumeIntro() Promise~void~
@@ -1993,6 +2015,8 @@ classDiagram
       -openMapMenu() void
       -runEndPhase() Promise~void~
       -runAiPhase() Promise~boolean~
+      -applySpeed() void
+      -startTurbo() boolean
       -showTerrainHeals() Promise~void~
       -checkOutcome() boolean
       -endBattle(result: victory | defeat) Promise~void~
@@ -2000,6 +2024,8 @@ classDiagram
       -waitForConfirm() Promise~void~
       -playPhaseMusic() void
       -announcePhase() Promise~void~
+      -toggleDanger() void
+      -refreshDanger() void
       -setMode(mode: Mode) void
       -dialogue(lines: Parameters~typeof runDialogue~[1]) Promise~void~
       +relayout() void
@@ -2305,6 +2331,7 @@ classDiagram
       +music: number
       +sfx: number
       +motion: MotionPreference
+      +speed: SpeedPreference
     }
     class ViewOptionsHandlers {
       <<interface>>
@@ -2313,6 +2340,7 @@ classDiagram
       +zoom(delta: 1 | -1) void
       +setVolume(kind: music | sfx, value: number) void
       +setMotion(motion: MotionPreference) void
+      +setSpeed(speed: SpeedPreference) void
     }
     class ViewOptionsHandle {
       <<interface>>

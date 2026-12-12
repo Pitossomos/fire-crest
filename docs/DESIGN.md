@@ -133,8 +133,10 @@ Pontuação de cada alvo: dano esperado + chance de matar − dano recebido.
 | Cancelar / voltar | X / Esc / Backspace | Clique direito |
 | Encerrar o turno | E | Clicar num tile vazio → "Encerrar turno" |
 | Ver o alcance de um inimigo | Selecionar o inimigo | Clicar no inimigo |
+| Zona de perigo (tudo que os inimigos alcançam no próximo turno) | Q | Clicar num tile vazio → "Zona de perigo" |
 | Ligar/desligar o som (música e efeitos) | M | — |
 | Pular diálogo | Esc | — |
+| Acelerar a fase inimiga (turbo) | Z/Enter/Espaço ou clique | ✓ |
 | Opções de tela | O | Botão ⚙ (canto superior esquerdo) |
 | Zoom do mapa | + / − | Opções de tela |
 
@@ -162,6 +164,7 @@ A resolução do jogo acompanha a orientação do aparelho (`src/render/layout.t
   - **Tela cheia:** onde o navegador permite; o iPhone não deixa páginas usarem tela cheia;
   - **Música e efeitos:** volumes de 0 a 10;
   - **Animações:** completas ou reduzidas.
+  - **Velocidade da batalha:** normal ou rápida (2×). Na fase inimiga, Z/Enter/clique ou ✓ liga o turbo (4×, sem faixa de crítico nem balões de fala) até a vez do jogador. A escala vale para todos os tweens e temporizadores da cena (`timeScaleFor` em `src/render/motion.ts`).
 
   As escolhas ficam salvas no aparelho (`fire-crest-view`), separadas do save da campanha.
 - **Textos:** no toque, as fontes de painéis, menus, diálogos e previsão ficam 20% maiores (`fs()`/`fsize()`), e a ajuda da batalha troca as teclas pelos botões.
@@ -274,6 +277,13 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 - `SIM_REPORT=1 npx vitest run tests/sim-report.test.ts --silent=false` imprime um relatório por fase (resultado, turno, quem caiu, níveis). O "jogador" simulado é bem mais ingênuo que um humano, então serve como piso, não como meta.
 - **Kaira** (Guerreira, desde a Fase 1) entrou para aliviar a dificuldade. Na simulação, a Fase 2 passou de 2 para 6 vitórias em 8, e a Fase 3 é vencida em todas as tentativas.
 - Ajustes feitos com base na simulação: dano dos inimigos reduzido (Bandido FOR 5, Machado de Ferro 7, Lanceiro FOR 6, Esvaído FOR 6, Salmo do Sono 5), Aren com HP 22 e DEF 6, Mira com HP 20 e DEF 4, bandido da ponte da Fase 2 parado, e alas da Fase 4 em `guard`.
+- **Jogador simulado mais esperto (C12):** a Fase 4 era perdida no 1º–2º turno em todas as sementes, sempre com o Aren morto. A culpa era do simulador, que só olhava o contra-ataque do alvo e levava o lorde até a sala do chefe. Agora ele:
+  - usa `threatAt` (`src/core/danger.ts`) para medir o dano que pode levar na fase inimiga e recua para o tile menos ameaçado;
+  - só ataca com o lorde se o contra-ataque (pior caso, dobrado quando o alvo sobrevive) e o dano esperado da fase inimiga não o matarem, contando a chance real de derrubar o alvo;
+  - avança com o lorde rumo ao objetivo quando só sobram inimigos parados (o chefe no trono), e só por tiles seguros;
+  - recruta pelas conversas, como o jogador faria (Lys na Fase 2).
+  - Resultado (8 sementes, Casual): a Fase 4 foi de 0 para 6 vitórias, sem lorde morto no turno 1, e a Fase 2 foi de 2 para 1 estouro de tempo. As fases não mudaram. `tests/balance.test.ts` trava essas metas.
+  - Pendente: a Fase 5 ainda estoura o tempo na maioria das sementes.
 
 ## Roadmap
 
@@ -295,6 +305,10 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 | C7 | Encanto 2: golpes com impacto (faíscas, tremor, faixa de crítico, dissolução), falas de batalha, diálogos com chefes e animações reduzidas | ✅ |
 | C8 | Encanto 3: mapa vivo (terreno animado, unidades respirando, nuvens, fumaça, hora do dia) e retratos expressivos com piscada e fala | ✅ |
 | C9 | Encanto 4: laços entre heróis (conversas C/B/A e bônus lado a lado), acampamento entre fases e mapa da jornada | ✅ |
+| C10 | Processo: issues, PRs com template e code review automatizado (Claude Code Action) | ✅ |
+| C11 | Zona de perigo: alcance somado dos inimigos (Q ou menu do mapa), sempre atualizado | ✅ |
+| C12 | Balanceamento do Cap. 1: jogador simulado ciente da zona de perigo; metas da Fase 4 e 2 em `tests/balance.test.ts` | ✅ |
+| C13 | Animações rápidas: velocidade normal/rápida no painel ⚙ e turbo da fase inimiga (Enter/✓) | ✅ |
 | C14 | Suspender batalha: snapshot automático na vez do jogador e "Continuar batalha" no título | ✅ |
 
 ### Desvios do plano original

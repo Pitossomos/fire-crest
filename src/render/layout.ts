@@ -192,6 +192,8 @@ export const COLORS = {
   accent: '#ffb347',
   move: 0x3b82f6,
   attack: 0xef4444,
+  /** Zona de perigo (alcance somado dos inimigos). */
+  danger: 0xff5a1f,
   heal: 0x22c55e,
   cursor: 0xffd34d,
   hpPlayer: 0x4ade80,
