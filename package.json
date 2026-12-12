@@ -16,7 +16,8 @@
     "diagrams:svg": "tsx scripts/diagrams/generate.ts --svg",
     "diagrams:check": "tsx scripts/diagrams/generate.ts && git diff --exit-code -- docs/diagrams",
     "prepare": "husky || true",
-    "e2e": "node scripts/e2e/smoke.mjs"
+    "e2e": "node scripts/e2e/smoke.mjs",
+    "icons": "tsx scripts/icons.ts"
   },
   "dependencies": {
     "phaser": "^3.90.0"

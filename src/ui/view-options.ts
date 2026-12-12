@@ -23,6 +23,9 @@ export interface ViewOptionsHandlers {
   zoom(delta: 1 | -1): void;
   setVolume(kind: 'music' | 'sfx', value: number): void;
   setMotion(motion: MotionPreference): void;
+  /** Instalar como app: botão (convite do navegador), dica do iOS ou nada. */
+  installMode?(): 'button' | 'ios' | 'none';
+  install?(): void;
   setSpeed(speed: SpeedPreference): void;
 }
 
@@ -157,6 +160,10 @@ export function installViewOptions(handlers: ViewOptionsHandlers, win: Window = 
     }, { 'data-fullscreen': '' });
     box.append(row('Esconde a barra do navegador', fullscreenButton));
   }
+  const installButton = button('Instalar app', () => handlers.install?.(), { 'data-install': '' });
+  const installRow = row('Jogar em tela cheia, direto da tela inicial, mesmo offline', installButton);
+  const iosRow = row('Instalar no iPhone/iPad: Compartilhar (□↑) → Adicionar à Tela de Início');
+  box.append(installRow, iosRow);
   box.append(button('Fechar', () => close(), { class: 'close', 'data-close': '' }));
 
   function refresh(): void {
@@ -173,6 +180,9 @@ export function installViewOptions(handlers: ViewOptionsHandlers, win: Window = 
       v.down.disabled = n <= 0;
       v.up.disabled = n >= 10;
     }
+    const install = handlers.installMode?.() ?? 'none';
+    installRow.style.display = install === 'button' ? '' : 'none';
+    iosRow.style.display = install === 'ios' ? '' : 'none';
     if (fullscreenButton) fullscreenButton.textContent = doc.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia';
   }
   function open(): void {
