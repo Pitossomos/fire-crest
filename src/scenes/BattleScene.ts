@@ -20,6 +20,7 @@ import type { ResultData } from './ResultScene';
 import type { BattleData } from './scene-data';
 import { applyVictory, buildStageUnits, currentStageId, devSaveForStage } from '../core/campaign';
 import { applySkirmish, generateSkirmish } from '../core/skirmish';
+import { battleTrack } from '../core/battle-music';
 import type { SaveData } from '../data/types';
 import { loadSave, writeSave } from '../save/save';
 import { clearSuspend, writeSuspend } from '../save/suspend';
@@ -815,8 +816,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Marcha na fase do jogador; tensão (ou tema do chefe, se houver um vivo) nas outras. */
   private playPhaseMusic(): void {
-    if (this.state.phase === 'player') music.play('player');
-    else music.play(this.state.units.some((u) => u.boss && u.isAlive()) ? 'boss' : 'enemy');
+    music.play(battleTrack(this.state.phase, this.state.stage.finalBoss === true, this.state.units.some((u) => u.boss && u.isAlive())));
   }
 
   private async announcePhase(): Promise<void> {

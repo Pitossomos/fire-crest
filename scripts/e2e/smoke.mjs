@@ -41,6 +41,7 @@ async function until(predicate, arg, timeout = 60000, label = 'condição') {
     if (await page.evaluate(predicate, arg)) return;
     await page.waitForTimeout(150);
   }
+  await page.screenshot({ path: join(shots, 'timeout.png') }).catch(() => {});
   throw new Error(`Tempo esgotado esperando: ${label}`);
 }
 
@@ -717,6 +718,30 @@ const c3 = await page.evaluate(() => {
 });
 if (c3.stage !== 'c3s1' || c3.aren !== 'sunlord' || c3.heroes !== 10) fail(`Cap. 3 inesperado: ${JSON.stringify(c3)}`);
 await shot('24m-c3s1');
+
+// --- Capítulo 3, Catedral Solar (#10): trilha do chefe final e tela de encerramento ---
+await page.evaluate(() => { localStorage.removeItem('fire-crest-save-v1'); localStorage.removeItem('fire-crest-suspend-v1'); });
+await page.goto(`${url}/?stage=c3s5&seed=3`);
+await until(idle, null, 25000, 'Catedral Solar pronta');
+if (await musicNow() !== 'final') fail(`esperava a trilha do chefe final, veio ${await musicNow()}`);
+await shot('24n-c3s5');
+const finale = await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  sc.battle.units.find((u) => u.characterId === 'hierophant').hp = 0;
+  sc.checkOutcome();
+  return sc.outcome;
+});
+if (finale !== 'victory') fail(`derrotar o Hierofante deveria vencer a fase: ${finale}`);
+// Enter fecha o banner de vitória (insiste até a tela de resultado; Esc pula os diálogos).
+for (let i = 0; i < 60 && !(await sceneActive('Result')); i++) await press((await dialogueOpen()) ? 'Escape' : 'Enter', 400);
+if (!(await sceneActive('Result'))) fail('esperava a tela de fim do Cap. 3');
+await page.waitForTimeout(500);
+const endTexts = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').children.list.filter((o) => o.type === 'Text').map((o) => o.text));
+if (!endTexts.some((t) => t === 'Fim do Capítulo 3')) fail(`esperava "Fim do Capítulo 3": ${endTexts.slice(0, 3)}`);
+if (!endTexts.some((t) => /obrigado por jogar/i.test(t))) fail('a tela de fim deveria ter o encerramento do arco');
+const endIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').menu.options.map((o) => o.id));
+if (endIds.includes('next') || endIds.includes('chapter')) fail(`sem próximo capítulo, o fim não deveria seguir viagem: ${endIds}`);
+await shot('24o-c3-ending');
 
 // --- Regressão: clique na ponta da linha do menu de ações com a câmera rolada (Cap. 2) ---
 await page.goto(`${url}/?stage=c2s4&seed=5`);

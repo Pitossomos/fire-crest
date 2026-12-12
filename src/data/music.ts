@@ -17,7 +17,7 @@ export interface TrackDef {
   waves?: Partial<Record<Exclude<Voice, 'drums'>, OscillatorType>>;
 }
 
-export type TrackId = 'title' | 'player' | 'enemy' | 'boss' | 'camp' | 'journey' | 'victory' | 'defeat';
+export type TrackId = 'title' | 'player' | 'enemy' | 'boss' | 'final' | 'camp' | 'journey' | 'victory' | 'defeat';
 
 export const TRACKS: Record<TrackId, TrackDef> = {
   // Ré menor, lento e épico: arpejos sob uma melodia que sobe.
@@ -67,6 +67,19 @@ export const TRACKS: Record<TrackId, TrackDef> = {
       harmony: '[ B3:8 G3:8 A3:8 F#3:8 ]*2',
       bass: '[ [E2 E3]*4 [C2 C3]*4 [D2 D3]*4 [B1 B2]*4 ]*2',
       drums: '[ k h s h k k s k ]*8',
+    },
+  },
+  // Dó menor, órgão e serra: o chefe final do arco (Catedral Solar).
+  final: {
+    bpm: 144,
+    loop: true,
+    waves: { lead: 'sawtooth', harmony: 'square', bass: 'triangle' },
+    channels: {
+      lead: 'C5:2 Eb5:2 G5:3 F5 | Eb5:2 D5:2 C5:4 | Ab4:2 C5:2 Eb5:3 D5 | B4:2 D5:2 G4:4 |'
+        + ' C5 Eb5 G5:2 C6:2 Bb5 Ab5 | G5:2 F5:2 Eb5:4 | F5:2 Ab5:2 G5:2 F5:2 | D5 Eb5 F5 B4 C5:4',
+      harmony: '[ G3:8 Ab3:8 Eb4:8 D4:8 ]*2',
+      bass: '[ [C2 C3]*4 [Ab1 Ab2]*4 [Eb2 Eb3]*4 [G1 G2]*4 ]*2',
+      drums: '[ k h s h k s s k ]*8',
     },
   },
   // Fá maior, calmo: flauta e violão à beira da fogueira.
