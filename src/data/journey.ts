@@ -19,7 +19,9 @@ export const JOURNEY: JourneyNode[] = [
   { stageId: 'c3s1', x: 0.18, y: 0.66, place: 'Portões da Capital' },
   { stageId: 'c3s2', x: 0.11, y: 0.56, place: 'Mercado do Sol' },
   { stageId: 'c3s3', x: 0.17, y: 0.46, place: 'Aquedutos da Capital' },
+  { stageId: 'c3s4', x: 0.11, y: 0.36, place: 'Torre dos Sinos' },
+  { stageId: 'c3s5', x: 0.19, y: 0.27, place: 'Catedral Solar' },
 ];
 
 /** Destino ainda não visitado, mostrado no mapa como mistério. */
-export const JOURNEY_HORIZON = { x: 0.11, y: 0.34, place: 'Torre dos Sinos' };
+export const JOURNEY_HORIZON = { x: 0.08, y: 0.12, place: 'Os outros Faróis' };

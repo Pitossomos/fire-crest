@@ -42,7 +42,7 @@ export class ResultScene extends Phaser.Scene {
     this.add.text(cx, 34, title, {
       fontFamily: FONT_TITLE, fontSize: '38px', color: victory ? '#ffb347' : '#c8a2a2', fontStyle: 'bold',
     }).setOrigin(0.5);
-    const subtitle = chapterDone ? `${chapter.name} — mais um Farol voltou a arder.` : data.stageName;
+    const subtitle = chapterDone ? `${chapter.name} — ${chapter.ending ?? 'mais um Farol voltou a arder.'}` : data.stageName;
     this.add.text(cx, 72, subtitle, {
       fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.textDim,
     }).setOrigin(0.5);
@@ -50,6 +50,13 @@ export class ResultScene extends Phaser.Scene {
       this.add.text(cx, 96, data.message, { fontFamily: FONT_UI, fontSize: fs(15), color: '#7CFC9A' }).setOrigin(0.5);
     }
 
+    if (chapterDone && !startNextChapter(save, DB)) {
+      // Fim da campanha disponível: encerramento do arco logo abaixo do time.
+      const rows = Math.ceil(save.roster.length / (CONTENT.width < 700 ? 2 : 4));
+      this.add.text(cx, 112 + rows * 78 + 22, 'Fim do arco da Capital. Os outros Faróis esperam: obrigado por jogar!', {
+        fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.accent, align: 'center', wordWrap: { width: CONTENT.width - 40 },
+      }).setOrigin(0.5, 0);
+    }
     if (victory) {
       this.drawRoster(save);
     } else if (data.skirmish) {

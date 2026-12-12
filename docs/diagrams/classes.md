@@ -22,6 +22,9 @@ classDiagram
       <<module>>
     }
     class BattleMap
+    class mod_core_battle_music["battle-music.ts"] {
+      <<module>>
+    }
     class BattleState
     class BattleOptions {
       <<interface>>
@@ -721,6 +724,10 @@ classDiagram
       +terrainAt(p: Point) TerrainDef
       +moveCost(p: Point, moveType: MoveType) number | null
     }
+    class mod_core_battle_music["battle-music.ts"] {
+      <<module>>
+      +battleTrack(phase: Faction, finalBoss: boolean, bossAlive: boolean) TrackId
+    }
     class BattleState {
       +stage: StageDef
       +map: BattleMap
@@ -1389,6 +1396,7 @@ classDiagram
       +recruitOnClear?: Ref~CharacterDef~[]
       +caches?: CacheDef[]
       +timeOfDay?: TimeOfDay
+      +finalBoss?: boolean
     }
     class PremadeMember {
       <<interface>>
@@ -1404,6 +1412,7 @@ classDiagram
       +stageIds: Ref~StageDef~[]
       +nextChapterId?: Ref~ChapterDef~
       +premade?: PremadeMember[]
+      +ending?: string
     }
     class RosterEntry {
       <<interface>>

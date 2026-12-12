@@ -218,4 +218,53 @@ export const BOSS_TALKS: BossTalk[] = [
       { speakerId: 'oswin', side: 'right', text: 'Descansar...? A água... primeiro... a água...', mood: 'sad' },
     ],
   },
+  // --- Cassia (Capítulo 3, Fase 4) ---
+  {
+    bossId: 'cassia',
+    lines: [
+      { speakerId: 'cassia', side: 'right', text: 'Shhh. Escute os sinos. Eles só pedem que você descanse.', mood: 'happy' },
+    ],
+  },
+  {
+    bossId: 'cassia', heroId: 'lys',
+    lines: [
+      { speakerId: 'cassia', side: 'right', text: 'Lys, menina. Você cantava no coro. Cante comigo uma última vez.', mood: 'happy' },
+      { speakerId: 'lys', side: 'left', text: 'Eu canto, Madre. Mas agora eu escolho a canção.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'cassia', heroId: 'wren',
+    lines: [
+      { speakerId: 'wren', side: 'left', text: 'Os pássaros fugiram da sua torre. Eu entendo por quê.', mood: 'angry' },
+      { speakerId: 'cassia', side: 'right', text: 'Os pássaros voltam. Todos voltam, para dormir.', mood: 'neutral' },
+    ],
+  },
+  // --- Grão-Hierofante (Capítulo 3, Fase 5) ---
+  {
+    bossId: 'hierophant',
+    lines: [
+      { speakerId: 'hierophant', side: 'right', text: 'Mais uma brasa que veio sozinha ao altar. Que gentileza.', mood: 'happy' },
+    ],
+  },
+  {
+    bossId: 'hierophant', heroId: 'aren',
+    lines: [
+      { speakerId: 'hierophant', side: 'right', text: 'Seu pai também lutou. Também perdeu. A brasa dele está aqui, nesta esfera.', mood: 'happy' },
+      { speakerId: 'aren', side: 'left', text: 'Então ele vai ver você cair.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'hierophant', heroId: 'ilian',
+    lines: [
+      { speakerId: 'ilian', side: 'left', text: 'Esta catedral saudava o sol todas as manhãs. Hoje ela vai saudar de novo.', mood: 'angry' },
+      { speakerId: 'hierophant', side: 'right', text: 'Saudar um moribundo é crueldade, guardião. Eu ofereço o descanso.', mood: 'neutral' },
+    ],
+  },
+  {
+    bossId: 'hierophant', heroId: 'corvin',
+    lines: [
+      { speakerId: 'corvin', side: 'left', text: 'Fundir todas as brasas? Sua conta não fecha. O sol não dorme: ele apaga, e leva todo mundo junto.', mood: 'angry' },
+      { speakerId: 'hierophant', side: 'right', text: 'Exatamente, alquimista. Todo mundo junto. Sem dor.', mood: 'happy' },
+    ],
+  },
 ];
