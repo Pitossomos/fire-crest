@@ -300,7 +300,7 @@ if (!s.outcome) {
   await shot('12b-camp');
   if (await musicNow() !== 'camp') fail(`esperava a música do acampamento, veio ${await musicNow()}`);
   const campOptions = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Camp').menu.options.map((o) => o.id));
-  if (campOptions.join(',') !== 'talk,bonds,party,glossary,travel,title') fail(`menu do acampamento inesperado: ${campOptions}`);
+  if (campOptions.join(',') !== 'talk,bonds,party,skirmish,glossary,travel,title') fail(`menu do acampamento inesperado: ${campOptions}`);
   await pickIn('Camp', 'talk');
   await pickIn('Camp', 'mira');
   await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 3000 }).catch(() => fail('conversar deveria abrir um diálogo'));
@@ -619,6 +619,38 @@ await until(() => window.__FIRE_CREST__.scene.isActive('Party'), null, 10000, 't
 await page.waitForTimeout(300);
 await pickIn('Party', 'exit');
 await campReady().catch(() => fail('sair do time deveria voltar ao acampamento'));
+
+// --- Escaramuça de treino (#8): mapa gerado, vitória e volta ao acampamento ---
+const beforeSkirmish = await savedNow();
+await pickIn('Camp', 'skirmish');
+await until(idle, null, 20000, 'escaramuça pronta');
+const sk = await page.evaluate(() => {
+  const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
+  return { id: b.stage.id, w: b.map.width, h: b.map.height, enemies: b.units.filter((u) => u.faction === 'enemy').length };
+});
+if (sk.id !== 'skirmish' || sk.w !== 15 || sk.h !== 10 || sk.enemies < 2) fail(`escaramuça inesperada: ${JSON.stringify(sk)}`);
+await shot('24i-skirmish');
+const skOut = await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  for (const u of sc.battle.units) if (u.faction === 'enemy') u.hp = 0;
+  sc.checkOutcome();
+  return sc.outcome;
+});
+if (skOut !== 'victory') fail(`esperava vitória na escaramuça, veio ${skOut}`);
+await page.waitForTimeout(900);
+await press('Enter', 700);
+await until(() => window.__FIRE_CREST__.scene.isActive('Result'), null, 15000, 'resultado da escaramuça');
+await page.waitForTimeout(400);
+await shot('24j-skirmish-result');
+const afterSkirmish = await savedNow();
+if (afterSkirmish.nextStageIndex !== beforeSkirmish.nextStageIndex || afterSkirmish.chapterId !== beforeSkirmish.chapterId) {
+  fail(`a escaramuça não deveria avançar a fase: ${beforeSkirmish.nextStageIndex} → ${afterSkirmish.nextStageIndex}`);
+}
+const resultIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').menu.options.map((o) => o.id));
+if (resultIds.includes('retry')) fail(`o resultado da escaramuça não deveria ter "Tentar de novo": ${resultIds}`);
+await pickIn('Result', 'next');
+await campReady().catch(() => fail('depois da escaramuça deveria voltar ao acampamento'));
+await page.waitForTimeout(400);
 
 // --- Glossário e bestiário (#7): pelo acampamento, nas três abas ---
 const glossary = (pg = page) => pg.evaluate(() => {
