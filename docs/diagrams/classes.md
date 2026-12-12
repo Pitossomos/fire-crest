@@ -834,7 +834,9 @@ classDiagram
     }
     class mod_core_danger["danger.ts"] {
       <<module>>
+      +threatenedTiles(state: BattleState, unit: Unit) Set~string~
       +dangerZone(state: BattleState, faction: Faction) Set~string~
+      +threatAt(state: BattleState, target: Unit, at: Point, ignore: readonly Unit[], mode: worst | expected, cache: Map~Unit, Set~string~~) number
     }
     class mod_core_equipment["equipment.ts"] {
       <<module>>

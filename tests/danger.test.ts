@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BattleState } from '../src/core/battle-state';
-import { dangerZone } from '../src/core/danger';
+import { dangerZone, threatAt } from '../src/core/danger';
+import { strikeStats } from '../src/core/combat';
 import { pointKey } from '../src/core/grid';
 import { DB } from '../src/data';
 import type { UnitPlacement } from '../src/data/types';
@@ -56,5 +57,42 @@ describe('zona de perigo', () => {
     expect(dangerZone(s).size).toBe(0);
     // O alcance dos heróis aparece pedindo a facção do jogador.
     expect(has(dangerZone(s, 'player'), 1, 0)).toBe(true);
+  });
+});
+
+describe('ameaça num tile', () => {
+  const foes: UnitPlacement[] = [
+    { classId: 'bandit', weaponId: 'iron_axe', faction: 'enemy', x: 6, y: 3, level: 1, ai: 'aggressive' },
+    { classId: 'archer', weaponId: 'iron_bow', faction: 'enemy', x: 14, y: 6, level: 1, ai: 'stationary' },
+  ];
+
+  it('soma o dano de quem alcança o tile e ignora quem não alcança', () => {
+    const s = state(open(), foes);
+    const [aren, bandit] = s.units;
+    const at = { x: 3, y: 3 };
+    const hit = strikeStats(bandit, aren, s.map.terrainAt(at)).damage;
+    const doubles = bandit.stats.spd >= aren.stats.spd + 4 ? 2 : 1;
+    expect(threatAt(s, aren, at)).toBe(hit * doubles);
+    expect(threatAt(s, aren, { x: 0, y: 0 })).toBe(0); // fora do alcance do bandido e do arqueiro
+  });
+
+  it('pode ignorar inimigos (ex.: o alvo que vai morrer no ataque)', () => {
+    const s = state(open(), foes);
+    expect(threatAt(s, s.units[0], { x: 3, y: 3 }, [s.units[1]])).toBe(0);
+  });
+
+  it('arqueiro parado ameaça só o anel de alcance', () => {
+    const s = state(open(), foes);
+    expect(threatAt(s, s.units[0], { x: 12, y: 6 })).toBeGreaterThan(0);
+    expect(threatAt(s, s.units[0], { x: 11, y: 6 })).toBe(threatAt(s, s.units[0], { x: 11, y: 6 }, [s.units[2]]));
+  });
+
+  it('modo esperado pondera pela chance de acerto', () => {
+    const s = state(open(), foes);
+    const [aren, bandit] = s.units;
+    const at = { x: 3, y: 3 };
+    const st = strikeStats(bandit, aren, s.map.terrainAt(at));
+    const doubles = bandit.stats.spd >= aren.stats.spd + 4 ? 2 : 1;
+    expect(threatAt(s, aren, at, [], 'expected')).toBeCloseTo((st.damage * doubles * Math.min(100, Math.max(0, st.hit))) / 100);
   });
 });
