@@ -13,11 +13,13 @@ import { JOURNEY } from './journey';
 import { GLOSSARY } from './glossary';
 import { CHAPTER_1, CHAPTER_1_STAGES } from './chapter1';
 import { CHAPTER_2, CHAPTER_2_STAGES } from './chapter2';
+import { CHAPTER_3, CHAPTER_3_STAGES } from './chapter3';
 
 /** Capítulos em ordem de jogo, com as respectivas fases. */
 const CHAPTERS: { chapter: ChapterDef; stages: StageDef[] }[] = [
   { chapter: CHAPTER_1, stages: CHAPTER_1_STAGES },
   { chapter: CHAPTER_2, stages: CHAPTER_2_STAGES },
+  { chapter: CHAPTER_3, stages: CHAPTER_3_STAGES },
 ];
 
 /** Acesso somente-leitura a todas as definições estáticas do jogo. */

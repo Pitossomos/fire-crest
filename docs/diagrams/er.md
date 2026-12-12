@@ -170,6 +170,7 @@ erDiagram
   PremadeMember {
     string characterId FK "-> CharacterDef"
     number level
+    string classId FK "-> ClassDef; opcional"
   }
   RosterEntry {
     string characterId FK "-> CharacterDef"
@@ -317,6 +318,7 @@ erDiagram
   JourneyNode }o--|| StageDef : "stageId"
   MapDef }o--o{ TerrainDef : "legend"
   ObjectiveDef }o--o| CharacterDef : "targetId"
+  PremadeMember }o--o| ClassDef_ : "classId"
   PremadeMember }o--|| CharacterDef : "characterId"
   RosterEntry ||--o{ InventorySlot : "items"
   RosterEntry }o--o| ArmorDef : "armorId"

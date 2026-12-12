@@ -60,9 +60,8 @@ export class TitleScene extends Phaser.Scene {
     this.add.text(cx, dy + 184, 'A Crista de Fogo', {
       fontFamily: FONT_TITLE, fontSize: '26px', color: COLORS.text, fontStyle: 'italic',
     }).setOrigin(0.5);
-    this.add.text(cx, dy + 226, narrow
-      ? 'Cap. 1 — Brasas no Vale\nCap. 2 — O Caminho dos Faróis'
-      : 'Cap. 1 — Brasas no Vale · Cap. 2 — O Caminho dos Faróis', {
+    const chapters = DB.chapterOrder.map((id) => `Cap. ${DB.chapters[id].order} — ${DB.chapters[id].name}`);
+    this.add.text(cx, dy + 226, narrow ? chapters.join('\n') : chapters.join(' · '), {
       fontFamily: FONT_UI, fontSize: fs(16), color: COLORS.textDim, align: 'center',
     }).setOrigin(0.5);
 
@@ -97,13 +96,31 @@ export class TitleScene extends Phaser.Scene {
     }
     options.push({ id: 'classic', label: 'Novo jogo — Clássico (permadeath)' });
     options.push({ id: 'casual', label: 'Novo jogo — Casual (caídos voltam)' });
-    options.push({ id: 'c2-classic', label: 'Capítulo 2 com time pronto — Clássico' });
-    options.push({ id: 'c2-casual', label: 'Capítulo 2 com time pronto — Casual' });
+    options.push({ id: 'chapters', label: 'Começar num capítulo (time pronto)' });
     options.push({ id: 'glossary', label: 'Glossário e bestiário' });
     options.push({ id: 'view', label: 'Opções de tela' });
 
-    this.menu = new TextMenu(this, cx, dy + (narrow ? 290 : 280), options, (id) => {
-      if (id === 'view') {
+    const menuY = dy + (narrow ? 290 : 280);
+    const showMain = (): void => {
+      this.menu?.destroy();
+      this.menu = new TextMenu(this, cx, menuY, options, onPick, narrow ? 44 : options.length > 6 ? 32 : 38, { fontSize: narrow ? 17 : 20 });
+    };
+    // Começar direto num capítulo (a partir do 2º), com o time pré-montado.
+    const showChapters = (): void => {
+      this.menu?.destroy();
+      const list: TextMenuOption[] = DB.chapterOrder.slice(1).flatMap((cid) => [
+        { id: `ch:${cid}:classic`, label: `Capítulo ${DB.chapters[cid].order} — Clássico` },
+        { id: `ch:${cid}:casual`, label: `Capítulo ${DB.chapters[cid].order} — Casual` },
+      ]);
+      list.push({ id: 'back', label: 'Voltar' });
+      this.menu = new TextMenu(this, cx, menuY, list, onPick, narrow ? 44 : 32, { fontSize: narrow ? 17 : 20, onCancel: showMain });
+    };
+    const onPick = (id: string): void => {
+      if (id === 'chapters') {
+        showChapters();
+      } else if (id === 'back') {
+        showMain();
+      } else if (id === 'view') {
         openViewOptions(this.game);
         this.menu?.rearm();
       } else if (id === 'glossary') {
@@ -120,12 +137,14 @@ export class TitleScene extends Phaser.Scene {
         writeSave(save);
         // Com o time já formado, a pausa entre fases é no acampamento.
         this.start(save, save.roster.length > 0 ? 'Camp' : 'Journey');
-      } else if (id.startsWith('c2-')) {
-        this.start(this.newGame(id.slice(3) as GameMode, 'c2'), 'Journey');
+      } else if (id.startsWith('ch:')) {
+        const [, cid, m] = id.split(':');
+        this.start(this.newGame(m as GameMode, cid), 'Journey');
       } else {
         this.start(this.newGame(id as GameMode), 'Journey');
       }
-    }, narrow ? 44 : options.length > 6 ? 32 : 38, { fontSize: narrow ? 17 : 20 });
+    };
+    showMain();
 
     const help = this.add.text(cx, CONTENT.y + CONTENT.height - 28,
       `↑/↓ e Enter, ou clique · M: som ${isMuted() ? 'desligado' : 'ligado'}`, {
