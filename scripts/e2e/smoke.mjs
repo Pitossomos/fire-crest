@@ -300,7 +300,7 @@ if (!s.outcome) {
   await shot('12b-camp');
   if (await musicNow() !== 'camp') fail(`esperava a música do acampamento, veio ${await musicNow()}`);
   const campOptions = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Camp').menu.options.map((o) => o.id));
-  if (campOptions.join(',') !== 'talk,bonds,party,travel,title') fail(`menu do acampamento inesperado: ${campOptions}`);
+  if (campOptions.join(',') !== 'talk,bonds,party,glossary,travel,title') fail(`menu do acampamento inesperado: ${campOptions}`);
   await pickIn('Camp', 'talk');
   await pickIn('Camp', 'mira');
   await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 3000 }).catch(() => fail('conversar deveria abrir um diálogo'));
@@ -620,6 +620,50 @@ await page.waitForTimeout(300);
 await pickIn('Party', 'exit');
 await campReady().catch(() => fail('sair do time deveria voltar ao acampamento'));
 
+// --- Glossário e bestiário (#7): pelo acampamento, nas três abas ---
+const glossary = (pg = page) => pg.evaluate(() => {
+  const s = window.__FIRE_CREST__.scene.getScene('Glossary');
+  return { active: window.__FIRE_CREST__.scene.isActive('Glossary'), tab: s.tab, ids: s.entries.map((e) => e.id), menu: s.menu?.options.map((o) => o.id) ?? [] };
+});
+await page.evaluate(() => {
+  const raw = JSON.parse(localStorage.getItem('fire-crest-save-v1'));
+  raw.seen = { classes: ['bandit', 'hollow'], characters: ['grull'] };
+  localStorage.setItem('fire-crest-save-v1', JSON.stringify(raw));
+  const camp = window.__FIRE_CREST__.scene.getScene('Camp');
+  camp.scene.restart({ save: raw });
+});
+await campReady();
+await page.waitForTimeout(400);
+await pickIn('Camp', 'glossary');
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Glossary'), null, { timeout: 5000 }).catch(() => fail('o acampamento deveria abrir o glossário'));
+await page.waitForTimeout(300);
+let g = await glossary();
+if (g.tab !== 'terms' || !g.ids.includes('triangle') || !g.ids.includes('terrain-forest')) fail(`aba Termos incompleta: ${JSON.stringify(g)}`);
+await shot('24f-glossary-terms');
+await press('ArrowRight', 250);
+g = await glossary();
+if (g.tab !== 'classes' || !g.ids.includes('bearer') || !g.ids.includes('ash_sentinel')) fail(`aba Classes incompleta: ${JSON.stringify(g)}`);
+if (!g.menu.includes('more')) fail('a aba Classes deveria ter mais de uma página');
+await shot('24g-glossary-classes');
+await press('ArrowRight', 250);
+g = await glossary();
+if (g.tab !== 'bestiary' || g.ids.join(',') !== 'char-grull,class-bandit,class-hollow') fail(`o bestiário deveria mostrar só o visto: ${JSON.stringify(g)}`);
+await shot('24h-glossary-bestiary');
+await press('Escape', 400);
+await campReady().catch(() => fail('sair do glossário deveria voltar ao acampamento'));
+// Pelo título também abre
+await page.goto(url);
+await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
+await page.waitForTimeout(500);
+await pickIn('Title', 'glossary');
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Glossary'), null, { timeout: 5000 }).catch(() => fail('o título deveria abrir o glossário'));
+await page.waitForTimeout(300);
+await press('ArrowLeft', 250);
+g = await glossary();
+if (g.tab !== 'bestiary' || !g.ids.includes('char-grull')) fail(`o bestiário pelo título deveria ler o save: ${JSON.stringify(g)}`);
+await press('Escape', 400);
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Title'), null, { timeout: 5000 }).catch(() => fail('sair do glossário deveria voltar ao título'));
+
 // --- Regressão: clique na ponta da linha do menu de ações com a câmera rolada (Cap. 2) ---
 await page.goto(`${url}/?stage=c2s4&seed=5`);
 await until(idle, null, 20000, 'Cap. 2, Fase 4 pronta');
@@ -742,6 +786,15 @@ await tpage.keyboard.press('Enter');
 await campReady(tpage).catch(() => fail('[retrato] Continuar deveria abrir o acampamento'));
 await tpage.waitForTimeout(500);
 await tshot('27c-portrait-camp');
+await pickIn('Camp', 'glossary', tpage);
+await tpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Glossary'), null, { timeout: 5000 }).catch(() => fail('[retrato] esperava o glossário'));
+await tpage.waitForTimeout(400);
+await tshot('27c2-portrait-glossary');
+await tpage.keyboard.press('ArrowRight'); await tpage.waitForTimeout(250);
+await tshot('27c3-portrait-glossary-classes');
+await tpage.keyboard.press('Escape');
+await campReady(tpage).catch(() => fail('[retrato] sair do glossário deveria voltar ao acampamento'));
+await tpage.waitForTimeout(500);
 await pickIn('Camp', 'travel', tpage);
 await tpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 8000 }).catch(() => fail('[retrato] esperava a jornada'));
 await tpage.waitForTimeout(1800);
