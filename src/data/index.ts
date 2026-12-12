@@ -1,4 +1,4 @@
-import type { ArmorDef, BattleQuotes, BondDef, BossTalk, CampTalk, ChapterDef, JourneyNode, CharacterDef, ClassDef, ItemDef, StageDef, TerrainDef, WeaponDef } from './types';
+import type { ArmorDef, BattleQuotes, BondDef, BossTalk, CampTalk, ChapterDef, GlossaryTerm, JourneyNode, CharacterDef, ClassDef, ItemDef, StageDef, TerrainDef, WeaponDef } from './types';
 import { CLASSES } from './classes';
 import { WEAPONS } from './weapons';
 import { TERRAIN } from './terrain';
@@ -10,6 +10,7 @@ import { BOSS_TALKS } from './boss-talks';
 import { BONDS } from './bonds';
 import { CAMP_TALKS } from './camp-talks';
 import { JOURNEY } from './journey';
+import { GLOSSARY } from './glossary';
 import { CHAPTER_1, CHAPTER_1_STAGES } from './chapter1';
 import { CHAPTER_2, CHAPTER_2_STAGES } from './chapter2';
 
@@ -37,6 +38,8 @@ export interface GameDatabase {
   bonds: BondDef[];
   campTalks: CampTalk[];
   journey: JourneyNode[];
+  /** Termos do glossário, na ordem de exibição. */
+  glossary: GlossaryTerm[];
 }
 
 export const DB: GameDatabase = {
@@ -54,6 +57,7 @@ export const DB: GameDatabase = {
   bonds: BONDS,
   campTalks: CAMP_TALKS,
   journey: JOURNEY,
+  glossary: GLOSSARY,
 };
 
 /** Busca por id lançando erro se não existir (falha cedo em dados inválidos). */

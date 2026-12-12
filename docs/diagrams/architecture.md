@@ -15,28 +15,28 @@ title: Arquitetura — camadas
 flowchart TB
   app["<b>main.ts — bootstrap do Phaser</b><br/>1 módulo(s)"]:::layer_app
   ui["<b>ui/ — controles de toque (DOM)</b><br/>3 módulo(s)"]:::layer_ui
-  scenes["<b>scenes/ — cenas Phaser (controladores)</b><br/>9 módulo(s)"]:::layer_scenes
+  scenes["<b>scenes/ — cenas Phaser (controladores)</b><br/>10 módulo(s)"]:::layer_scenes
   render["<b>render/ — componentes visuais</b><br/>23 módulo(s)"]:::layer_render
-  core["<b>core/ — regras do jogo (puro)</b><br/>21 módulo(s)"]:::layer_core
-  data["<b>data/ — definições e conteúdo</b><br/>27 módulo(s)"]:::layer_data
+  core["<b>core/ — regras do jogo (puro)</b><br/>22 módulo(s)"]:::layer_core
+  data["<b>data/ — definições e conteúdo</b><br/>28 módulo(s)"]:::layer_data
   save["<b>save/ — persistência</b><br/>3 módulo(s)"]:::layer_save
   ext_phaser[("phaser")]:::external
   app -->|"1 import(s)"| ext_phaser
   app -->|"5 import(s)"| render
-  app -->|"8 import(s)"| scenes
+  app -->|"9 import(s)"| scenes
   app -->|"3 import(s)"| ui
-  core -->|"5 import(s), 23 só tipos"| data
+  core -->|"5 import(s), 25 só tipos"| data
   render -->|"1 import(s), 11 só tipos"| core
   render -->|"2 import(s), 8 só tipos"| data
   render -->|"12 import(s), 2 só tipos"| ext_phaser
   render -->|"1 import(s), 2 só tipos"| save
   save -->|"1 import(s)"| core
   save -.->|"2 só tipos"| data
-  scenes -->|"22 import(s), 2 só tipos"| core
-  scenes -->|"10 import(s), 8 só tipos"| data
-  scenes -->|"8 import(s)"| ext_phaser
-  scenes -->|"38 import(s), 1 só tipos"| render
-  scenes -->|"7 import(s)"| save
+  scenes -->|"23 import(s), 3 só tipos"| core
+  scenes -->|"11 import(s), 8 só tipos"| data
+  scenes -->|"9 import(s)"| ext_phaser
+  scenes -->|"41 import(s), 1 só tipos"| render
+  scenes -->|"8 import(s)"| save
   ui -.->|"1 só tipos"| save
   classDef external fill:#e9e2cc,stroke:#5c4630,color:#1f1a24
   classDef layer_app fill:#f3dcc0,stroke:#8a4a2a,color:#1f1a24
@@ -70,6 +70,7 @@ flowchart TB
     src_scenes_BootScene_ts["BootScene.ts"]
     src_scenes_CampScene_ts["CampScene.ts"]
     src_scenes_DialogueScene_ts["DialogueScene.ts"]
+    src_scenes_GlossaryScene_ts["GlossaryScene.ts"]
     src_scenes_JourneyScene_ts["JourneyScene.ts"]
     src_scenes_PartyScene_ts["PartyScene.ts"]
     src_scenes_ResultScene_ts["ResultScene.ts"]
@@ -108,6 +109,7 @@ flowchart TB
     src_core_bonds_ts["bonds.ts"]
     src_core_camp_ts["camp.ts"]
     src_core_campaign_ts["campaign.ts"]
+    src_core_codex_ts["codex.ts"]
     src_core_combat_ts["combat.ts"]
     src_core_danger_ts["danger.ts"]
     src_core_equipment_ts["equipment.ts"]
@@ -143,6 +145,7 @@ flowchart TB
     src_data_chapter2_stage5_ts["chapter2/stage5.ts"]
     src_data_characters_ts["characters.ts"]
     src_data_classes_ts["classes.ts"]
+    src_data_glossary_ts["glossary.ts"]
     src_data_index_ts["index.ts"]
     src_data_items_ts["items.ts"]
     src_data_journey_ts["journey.ts"]
@@ -175,6 +178,7 @@ flowchart TB
   src_core_battle_state_ts --> src_core_unit_factory_ts
   src_core_battle_state_ts --> src_core_unit_ts
   src_core_battle_state_ts --> src_data_index_ts
+  src_core_campaign_ts --> src_core_codex_ts
   src_core_campaign_ts --> src_core_equipment_ts
   src_core_campaign_ts --> src_core_unit_factory_ts
   src_core_campaign_ts --> src_core_unit_ts
@@ -217,6 +221,7 @@ flowchart TB
   src_data_chapter2_stage5_ts --> src_data_terrain_ts
   src_data_characters_ts --> src_data_stats_ts
   src_data_classes_ts --> src_data_stats_ts
+  src_data_glossary_ts --> src_data_terrain_ts
   src_data_index_ts --> src_data_armors_ts
   src_data_index_ts --> src_data_bonds_ts
   src_data_index_ts --> src_data_boss_talks_ts
@@ -225,6 +230,7 @@ flowchart TB
   src_data_index_ts --> src_data_chapter2_index_ts
   src_data_index_ts --> src_data_characters_ts
   src_data_index_ts --> src_data_classes_ts
+  src_data_index_ts --> src_data_glossary_ts
   src_data_index_ts --> src_data_items_ts
   src_data_index_ts --> src_data_journey_ts
   src_data_index_ts --> src_data_quotes_ts
@@ -240,6 +246,7 @@ flowchart TB
   src_main_ts --> src_scenes_BootScene_ts
   src_main_ts --> src_scenes_CampScene_ts
   src_main_ts --> src_scenes_DialogueScene_ts
+  src_main_ts --> src_scenes_GlossaryScene_ts
   src_main_ts --> src_scenes_JourneyScene_ts
   src_main_ts --> src_scenes_PartyScene_ts
   src_main_ts --> src_scenes_ResultScene_ts
@@ -349,6 +356,13 @@ flowchart TB
   src_scenes_DialogueScene_ts --> src_data_index_ts
   src_scenes_DialogueScene_ts --> src_render_layout_ts
   src_scenes_DialogueScene_ts --> src_render_textures_ts
+  src_scenes_GlossaryScene_ts --> ext_phaser
+  src_scenes_GlossaryScene_ts --> src_core_codex_ts
+  src_scenes_GlossaryScene_ts --> src_data_index_ts
+  src_scenes_GlossaryScene_ts --> src_render_layout_ts
+  src_scenes_GlossaryScene_ts --> src_render_sfx_ts
+  src_scenes_GlossaryScene_ts --> src_render_TextMenu_ts
+  src_scenes_GlossaryScene_ts --> src_save_save_ts
   src_scenes_JourneyScene_ts --> ext_phaser
   src_scenes_JourneyScene_ts --> src_core_camp_ts
   src_scenes_JourneyScene_ts --> src_core_campaign_ts

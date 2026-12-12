@@ -5,6 +5,7 @@ import type { BattleState } from './battle-state';
 import { Unit } from './unit';
 import { createUnit } from './unit-factory';
 import { applyArmor } from './equipment';
+import { recordSeen } from './codex';
 
 export const SAVE_VERSION = 4;
 /** Nível mínimo para promover (ao fim da fase, se o jogador quiser). */
@@ -130,7 +131,8 @@ function toEntry(u: Unit, alive: boolean): RosterEntry {
 /**
  * Atualiza o save após vencer a fase: grava o estado dos heróis (no Casual,
  * os caídos voltam), adiciona recrutas e NPCs de `recruitOnClear` vivos,
- * guarda os achados das investigações no baú e avança para a próxima.
+ * guarda os achados das investigações no baú, anota os inimigos enfrentados
+ * no bestiário e avança para a próxima.
  */
 export function applyVictory(save: SaveData, state: BattleState): SaveData {
   const roster = new Map(save.roster.map((r) => [r.characterId, r]));
@@ -147,6 +149,7 @@ export function applyVictory(save: SaveData, state: BattleState): SaveData {
     roster: [...roster.values()],
     nextStageIndex: save.nextStageIndex + 1,
     bonds: state.bonds.merged(),
+    seen: recordSeen(save.seen, state.units),
     convoy: {
       items: [...save.convoy.items, ...state.found.items],
       weapons: [...save.convoy.weapons, ...state.found.weapons],

@@ -121,6 +121,12 @@ erDiagram
     list spawns "UnitPlacement[]"
     string recruitId FK "-> CharacterDef; opcional"
   }
+  GlossaryTerm {
+    string id PK
+    GlossaryTopic topic
+    string term
+    string text
+  }
   InventorySlot {
     string itemId FK "-> ItemDef"
     number uses
@@ -184,6 +190,11 @@ erDiagram
     list roster "RosterEntry[]"
     Convoy convoy
     map bonds "opcional; Record<string, BondState>"
+    SeenRecord seen "opcional"
+  }
+  SeenRecord {
+    list classes FK "-> ClassDef"
+    list characters FK "-> CharacterDef"
   }
   StageDef {
     string id PK
@@ -313,8 +324,11 @@ erDiagram
   RosterEntry }o--|| CharacterDef : "characterId"
   RosterEntry }o--|| WeaponDef : "weaponId"
   SaveData ||--o{ RosterEntry : "roster"
+  SaveData ||--o| SeenRecord : "seen"
   SaveData ||--|| Convoy : "convoy"
   SaveData }o--|| ChapterDef : "chapterId"
+  SeenRecord }o--o{ CharacterDef : "characters"
+  SeenRecord }o--o{ ClassDef_ : "classes"
   StageDef ||--o{ CacheDef : "caches"
   StageDef ||--o{ DialogueLine : "postDialogue"
   StageDef ||--o{ DialogueLine : "preDialogue"
@@ -356,6 +370,7 @@ erDiagram
 | `Convoy` | Baú do grupo: itens e armas guardados entre as fases. | `src/data/types.ts` |
 | `DialogueLine` | Uma fala de diálogo. | `src/data/types.ts` |
 | `EventTrigger` | Evento disparado durante a batalha. | `src/data/types.ts` |
+| `GlossaryTerm` | Termo do glossário (tela de consulta). | `src/data/types.ts` |
 | `InventorySlot` | Item no inventário de uma unidade, com os usos restantes. | `src/data/types.ts` |
 | `ItemDef` | Item consumível (ex.: Poção). | `src/data/types.ts` |
 | `JourneyNode` | Ponto do mapa da jornada (uma fase, num lugar do continente). | `src/data/types.ts` |
@@ -365,6 +380,7 @@ erDiagram
 | `PremadeMember` | Herói de um time pré-montado (começar um capítulo sem save anterior). | `src/data/types.ts` |
 | `RosterEntry` | Estado salvo de um personagem entre fases. | `src/data/types.ts` |
 | `SaveData` | Save do jogo (localStorage). | `src/data/types.ts` |
+| `SeenRecord` | Bestiário: classes inimigas e inimigos nomeados já enfrentados (gravado na vitória). | `src/data/types.ts` |
 | `StageDef` | Fase (batalha) de um capítulo. | `src/data/types.ts` |
 | `SuspendData` | Batalha suspensa (localStorage): a fase em andamento, para continuar
 depois de fechar o jogo. Só vale para o save do mesmo capítulo, fase e modo. | `src/data/types.ts` |

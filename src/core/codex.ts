@@ -1,0 +1,114 @@
+import type { GameDatabase } from '../data';
+import type { ClassDef, MoveType, SeenRecord, StatKey, WeaponType } from '../data/types';
+import type { Unit } from './unit';
+
+/** Abas da tela de consulta (glossário, classes e bestiário). */
+export const CODEX_TABS = ['terms', 'classes', 'bestiary'] as const;
+export type CodexTab = (typeof CODEX_TABS)[number];
+export const CODEX_TAB_NAMES: Record<CodexTab, string> = { terms: 'Termos', classes: 'Classes', bestiary: 'Bestiário' };
+
+/** Uma linha da lista da consulta, com o texto do painel de detalhes. */
+export interface CodexEntry {
+  id: string;
+  title: string;
+  subtitle: string;
+  lines: string[];
+}
+
+const TOPIC_NAME: Record<string, string> = {
+  combat: 'Combate', terrain: 'Terreno', stats: 'Atributos', bonds: 'Laços', progress: 'Progresso', modes: 'Modos',
+};
+const WEAPON_NAME: Record<WeaponType, string> = {
+  sword: 'espada', lance: 'lança', axe: 'machado', bow: 'arco', tome: 'tomo',
+  light: 'luz', dark: 'trevas', staff: 'cajado', claw: 'garras',
+};
+const MOVE_NAME: Record<MoveType, string> = { foot: 'a pé', mounted: 'montado', armored: 'blindado' };
+const STAT_LABELS: [StatKey, string][] = [
+  ['hp', 'HP'], ['str', 'FOR'], ['mag', 'MAG'], ['skl', 'HAB'], ['spd', 'VEL'], ['lck', 'SOR'], ['def', 'DEF'], ['res', 'RES'],
+];
+
+/** Bestiário vazio (saves antigos não têm `seen`). */
+export const EMPTY_SEEN: SeenRecord = { classes: [], characters: [] };
+
+/** Termos do glossário (combate, terrenos, atributos, laços, progresso e modos). */
+export function termEntries(db: GameDatabase): CodexEntry[] {
+  return db.glossary.map((t) => ({ id: t.id, title: t.term, subtitle: TOPIC_NAME[t.topic], lines: [t.text] }));
+}
+
+/** Classes que algum herói pode ter: as dos personagens jogáveis e as de suas promoções. */
+export function playableClassIds(db: GameDatabase): Set<string> {
+  const ids = new Set<string>();
+  const queue = Object.values(db.characters).filter((c) => !c.villain).map((c) => c.classId);
+  while (queue.length) {
+    const id = queue.pop()!;
+    if (ids.has(id)) continue;
+    ids.add(id);
+    queue.push(...(db.classes[id]?.promotesTo ?? []));
+  }
+  return ids;
+}
+
+function tierName(c: ClassDef, playable: Set<string>): string {
+  if (!playable.has(c.id)) return 'Classe inimiga';
+  return c.tier === 3 ? 'Classe mestra' : c.tier === 2 ? 'Classe promovida' : 'Classe básica';
+}
+
+/** Linhas comuns de uma classe: movimento, armas, atributos-base e armas eficazes contra ela. */
+function classLines(c: ClassDef, db: GameDatabase): string[] {
+  const lines = [
+    `Movimento ${c.move} (${MOVE_NAME[c.movement ?? 'foot']}) · Armas: ${c.weaponTypes.map((w) => WEAPON_NAME[w]).join(', ')}`,
+    `Base: ${STAT_LABELS.map(([k, l]) => `${l} ${c.baseStats[k]}`).join(' ')}`,
+  ];
+  if (c.heavyArmor) lines.push('Pode vestir armaduras pesadas.');
+  const weak = Object.values(db.weapons).filter((w) => w.effective?.includes(c.id)).map((w) => w.name);
+  if (weak.length) lines.push(`Fraca contra: ${weak.join(', ')}.`);
+  return lines;
+}
+
+/** Todas as classes do jogo, em ordem de definição. */
+export function classEntries(db: GameDatabase): CodexEntry[] {
+  const playable = playableClassIds(db);
+  return Object.values(db.classes).map((c) => {
+    const lines = classLines(c, db);
+    if (c.blurb) lines.unshift(c.blurb);
+    const next = (c.promotesTo ?? []).map((id) => db.classes[id].name);
+    if (next.length) lines.push(`${next.length > 1 ? 'Caminhos' : 'Promove para'}: ${next.join(' ou ')} (nível 5).`);
+    return { id: c.id, title: c.name, subtitle: tierName(c, playable), lines };
+  });
+}
+
+/** Bestiário: só as classes inimigas e os inimigos nomeados já vistos, na ordem dos dados. */
+export function bestiaryEntries(seen: SeenRecord | undefined, db: GameDatabase): CodexEntry[] {
+  const s = seen ?? EMPTY_SEEN;
+  const classes = Object.values(db.classes)
+    .filter((c) => s.classes.includes(c.id))
+    .map((c): CodexEntry => ({ id: `class-${c.id}`, title: c.name, subtitle: 'Classe inimiga', lines: classLines(c, db) }));
+  const named = Object.values(db.characters)
+    .filter((ch) => s.characters.includes(ch.id))
+    .map((ch): CodexEntry => ({
+      id: `char-${ch.id}`,
+      title: ch.name,
+      subtitle: ch.title,
+      lines: [`${db.classes[ch.classId]?.name ?? ch.classId}, nível ${ch.level}`, ch.bio],
+    }));
+  return [...named, ...classes];
+}
+
+/** Entradas de uma aba. */
+export function codexEntries(tab: CodexTab, seen: SeenRecord | undefined, db: GameDatabase): CodexEntry[] {
+  if (tab === 'terms') return termEntries(db);
+  if (tab === 'classes') return classEntries(db);
+  return bestiaryEntries(seen, db);
+}
+
+/** Soma ao bestiário os inimigos da batalha (classes e nomeados), sem repetir. */
+export function recordSeen(seen: SeenRecord | undefined, units: readonly Unit[]): SeenRecord {
+  const classes = [...(seen?.classes ?? [])];
+  const characters = [...(seen?.characters ?? [])];
+  for (const u of units) {
+    if (u.faction !== 'enemy') continue;
+    if (!classes.includes(u.classDef.id)) classes.push(u.classDef.id);
+    if (u.characterId && !characters.includes(u.characterId)) characters.push(u.characterId);
+  }
+  return { classes, characters };
+}

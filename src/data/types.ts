@@ -362,6 +362,26 @@ export interface SaveData {
   convoy: Convoy;
   /** Laços entre heróis, pela chave "a+b" (ids em ordem alfabética). Ausente em saves antigos. */
   bonds?: Record<string, BondState>;
+  /** Inimigos já enfrentados (bestiário). Ausente em saves antigos. */
+  seen?: SeenRecord;
+}
+
+/** @entity Bestiário: classes inimigas e inimigos nomeados já enfrentados (gravado na vitória). */
+export interface SeenRecord {
+  classes: Ref<ClassDef>[];
+  /** Chefes e outros inimigos nomeados. */
+  characters: Ref<CharacterDef>[];
+}
+
+/** Assunto de um termo do glossário. */
+export type GlossaryTopic = 'combat' | 'terrain' | 'stats' | 'bonds' | 'progress' | 'modes';
+
+/** @entity Termo do glossário (tela de consulta). */
+export interface GlossaryTerm {
+  id: string;
+  topic: GlossaryTopic;
+  term: string;
+  text: string;
 }
 
 /** @entity Unidade de uma batalha suspensa (estado completo no momento da suspensão). */
