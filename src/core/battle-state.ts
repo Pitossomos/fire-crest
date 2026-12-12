@@ -21,6 +21,8 @@ export interface BattleOptions {
   units?: Unit[];
   /** Laços salvos (dão bônus de combate e acumulam pontos). */
   bonds?: Record<string, BondState>;
+  /** Próximo índice para ids de unidades novas (ao continuar uma batalha suspensa). */
+  spawnIndex?: number;
 }
 
 /** EXP ganha por uma unidade numa ação. */
@@ -119,13 +121,18 @@ export class BattleState {
     this.rng = new Rng(opts.seed ?? Date.now());
     this.map = new BattleMap(stage.map, db.terrain);
     this.units = opts.units ?? stage.units.map((p, i) => createUnit(p, db, i));
-    this.nextIndex = this.units.length;
+    this.nextIndex = opts.spawnIndex ?? this.units.length;
     this.bonds = new BondTracker(db, opts.bonds ?? {});
     this.support = (u, at) => bondBonus(u, at, this.livingUnits, this.bonds.saved, db);
     for (const u of this.units) {
       if (!this.map.inBounds(u.position)) throw new Error(`${u.name} fora do mapa`);
       if (this.map.moveCost(u.position, u.classDef.movement) === null) throw new Error(`${u.name} em terreno intransponível`);
     }
+  }
+
+  /** Próximo índice para ids de unidades que entrarem em cena. */
+  get spawnIndex(): number {
+    return this.nextIndex;
   }
 
   get livingUnits(): Unit[] {

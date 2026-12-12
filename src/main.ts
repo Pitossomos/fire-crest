@@ -44,6 +44,7 @@ screen.attach(game);
 music.setVolume(screen.preferences.music);
 setSfxVolume(screen.preferences.sfx);
 MOTION.reduced = screen.preferences.motion === 'reduced';
+MOTION.speed = screen.preferences.speed;
 game.events.once(Phaser.Core.Events.READY, () => {
   music.attach((game.sound as Partial<Phaser.Sound.WebAudioSoundManager>).context);
 });
@@ -92,6 +93,7 @@ const options = installViewOptions({
     music: screen.preferences.music,
     sfx: screen.preferences.sfx,
     motion: screen.preferences.motion,
+    speed: screen.preferences.speed,
   }),
   setScreen: (pref) => screen.setScreen(pref),
   zoom: (delta) => {
@@ -106,6 +108,10 @@ const options = installViewOptions({
   setMotion: (motion) => {
     screen.setPrefs({ motion });
     MOTION.reduced = motion === 'reduced';
+  },
+  setSpeed: (speed) => {
+    screen.setPrefs({ speed });
+    MOTION.speed = speed;
   },
 });
 game.registry.set('openViewOptions', () => options.open());

@@ -20,14 +20,21 @@ export interface EventEffects {
  */
 export class EventEngine {
   private readonly state: BattleState;
-  private readonly fired = new Set<string>();
+  private readonly fired: Set<string>;
 
-  constructor(state: BattleState) {
+  /** `fired`: ids de eventos que já dispararam (ao continuar uma batalha suspensa). */
+  constructor(state: BattleState, fired: Iterable<string> = []) {
     this.state = state;
+    this.fired = new Set(fired);
   }
 
   hasFired(id: string): boolean {
     return this.fired.has(id);
+  }
+
+  /** Ids dos eventos que já dispararam, em ordem de disparo. */
+  get firedIds(): string[] {
+    return [...this.fired];
   }
 
   private pending(kind: EventTrigger['on']): EventTrigger[] {

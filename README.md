@@ -40,19 +40,20 @@ Os **Capítulos 1 (Brasas no Vale) e 2 (O Caminho dos Faróis)** estão completo
 - 5 fases com objetivos diferentes: derrotar todos, tomar o portão, sobreviver, derrotar o chefe;
 - 10 personagens jogáveis (cada um com uma cor de cabelo), com recrutamento por conversa, por evento e por sobrevivência;
 - combate com previsão, triângulo de armas, críticos, ataque duplo e contra-ataque;
+- zona de perigo (tecla Q): mostra tudo que os inimigos alcançam no próximo turno;
 - EXP e level-up, cura com cajado, poções, reforços e IA inimiga com três comportamentos;
 - diálogos com retratos de busto expressivos (piscam e falam), falas de batalha de cada herói e diálogos com os chefes;
 - mapa vivo: água e árvores animadas, unidades respirando, nuvens, fumaça e fases de aurora, entardecer e noite;
 - golpes com peso: faíscas, tremor de tela, faixa de crítico e unidades que se desfazem em pixels;
 - laços entre heróis: lutar lado a lado libera conversas de apoio (C, B, A) e dá bônus em combate;
 - acampamento entre as fases, com fogueira, conversas e gerência do time, e um mapa da jornada em pergaminho mostrando o caminho percorrido;
-- campanha com save automático entre fases e capítulos, nos modos **Clássico** (permadeath) e **Casual**;
+- campanha com save automático entre fases e capítulos, nos modos **Clássico** (permadeath) e **Casual**, e batalha suspensa: fechar o jogo no meio de uma fase e continuar do mesmo ponto;
 - promoção de classe no nível 5, com dois caminhos à escolha no tier 3 (20 classes mestras); unidades montadas e mapas grandes com câmera (Capítulo 2);
 - investigar casas, fortalezas e ruínas em busca de itens, armas e armaduras, e gerenciar o time entre as fases (trocar itens, baú do grupo, equipar armas e armaduras, promover);
 - trilha sonora chiptune e efeitos sonoros, ambos sintetizados no navegador (tecla M liga e desliga);
 - no celular, botões virtuais (direcional, Confirmar e Voltar), resolução que acompanha a orientação (retrato ou paisagem), textos maiores e zoom do mapa;
 - instalável como app (PWA): ícone na tela inicial, tela cheia e jogo offline depois da primeira visita;
-- opções de tela (botão ⚙ ou tecla O): orientação automática ou fixa, zoom, volumes de música e efeitos, animações reduzidas e tela cheia.
+- opções de tela (botão ⚙ ou tecla O): orientação automática ou fixa, zoom, volumes de música e efeitos, animações reduzidas, velocidade da batalha (normal ou rápida) e tela cheia; na fase inimiga, Enter ou ✓ acelera ainda mais.
 
 Veja o [roadmap e os desvios do plano](docs/DESIGN.md#roadmap).
 

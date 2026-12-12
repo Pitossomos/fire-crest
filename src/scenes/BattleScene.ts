@@ -11,18 +11,23 @@ import { ActionMenu, type MenuOption } from '../render/ActionMenu';
 import { showPhaseBanner } from '../render/PhaseBanner';
 import { ForecastPanel } from '../render/ForecastPanel';
 import { floatText, levelUpPopup, outcomeBanner } from '../render/effects';
+import { dangerZone } from '../core/danger';
 import { actionOrder, planAction } from '../core/ai';
 import { evaluate } from '../core/objectives';
 import { type EventEffects, EventEngine } from '../core/events';
 import { runDialogue } from './DialogueScene';
 import type { ResultData } from './ResultScene';
+import type { BattleData } from './scene-data';
 import { applyVictory, buildStageUnits, currentStageId, devSaveForStage } from '../core/campaign';
 import type { SaveData } from '../data/types';
-import { writeSave } from '../save/save';
+import { loadSave, writeSave } from '../save/save';
+import { clearSuspend, writeSuspend } from '../save/suspend';
+import { restoreBattle, snapshotBattle } from '../core/suspend';
 import { playSfx, toggleMute } from '../render/sfx';
 import { music } from '../render/music';
 import { critCutIn, damageNumber, healSparkles, hitStop, levelUpColumn, shake, sparkColors, sparks } from '../render/impact';
 import { speechBubble } from '../render/SpeechBubble';
+import { MOTION, timeScaleFor } from '../render/motion';
 import { Ambience } from '../render/Ambience';
 import { QuoteBook } from '../core/quotes';
 import type { LevelUp } from '../core/leveling';
@@ -50,7 +55,7 @@ interface Selection {
 const FACTION_BAND = { player: 0x1f4f8a, enemy: 0x8a1f2a, ally: 0x2f7a3a } as const;
 
 const HELP: Record<Mode, string> = {
-  idle: 'Setas/WASD ou mouse: cursor · Z/Enter/clique: selecionar · E: encerrar turno · M: som',
+  idle: 'Setas/WASD ou mouse: cursor · Z/Enter/clique: selecionar · E: encerrar turno · Q: zona de perigo · M: som',
   selected: 'Escolha o destino (azul). Vermelho = alcance da arma · X/Esc/botão direito: cancelar',
   moving: '',
   menu: '↑/↓: escolher · Z/Enter/clique: confirmar · X/Esc: voltar',
@@ -61,7 +66,7 @@ const HELP: Record<Mode, string> = {
 
 /** Ajuda para o celular (botões virtuais e toque no mapa). */
 const TOUCH_HELP: Record<Mode, string> = {
-  idle: 'Toque numa unidade ou use o direcional · ✓ seleciona · ⚙ tela e zoom',
+  idle: 'Toque numa unidade ou use o direcional · ✓ seleciona · ✓ no vazio: perigo e fim de turno · ⚙ tela',
   selected: 'Toque no destino (azul) · vermelho = alcance da arma · ✕ cancela',
   moving: '',
   menu: 'Toque na ação ou use ▲/▼ e ✓ · ✕ volta',
@@ -87,6 +92,8 @@ export class BattleScene extends Phaser.Scene {
   private menu!: ActionMenu;
   private sprites = new Map<string, UnitSprite>();
   private mode: Mode = 'idle';
+  /** Zona de perigo visível (Q ou menu do mapa); continua ligada entre os turnos. */
+  dangerOn = false;
   private cursor: Point = { x: 0, y: 0 };
   private selection?: Selection;
   private menuCancel?: () => void;
@@ -102,6 +109,12 @@ export class BattleScene extends Phaser.Scene {
   /** Troca de layout/zoom esperando a cena ficar ociosa. */
   private pendingRelayout = false;
   private inDialogue = false;
+  /** A batalha é da campanha gravada e pode ser suspensa. */
+  private canSuspend = false;
+  /** Turbo da fase inimiga (Enter/✓ durante o turno deles): 4×, sem cut-ins nem balões. */
+  private turbo = false;
+  /** Um painel que fecha com qualquer tecla está aberto (ex.: level-up). */
+  private awaitingInput = false;
 
   constructor() {
     super('Battle');
@@ -112,13 +125,25 @@ export class BattleScene extends Phaser.Scene {
     return this.state;
   }
 
-  create(data: { save?: SaveData; stageId?: string; seed?: number }): void {
+  create(data: BattleData): void {
     // Sem save (atalho de desenvolvimento): campanha Casual começando na fase pedida.
     this.save = data.save ?? devSaveForStage(data.stageId ?? 'c1s1', DB);
-    const stage = lookup(DB.stages, currentStageId(this.save, DB) ?? data.stageId ?? 'c1s1', 'Fase');
-    this.state = new BattleState(stage, DB, { seed: data.seed, units: buildStageUnits(stage, this.save, DB), bonds: this.save.bonds });
+    if (data.resume) {
+      // Continuar uma batalha suspensa: estado, RNG e eventos de onde pararam.
+      const back = restoreBattle(data.resume, this.save, DB);
+      this.state = back.state;
+      this.eventEngine = back.events;
+    } else {
+      const stage = lookup(DB.stages, currentStageId(this.save, DB) ?? data.stageId ?? 'c1s1', 'Fase');
+      this.state = new BattleState(stage, DB, { seed: data.seed, units: buildStageUnits(stage, this.save, DB), bonds: this.save.bonds });
+      this.eventEngine = new EventEngine(this.state);
+    }
+    const stage = this.state.stage;
+    // Só suspende batalhas da campanha gravada (não as abertas por atalho de desenvolvimento).
+    const stored = data.save ? loadSave() : undefined;
+    this.canSuspend = !!stored && stored.chapterId === this.save.chapterId && stored.mode === this.save.mode
+      && stored.nextStageIndex === this.save.nextStageIndex;
     this.cameras.main.fadeIn(350);
-    this.eventEngine = new EventEngine(this.state);
     this.quotes = new QuoteBook(DB);
     this.sprites.clear();
     this.mode = 'busy';
@@ -126,7 +151,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.mapView = new MapView(this, this.state.map);
     this.ambience = new Ambience(this, this.state.map, stage.timeOfDay);
-    for (const u of this.state.units) this.sprites.set(u.id, new UnitSprite(this, u));
+    for (const u of this.state.livingUnits) this.sprites.set(u.id, new UnitSprite(this, u));
     this.panel = new SidePanel(this, stage.name, stage.objective.description);
     this.menu = new ActionMenu(this);
     this.forecastPanel = new ForecastPanel(this);
@@ -134,17 +159,37 @@ export class BattleScene extends Phaser.Scene {
     this.pendingRelayout = false;
     this.ended = false;
     this.outcome = undefined;
+    this.turbo = false;
+    // Velocidade das animações: vale para tweens e temporizadores da cena e
+    // acompanha a preferência (painel ⚙) e o turbo a cada quadro.
+    this.events.on(Phaser.Scenes.Events.UPDATE, this.applySpeed, this);
 
     const lord = this.state.unitsOf('player').find((u) => u.isLord) ?? this.state.unitsOf('player')[0];
     if (lord) this.mapView.centerOn(lord.position);
     this.setCursor(lord ? lord.position : { x: 0, y: 0 });
     this.bindInput();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.UPDATE, this.applySpeed, this);
       this.mapView.destroy();
       this.ambience?.destroy();
     });
 
-    void this.intro();
+    void (data.resume ? this.resumeIntro() : this.intro());
+  }
+
+  /** Batalha retomada: sem o diálogo de abertura, direto para o banner da fase. */
+  private async resumeIntro(): Promise<void> {
+    await this.wait(300);
+    await this.announcePhase();
+    this.setMode('idle');
+    // Suspensa logo depois da última ação do turno: segue para a fase inimiga.
+    if (this.state.phaseExhausted()) void this.runEndPhase();
+  }
+
+  /** Grava a batalha para continuar depois (só na vez do jogador, com a cena ociosa). */
+  private suspend(): void {
+    if (!this.canSuspend || this.ended || this.state.phase !== 'player') return;
+    writeSuspend(snapshotBattle(this.state, this.eventEngine, this.save));
   }
 
   /** Diálogo de abertura → banner do turno 1 → eventos de início de turno. */
@@ -199,6 +244,7 @@ export class BattleScene extends Phaser.Scene {
     });
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       if (this.ended) return;
+      if (!pointer.rightButtonDown() && this.startTurbo()) return;
       if (pointer.rightButtonDown()) {
         this.cancel();
         return;
@@ -229,6 +275,7 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     if (this.ended) return;
+    if (['Enter', 'KeyZ', 'Space'].includes(code) && this.startTurbo()) return;
     const dirs: Record<string, Point> = {
       ArrowUp: { x: 0, y: -1 }, KeyW: { x: 0, y: -1 },
       ArrowDown: { x: 0, y: 1 }, KeyS: { x: 0, y: 1 },
@@ -261,6 +308,8 @@ export class BattleScene extends Phaser.Scene {
       this.cancel();
     } else if (code === 'KeyE' && this.mode === 'idle') {
       void this.runEndPhase();
+    } else if (code === 'KeyQ' && this.mode !== 'busy' && this.mode !== 'moving') {
+      this.toggleDanger();
     }
   }
 
@@ -516,7 +565,7 @@ export class BattleScene extends Phaser.Scene {
       const d = byId(strike.targetId);
       const aSprite = this.sprites.get(a.id)!;
       const dSprite = this.sprites.get(d.id)!;
-      if (strike.hit && strike.crit) {
+      if (strike.hit && strike.crit && !this.turbo) {
         await critCutIn(this, a.name, this.quotes.quote(a, 'crit'), FACTION_BAND[a.faction]);
       }
       await aSprite.lunge(d.position);
@@ -572,14 +621,20 @@ export class BattleScene extends Phaser.Scene {
     for (const up of ups) {
       playSfx(this, 'levelup');
       await levelUpColumn(this, unit.x, unit.y);
-      await levelUpPopup(this, unit, up);
+      // O painel fecha com qualquer tecla: essa tecla não deve ligar o turbo.
+      this.awaitingInput = true;
+      try {
+        await levelUpPopup(this, unit, up);
+      } finally {
+        this.awaitingInput = false;
+      }
     }
     if (ups.length) await this.say(unit, this.quotes.quote(unit, 'levelUp'));
   }
 
   /** Balão de fala sobre a unidade (se houver fala). */
   private async say(unit: Unit, text: string | undefined): Promise<void> {
-    if (!text || !unit.isAlive()) return;
+    if (!text || !unit.isAlive() || this.turbo) return;
     this.mapView.ensureVisible(unit.position, 2, false);
     await speechBubble(this, unit.x, unit.y, text);
   }
@@ -611,12 +666,16 @@ export class BattleScene extends Phaser.Scene {
     this.menuCancel = () => this.setMode('idle');
     const { x, y } = this.mapView.toScreen(this.cursor);
     this.menu.open(x + TILE + 6, y, [
+      { id: 'danger', label: this.dangerOn ? 'Esconder zona de perigo' : 'Zona de perigo' },
       { id: 'end', label: 'Encerrar turno' },
       { id: 'cancel', label: 'Cancelar' },
     ], (id) => {
       this.menuCancel = undefined;
       if (id === 'end') void this.runEndPhase();
-      else this.setMode('idle');
+      else {
+        this.setMode('idle');
+        if (id === 'danger') this.toggleDanger();
+      }
     });
   }
 
@@ -635,6 +694,7 @@ export class BattleScene extends Phaser.Scene {
       if (this.checkOutcome()) return;
       if (this.state.phase !== 'player' && (await this.runAiPhase())) return;
     } while (this.state.phase !== 'player');
+    this.turbo = false;
     this.refreshSprites();
     const lord = this.state.unitsOf('player').find((u) => u.isLord);
     if (lord) this.setCursor(lord.position);
@@ -643,6 +703,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Fase inimiga/aliada: cada unidade decide e age, com animação. Retorna true se a batalha acabou. */
   private async runAiPhase(): Promise<boolean> {
+    if (!this.turbo) this.panel.setHelp(VIEW.touch ? '✓: acelerar a fase inimiga' : 'Z/Enter/clique: acelerar a fase inimiga');
     for (const unit of actionOrder(this.state, this.state.unitsOf(this.state.phase))) {
       if (!unit.isAlive() || !unit.canAct()) continue;
       const plan = planAction(this.state, unit);
@@ -668,6 +729,21 @@ export class BattleScene extends Phaser.Scene {
     return false;
   }
 
+  /** Aplica a velocidade das animações (preferência × turbo) aos tweens e temporizadores. */
+  private applySpeed(): void {
+    const k = timeScaleFor(MOTION.speed, this.turbo);
+    if (this.time.timeScale !== k) this.time.timeScale = k;
+    if (this.tweens.timeScale !== k) this.tweens.timeScale = k;
+  }
+
+  /** Liga o turbo se a fase inimiga estiver rodando (fora de diálogos). Retorna true se ligou agora. */
+  private startTurbo(): boolean {
+    if (this.turbo || this.mode !== 'busy' || this.state.phase === 'player' || this.inDialogue || this.awaitingInput) return false;
+    this.turbo = true;
+    this.panel.setHelp('⏩ Turbo: fase inimiga acelerada');
+    return true;
+  }
+
   private async showTerrainHeals(): Promise<void> {
     if (this.state.phaseHeals.length === 0) return;
     await Promise.all(this.state.phaseHeals.map((h) => floatText(this, h.unit.x, h.unit.y, `+${h.amount}`, '#7CFC9A', 18)));
@@ -686,6 +762,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private async endBattle(result: 'victory' | 'defeat'): Promise<void> {
+    if (this.canSuspend) clearSuspend();
+    this.turbo = false;
     this.menu.close();
     this.forecastPanel.hide();
     this.mapView.clearRanges();
@@ -745,8 +823,23 @@ export class BattleScene extends Phaser.Scene {
   // Visualização
   // -------------------------------------------------------------------------
 
+  /** Liga/desliga a zona de perigo (tudo que os inimigos alcançam no próximo turno). */
+  private toggleDanger(): void {
+    this.dangerOn = !this.dangerOn;
+    this.refreshDanger();
+    this.panel.setHelp(this.dangerOn
+      ? 'Zona de perigo ligada: laranja = inimigos alcançam no próximo turno (Q desliga).'
+      : 'Zona de perigo desligada (Q liga).');
+  }
+
+  private refreshDanger(): void {
+    this.mapView.showDanger(this.dangerOn ? dangerZone(this.state) : undefined);
+  }
+
   private setMode(mode: Mode): void {
+    if (mode === 'idle' && this.mode !== 'idle') this.suspend();
     this.mode = mode;
+    if (mode === 'idle') this.refreshDanger();
     this.panel.setHelp((VIEW.touch ? TOUCH_HELP : HELP)[mode]);
     this.mapView.setCursorVisible(mode !== 'busy' && mode !== 'moving');
     if (mode !== 'targeting') this.forecastPanel?.hide();
@@ -805,6 +898,7 @@ export class BattleScene extends Phaser.Scene {
     this.mapView.centerOn(this.cursor);
     this.setCursor(this.cursor);
     this.setMode(this.mode);
+    this.refreshDanger();
   }
 
   private setCursor(p: Point): void {
@@ -832,5 +926,6 @@ export class BattleScene extends Phaser.Scene {
 
   private refreshSprites(): void {
     for (const s of this.sprites.values()) s.refresh();
+    this.refreshDanger();
   }
 }

@@ -363,3 +363,53 @@ export interface SaveData {
   /** Laços entre heróis, pela chave "a+b" (ids em ordem alfabética). Ausente em saves antigos. */
   bonds?: Record<string, BondState>;
 }
+
+/** @entity Unidade de uma batalha suspensa (estado completo no momento da suspensão). */
+export interface SuspendedUnit {
+  id: string;
+  name: string;
+  faction: Faction;
+  classId: Ref<ClassDef>;
+  weaponId: Ref<WeaponDef>;
+  armorId?: Ref<ArmorDef>;
+  characterId?: Ref<CharacterDef>;
+  ai: AiBehavior;
+  boss: boolean;
+  level: number;
+  exp: number;
+  stats: Stats;
+  growths: Stats;
+  hp: number;
+  x: number;
+  y: number;
+  hasActed: boolean;
+  items: InventorySlot[];
+}
+
+/**
+ * @entity Batalha suspensa (localStorage): a fase em andamento, para continuar
+ * depois de fechar o jogo. Só vale para o save do mesmo capítulo, fase e modo.
+ */
+export interface SuspendData {
+  version: 1;
+  stageId: Ref<StageDef>;
+  chapterId: Ref<ChapterDef>;
+  mode: GameMode;
+  nextStageIndex: number;
+  turn: number;
+  phase: Faction;
+  seized: boolean;
+  /** Estado interno do RNG: a sequência continua de onde parou. */
+  rngState: number;
+  /** Próximo índice para ids de unidades que entrarem em cena. */
+  spawnIndex: number;
+  units: SuspendedUnit[];
+  /** Ids dos eventos da fase que já dispararam. */
+  firedEvents: string[];
+  /** Tiles já investigados ("x,y"). */
+  searched: string[];
+  /** Achados das investigações nesta fase. */
+  found: Convoy;
+  /** Pontos de laço ganhos nesta fase, pela chave "a+b". */
+  bondsGained: Record<string, number>;
+}

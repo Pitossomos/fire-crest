@@ -17,26 +17,26 @@ flowchart TB
   ui["<b>ui/ — controles de toque (DOM)</b><br/>3 módulo(s)"]:::layer_ui
   scenes["<b>scenes/ — cenas Phaser (controladores)</b><br/>9 módulo(s)"]:::layer_scenes
   render["<b>render/ — componentes visuais</b><br/>23 módulo(s)"]:::layer_render
-  core["<b>core/ — regras do jogo (puro)</b><br/>19 módulo(s)"]:::layer_core
+  core["<b>core/ — regras do jogo (puro)</b><br/>21 módulo(s)"]:::layer_core
   data["<b>data/ — definições e conteúdo</b><br/>27 módulo(s)"]:::layer_data
-  save["<b>save/ — persistência</b><br/>2 módulo(s)"]:::layer_save
+  save["<b>save/ — persistência</b><br/>3 módulo(s)"]:::layer_save
   ext_phaser[("phaser")]:::external
   app -->|"1 import(s)"| ext_phaser
   app -->|"5 import(s)"| render
   app -->|"8 import(s)"| scenes
   app -->|"3 import(s)"| ui
-  core -->|"4 import(s), 21 só tipos"| data
-  render -.->|"12 só tipos"| core
+  core -->|"5 import(s), 23 só tipos"| data
+  render -->|"1 import(s), 11 só tipos"| core
   render -->|"2 import(s), 8 só tipos"| data
   render -->|"12 import(s), 2 só tipos"| ext_phaser
-  render -->|"1 import(s), 1 só tipos"| save
+  render -->|"1 import(s), 2 só tipos"| save
   save -->|"1 import(s)"| core
-  save -.->|"1 só tipos"| data
-  scenes -->|"19 import(s), 2 só tipos"| core
+  save -.->|"2 só tipos"| data
+  scenes -->|"22 import(s), 2 só tipos"| core
   scenes -->|"10 import(s), 8 só tipos"| data
   scenes -->|"8 import(s)"| ext_phaser
-  scenes -->|"37 import(s), 1 só tipos"| render
-  scenes -->|"5 import(s)"| save
+  scenes -->|"38 import(s), 1 só tipos"| render
+  scenes -->|"7 import(s)"| save
   ui -.->|"1 só tipos"| save
   classDef external fill:#e9e2cc,stroke:#5c4630,color:#1f1a24
   classDef layer_app fill:#f3dcc0,stroke:#8a4a2a,color:#1f1a24
@@ -109,6 +109,7 @@ flowchart TB
     src_core_camp_ts["camp.ts"]
     src_core_campaign_ts["campaign.ts"]
     src_core_combat_ts["combat.ts"]
+    src_core_danger_ts["danger.ts"]
     src_core_equipment_ts["equipment.ts"]
     src_core_events_ts["events.ts"]
     src_core_faction_ts["faction.ts"]
@@ -119,6 +120,7 @@ flowchart TB
     src_core_pathfinding_ts["pathfinding.ts"]
     src_core_quotes_ts["quotes.ts"]
     src_core_rng_ts["rng.ts"]
+    src_core_suspend_ts["suspend.ts"]
     src_core_unit_factory_ts["unit-factory.ts"]
     src_core_unit_ts["unit.ts"]
   end
@@ -153,6 +155,7 @@ flowchart TB
   end
   subgraph layer_save["src/save"]
     src_save_save_ts["save.ts"]
+    src_save_suspend_ts["suspend.ts"]
     src_save_view_prefs_ts["view-prefs.ts"]
   end
   ext_phaser[("phaser")]:::external
@@ -178,11 +181,18 @@ flowchart TB
   src_core_campaign_ts --> src_data_index_ts
   src_core_combat_ts --> src_core_bonds_ts
   src_core_combat_ts --> src_core_grid_ts
+  src_core_danger_ts --> src_core_combat_ts
+  src_core_danger_ts --> src_core_grid_ts
   src_core_events_ts --> src_core_grid_ts
   src_core_party_ts --> src_core_equipment_ts
   src_core_party_ts --> src_data_index_ts
   src_core_pathfinding_ts --> src_core_faction_ts
   src_core_pathfinding_ts --> src_core_grid_ts
+  src_core_suspend_ts --> src_core_battle_state_ts
+  src_core_suspend_ts --> src_core_campaign_ts
+  src_core_suspend_ts --> src_core_events_ts
+  src_core_suspend_ts --> src_core_unit_ts
+  src_core_suspend_ts --> src_data_index_ts
   src_core_unit_factory_ts --> src_core_unit_ts
   src_core_unit_factory_ts --> src_data_index_ts
   src_data_chapter1_index_ts --> src_data_chapter1_stage1_ts
@@ -254,6 +264,7 @@ flowchart TB
   src_render_impact_ts --> src_render_layout_ts
   src_render_impact_ts --> src_render_motion_ts
   src_render_MapView_ts --> ext_phaser
+  src_render_MapView_ts --> src_core_grid_ts
   src_render_MapView_ts --> src_render_art_ts
   src_render_MapView_ts --> src_render_layout_ts
   src_render_MapView_ts --> src_render_map_camera_ts
@@ -286,16 +297,19 @@ flowchart TB
   src_render_UnitSprite_ts --> src_render_motion_ts
   src_render_UnitSprite_ts --> src_render_textures_ts
   src_save_save_ts --> src_core_campaign_ts
+  src_save_suspend_ts --> src_save_save_ts
   src_scenes_BattleScene_ts --> ext_phaser
   src_scenes_BattleScene_ts --> src_core_ai_ts
   src_scenes_BattleScene_ts --> src_core_battle_state_ts
   src_scenes_BattleScene_ts --> src_core_campaign_ts
   src_scenes_BattleScene_ts --> src_core_combat_ts
+  src_scenes_BattleScene_ts --> src_core_danger_ts
   src_scenes_BattleScene_ts --> src_core_events_ts
   src_scenes_BattleScene_ts --> src_core_grid_ts
   src_scenes_BattleScene_ts --> src_core_objectives_ts
   src_scenes_BattleScene_ts --> src_core_pathfinding_ts
   src_scenes_BattleScene_ts --> src_core_quotes_ts
+  src_scenes_BattleScene_ts --> src_core_suspend_ts
   src_scenes_BattleScene_ts --> src_data_index_ts
   src_scenes_BattleScene_ts --> src_render_ActionMenu_ts
   src_scenes_BattleScene_ts --> src_render_Ambience_ts
@@ -304,6 +318,7 @@ flowchart TB
   src_scenes_BattleScene_ts --> src_render_impact_ts
   src_scenes_BattleScene_ts --> src_render_layout_ts
   src_scenes_BattleScene_ts --> src_render_MapView_ts
+  src_scenes_BattleScene_ts --> src_render_motion_ts
   src_scenes_BattleScene_ts --> src_render_music_ts
   src_scenes_BattleScene_ts --> src_render_PhaseBanner_ts
   src_scenes_BattleScene_ts --> src_render_sfx_ts
@@ -311,6 +326,7 @@ flowchart TB
   src_scenes_BattleScene_ts --> src_render_SpeechBubble_ts
   src_scenes_BattleScene_ts --> src_render_UnitSprite_ts
   src_scenes_BattleScene_ts --> src_save_save_ts
+  src_scenes_BattleScene_ts --> src_save_suspend_ts
   src_scenes_BattleScene_ts --> src_scenes_DialogueScene_ts
   src_scenes_BootScene_ts --> ext_phaser
   src_scenes_BootScene_ts --> src_data_index_ts
@@ -360,6 +376,7 @@ flowchart TB
   src_scenes_ResultScene_ts --> src_save_save_ts
   src_scenes_TitleScene_ts --> ext_phaser
   src_scenes_TitleScene_ts --> src_core_campaign_ts
+  src_scenes_TitleScene_ts --> src_core_suspend_ts
   src_scenes_TitleScene_ts --> src_data_index_ts
   src_scenes_TitleScene_ts --> src_render_layout_ts
   src_scenes_TitleScene_ts --> src_render_music_ts
@@ -367,5 +384,6 @@ flowchart TB
   src_scenes_TitleScene_ts --> src_render_sfx_ts
   src_scenes_TitleScene_ts --> src_render_TextMenu_ts
   src_scenes_TitleScene_ts --> src_save_save_ts
+  src_scenes_TitleScene_ts --> src_save_suspend_ts
   classDef external fill:#e9e2cc,stroke:#5c4630,color:#1f1a24
 ```

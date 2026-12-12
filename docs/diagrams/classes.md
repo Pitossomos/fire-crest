@@ -81,6 +81,9 @@ classDiagram
     class mod_core_combat["combat.ts"] {
       <<module>>
     }
+    class mod_core_danger["danger.ts"] {
+      <<module>>
+    }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
     }
@@ -120,6 +123,9 @@ classDiagram
       <<interface>>
     }
     class Rng
+    class mod_core_suspend["suspend.ts"] {
+      <<module>>
+    }
     class mod_core_unit_factory["unit-factory.ts"] {
       <<module>>
     }
@@ -222,6 +228,12 @@ classDiagram
     class SaveData {
       <<interface>>
     }
+    class SuspendedUnit {
+      <<interface>>
+    }
+    class SuspendData {
+      <<interface>>
+    }
   }
   namespace render {
     class ActionMenu
@@ -265,6 +277,9 @@ classDiagram
       <<interface>>
     }
     class mod_render_menu_geometry["menu-geometry.ts"] {
+      <<module>>
+    }
+    class mod_render_motion["motion.ts"] {
       <<module>>
     }
     class ScoreEvent {
@@ -326,6 +341,9 @@ classDiagram
     class mod_save_save["save.ts"] {
       <<module>>
     }
+    class mod_save_suspend["suspend.ts"] {
+      <<module>>
+    }
     class ViewPrefs {
       <<interface>>
     }
@@ -360,6 +378,9 @@ classDiagram
       <<interface>>
     }
     class PartyData {
+      <<interface>>
+    }
+    class BattleData {
       <<interface>>
     }
     class CampData {
@@ -434,6 +455,8 @@ classDiagram
   AiPlan --> Unit : unit
   AttackOutcome "1" *-- "*" ExpGain : exp
   AttackOutcome --> CombatResult : result
+  BattleData --> SaveData : save
+  BattleData --> SuspendData : resume
   BattleMap "1" *-- "*" TerrainDef : tiles
   BattleOptions "1" *-- "*" BondState : bonds
   BattleOptions "1" *-- "*" Unit : units
@@ -596,6 +619,15 @@ classDiagram
   StageDef --> ChapterDef : chapterId
   StageDef --> MapDef : map
   StageDef --> ObjectiveDef : objective
+  SuspendData "1" *-- "*" SuspendedUnit : units
+  SuspendData --> ChapterDef : chapterId
+  SuspendData --> Convoy : found
+  SuspendData --> StageDef : stageId
+  SuspendedUnit "1" *-- "*" InventorySlot : items
+  SuspendedUnit --> ArmorDef : armorId
+  SuspendedUnit --> CharacterDef : characterId
+  SuspendedUnit --> ClassDef : classId
+  SuspendedUnit --> WeaponDef : weaponId
   Targeting "1" *-- "*" Unit : targets
   Targeting --> Selection : sel
   TerrainHeal --> Unit : unit
@@ -669,6 +701,7 @@ classDiagram
       +bonds: BondTracker
       +support: SupportFn
       +bondsReadyAtPhaseEnd: string[]
+      +spawnIndex: number
       +livingUnits: Unit[]
       +unitAt(p: Point) Unit | undefined
       +unitsOf(faction: Faction) Unit[]
@@ -695,6 +728,7 @@ classDiagram
       +seed?: number
       +units?: Unit[]
       +bonds?: Record~string, BondState~
+      +spawnIndex?: number
     }
     class ExpGain {
       <<interface>>
@@ -845,6 +879,12 @@ classDiagram
       +forecast(map: BattleMap, attacker: Unit, defender: Unit, from: Point, support: SupportFn) Forecast
       +resolveCombat(map: BattleMap, attacker: Unit, defender: Unit, rng: Rng, support: SupportFn) CombatResult
     }
+    class mod_core_danger["danger.ts"] {
+      <<module>>
+      +threatenedTiles(state: BattleState, unit: Unit) Set~string~
+      +dangerZone(state: BattleState, faction: Faction) Set~string~
+      +threatAt(state: BattleState, target: Unit, at: Point, ignore: readonly Unit[], mode: worst | expected, cache: Map~Unit, Set~string~~) number
+    }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
       +applyArmor(stats: Stats, armor: ArmorDef | undefined, sign: 1 | -1) Stats
@@ -854,6 +894,7 @@ classDiagram
     class EventEngine {
       -state: BattleState
       -fired: Set~string~
+      +firedIds: string[]
       +hasFired(id: string) boolean
       -pending(kind: EventTrigger[on]) EventTrigger[]
       +turnStart() EventEffects[]
@@ -947,10 +988,18 @@ classDiagram
       +boss?: boolean
     }
     class Rng {
-      -state: number
+      -s: number
+      +state: number
       +next() number
       +int(max: number) number
       +roll(percent: number) boolean
+    }
+    class mod_core_suspend["suspend.ts"] {
+      <<module>>
+      +snapshotBattle(state: BattleState, events: EventEngine, save: SaveData) SuspendData
+      +restoreBattle(snap: SuspendData, save: SaveData, db: GameDatabase) object
+      +canRestore(snap: SuspendData, save: SaveData, db: GameDatabase) boolean
+      +suspendMatches(snap: SuspendData, save: SaveData, db: GameDatabase) boolean
     }
     class mod_core_unit_factory["unit-factory.ts"] {
       <<module>>
@@ -1338,6 +1387,45 @@ classDiagram
       +convoy: Convoy
       +bonds?: Record~string, BondState~
     }
+    class SuspendedUnit {
+      <<interface>>
+      +id: string
+      +name: string
+      +faction: Faction
+      +classId: Ref~ClassDef~
+      +weaponId: Ref~WeaponDef~
+      +armorId?: Ref~ArmorDef~
+      +characterId?: Ref~CharacterDef~
+      +ai: AiBehavior
+      +boss: boolean
+      +level: number
+      +exp: number
+      +stats: Stats
+      +growths: Stats
+      +hp: number
+      +x: number
+      +y: number
+      +hasActed: boolean
+      +items: InventorySlot[]
+    }
+    class SuspendData {
+      <<interface>>
+      +version: 1
+      +stageId: Ref~StageDef~
+      +chapterId: Ref~ChapterDef~
+      +mode: GameMode
+      +nextStageIndex: number
+      +turn: number
+      +phase: Faction
+      +seized: boolean
+      +rngState: number
+      +spawnIndex: number
+      +units: SuspendedUnit[]
+      +firedEvents: string[]
+      +searched: string[]
+      +found: Convoy
+      +bondsGained: Record~string, number~
+    }
   }
   BattleQuotes --> CharacterDef : characterId
   BondDef "1" *-- "*" DialogueLine : talks
@@ -1402,6 +1490,15 @@ classDiagram
   StageDef --> ChapterDef : chapterId
   StageDef --> MapDef : map
   StageDef --> ObjectiveDef : objective
+  SuspendData "1" *-- "*" SuspendedUnit : units
+  SuspendData --> ChapterDef : chapterId
+  SuspendData --> Convoy : found
+  SuspendData --> StageDef : stageId
+  SuspendedUnit "1" *-- "*" InventorySlot : items
+  SuspendedUnit --> ArmorDef : armorId
+  SuspendedUnit --> CharacterDef : characterId
+  SuspendedUnit --> ClassDef : classId
+  SuspendedUnit --> WeaponDef : weaponId
   UnitPlacement --> CharacterDef : characterId
   UnitPlacement --> ClassDef : classId
   UnitPlacement --> WeaponDef : weaponId
@@ -1548,6 +1645,7 @@ classDiagram
       -scene: Phaser.Scene
       -map: BattleMap
       -highlights: Phaser.GameObjects.Graphics
+      -dangerLayer: Phaser.GameObjects.Graphics
       -pathLayer: Phaser.GameObjects.Graphics
       -cursor: Phaser.GameObjects.Graphics
       -cursorTween: Phaser.Tweens.Tween
@@ -1562,6 +1660,7 @@ classDiagram
       +toPixel(p: Point) object$
       +toTile(screenX: number, screenY: number) Point | null
       +showRanges(move: Point[], attack: Point[], attackKind: HighlightKind) void
+      +showDanger(keys: ReadonlySet~string~ | undefined) void
       +clearRanges() void
       +showPath(path: Point[]) void
       +clearPath() void
@@ -1583,6 +1682,10 @@ classDiagram
     class mod_render_menu_geometry["menu-geometry.ts"] {
       <<module>>
       +menuHitTest(m: MenuRows, px: number, py: number) MenuHit
+    }
+    class mod_render_motion["motion.ts"] {
+      <<module>>
+      +timeScaleFor(speed: SpeedPreference, turbo: boolean) number
     }
     class ScoreEvent {
       <<interface>>
@@ -1836,6 +1939,12 @@ classDiagram
       +writeSave(data: SaveData, store: KeyValueStore | undefined) boolean
       +clearSave(store: KeyValueStore | undefined) void
     }
+    class mod_save_suspend["suspend.ts"] {
+      <<module>>
+      +loadSuspend(store: KeyValueStore | undefined) SuspendData | undefined
+      +writeSuspend(data: SuspendData, store: KeyValueStore | undefined) void
+      +clearSuspend(store: KeyValueStore | undefined) void
+    }
     class ViewPrefs {
       <<interface>>
       +screen: ScreenPreference
@@ -1843,6 +1952,7 @@ classDiagram
       +music: number
       +sfx: number
       +motion: MotionPreference
+      +speed: SpeedPreference
     }
     class mod_save_view_prefs["view-prefs.ts"] {
       <<module>>
@@ -1870,6 +1980,7 @@ classDiagram
       -menu: ActionMenu
       -sprites: Map~string, UnitSprite~
       -mode: Mode
+      +dangerOn: boolean
       -cursor: Point
       -selection: Selection
       -menuCancel: Function
@@ -1883,8 +1994,13 @@ classDiagram
       -targeting: Targeting
       -pendingRelayout: boolean
       -inDialogue: boolean
+      -canSuspend: boolean
+      -turbo: boolean
+      -awaitingInput: boolean
       +battle: BattleState
-      +create(data: object) void
+      +create(data: BattleData) void
+      -resumeIntro() Promise~void~
+      -suspend() void
       -intro() Promise~void~
       -runEvents(effects: EventEffects[]) Promise~void~
       -bindInput() void
@@ -1915,6 +2031,8 @@ classDiagram
       -openMapMenu() void
       -runEndPhase() Promise~void~
       -runAiPhase() Promise~boolean~
+      -applySpeed() void
+      -startTurbo() boolean
       -showTerrainHeals() Promise~void~
       -checkOutcome() boolean
       -endBattle(result: victory | defeat) Promise~void~
@@ -1922,6 +2040,8 @@ classDiagram
       -waitForConfirm() Promise~void~
       -playPhaseMusic() void
       -announcePhase() Promise~void~
+      -toggleDanger() void
+      -refreshDanger() void
       -setMode(mode: Mode) void
       -dialogue(lines: Parameters~typeof runDialogue~[1]) Promise~void~
       +relayout() void
@@ -2098,6 +2218,13 @@ classDiagram
       +returnTo?: camp
       +focus?: promote
     }
+    class BattleData {
+      <<interface>>
+      +save?: SaveData
+      +stageId?: string
+      +seed?: number
+      +resume?: SuspendData
+    }
     class CampData {
       <<interface>>
       +save: SaveData
@@ -2241,6 +2368,7 @@ classDiagram
       +music: number
       +sfx: number
       +motion: MotionPreference
+      +speed: SpeedPreference
     }
     class ViewOptionsHandlers {
       <<interface>>
@@ -2251,6 +2379,7 @@ classDiagram
       +setMotion(motion: MotionPreference) void
       +installMode() button | ios | none
       +install() void
+      +setSpeed(speed: SpeedPreference) void
     }
     class ViewOptionsHandle {
       <<interface>>
