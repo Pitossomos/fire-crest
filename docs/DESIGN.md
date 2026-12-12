@@ -125,6 +125,7 @@ Pontuação de cada alvo: dano esperado + chance de matar − dano recebido.
 | Cancelar / voltar | X / Esc / Backspace | Clique direito |
 | Encerrar o turno | E | Clicar num tile vazio → "Encerrar turno" |
 | Ver o alcance de um inimigo | Selecionar o inimigo | Clicar no inimigo |
+| Zona de perigo (tudo que os inimigos alcançam no próximo turno) | Q | Clicar num tile vazio → "Zona de perigo" |
 | Ligar/desligar o som (música e efeitos) | M | — |
 | Pular diálogo | Esc | — |
 | Opções de tela | O | Botão ⚙ (canto superior esquerdo) |
@@ -288,6 +289,7 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 | C8 | Encanto 3: mapa vivo (terreno animado, unidades respirando, nuvens, fumaça, hora do dia) e retratos expressivos com piscada e fala | ✅ |
 | C9 | Encanto 4: laços entre heróis (conversas C/B/A e bônus lado a lado), acampamento entre fases e mapa da jornada | ✅ |
 | C10 | Processo: issues, PRs com template e code review automatizado (Claude Code Action) | ✅ |
+| C11 | Zona de perigo: alcance somado dos inimigos (Q ou menu do mapa), sempre atualizado | ✅ |
 
 ### Desvios do plano original
 

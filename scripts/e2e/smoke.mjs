@@ -103,6 +103,13 @@ await until(idle, null, 20000, 'batalha pronta');
 await shot('03-battle');
 if (await musicNow() !== 'player') fail(`esperava a marcha da fase do jogador, veio ${await musicNow()}`);
 
+// --- Zona de perigo (Q) ---
+await press('KeyQ', 200);
+if (!(await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Battle').dangerOn))) fail('Q deveria ligar a zona de perigo');
+await shot('03b-danger');
+await press('KeyQ', 150);
+if (await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Battle').dangerOn)) fail('Q de novo deveria desligar a zona de perigo');
+
 // --- Movimento (M1) ---
 await press('KeyZ');
 let s = await battle();

@@ -11,6 +11,7 @@ import { ActionMenu, type MenuOption } from '../render/ActionMenu';
 import { showPhaseBanner } from '../render/PhaseBanner';
 import { ForecastPanel } from '../render/ForecastPanel';
 import { floatText, levelUpPopup, outcomeBanner } from '../render/effects';
+import { dangerZone } from '../core/danger';
 import { actionOrder, planAction } from '../core/ai';
 import { evaluate } from '../core/objectives';
 import { type EventEffects, EventEngine } from '../core/events';
@@ -50,7 +51,7 @@ interface Selection {
 const FACTION_BAND = { player: 0x1f4f8a, enemy: 0x8a1f2a, ally: 0x2f7a3a } as const;
 
 const HELP: Record<Mode, string> = {
-  idle: 'Setas/WASD ou mouse: cursor · Z/Enter/clique: selecionar · E: encerrar turno · M: som',
+  idle: 'Setas/WASD ou mouse: cursor · Z/Enter/clique: selecionar · E: encerrar turno · Q: zona de perigo · M: som',
   selected: 'Escolha o destino (azul). Vermelho = alcance da arma · X/Esc/botão direito: cancelar',
   moving: '',
   menu: '↑/↓: escolher · Z/Enter/clique: confirmar · X/Esc: voltar',
@@ -61,7 +62,7 @@ const HELP: Record<Mode, string> = {
 
 /** Ajuda para o celular (botões virtuais e toque no mapa). */
 const TOUCH_HELP: Record<Mode, string> = {
-  idle: 'Toque numa unidade ou use o direcional · ✓ seleciona · ⚙ tela e zoom',
+  idle: 'Toque numa unidade ou use o direcional · ✓ seleciona · ✓ no vazio: perigo e fim de turno · ⚙ tela',
   selected: 'Toque no destino (azul) · vermelho = alcance da arma · ✕ cancela',
   moving: '',
   menu: 'Toque na ação ou use ▲/▼ e ✓ · ✕ volta',
@@ -87,6 +88,8 @@ export class BattleScene extends Phaser.Scene {
   private menu!: ActionMenu;
   private sprites = new Map<string, UnitSprite>();
   private mode: Mode = 'idle';
+  /** Zona de perigo visível (Q ou menu do mapa); continua ligada entre os turnos. */
+  dangerOn = false;
   private cursor: Point = { x: 0, y: 0 };
   private selection?: Selection;
   private menuCancel?: () => void;
@@ -261,6 +264,8 @@ export class BattleScene extends Phaser.Scene {
       this.cancel();
     } else if (code === 'KeyE' && this.mode === 'idle') {
       void this.runEndPhase();
+    } else if (code === 'KeyQ' && this.mode !== 'busy' && this.mode !== 'moving') {
+      this.toggleDanger();
     }
   }
 
@@ -611,12 +616,16 @@ export class BattleScene extends Phaser.Scene {
     this.menuCancel = () => this.setMode('idle');
     const { x, y } = this.mapView.toScreen(this.cursor);
     this.menu.open(x + TILE + 6, y, [
+      { id: 'danger', label: this.dangerOn ? 'Esconder zona de perigo' : 'Zona de perigo' },
       { id: 'end', label: 'Encerrar turno' },
       { id: 'cancel', label: 'Cancelar' },
     ], (id) => {
       this.menuCancel = undefined;
       if (id === 'end') void this.runEndPhase();
-      else this.setMode('idle');
+      else {
+        this.setMode('idle');
+        if (id === 'danger') this.toggleDanger();
+      }
     });
   }
 
@@ -745,8 +754,22 @@ export class BattleScene extends Phaser.Scene {
   // Visualização
   // -------------------------------------------------------------------------
 
+  /** Liga/desliga a zona de perigo (tudo que os inimigos alcançam no próximo turno). */
+  private toggleDanger(): void {
+    this.dangerOn = !this.dangerOn;
+    this.refreshDanger();
+    this.panel.setHelp(this.dangerOn
+      ? 'Zona de perigo ligada: laranja = inimigos alcançam no próximo turno (Q desliga).'
+      : 'Zona de perigo desligada (Q liga).');
+  }
+
+  private refreshDanger(): void {
+    this.mapView.showDanger(this.dangerOn ? dangerZone(this.state) : undefined);
+  }
+
   private setMode(mode: Mode): void {
     this.mode = mode;
+    if (mode === 'idle') this.refreshDanger();
     this.panel.setHelp((VIEW.touch ? TOUCH_HELP : HELP)[mode]);
     this.mapView.setCursorVisible(mode !== 'busy' && mode !== 'moving');
     if (mode !== 'targeting') this.forecastPanel?.hide();
@@ -805,6 +828,7 @@ export class BattleScene extends Phaser.Scene {
     this.mapView.centerOn(this.cursor);
     this.setCursor(this.cursor);
     this.setMode(this.mode);
+    this.refreshDanger();
   }
 
   private setCursor(p: Point): void {
@@ -832,5 +856,6 @@ export class BattleScene extends Phaser.Scene {
 
   private refreshSprites(): void {
     for (const s of this.sprites.values()) s.refresh();
+    this.refreshDanger();
   }
 }
