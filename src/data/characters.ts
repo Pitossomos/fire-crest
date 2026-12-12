@@ -123,6 +123,28 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     bio: 'Governa Vessaria em nome do Grão-Hierofante. Foi ele quem apagou o Farol de Vessa e transformou a catedral do sol em templo do Ocaso.',
     look: { hairStyle: 'bald', skin: '#e0c8b0', eyes: '#5a2030', outfit: '#141018', trim: '#ffd34d', accessories: ['mitre'] },
   },
+  // --- Capítulo 3: a Capital de Solmarch ---
+  ysolde: {
+    id: 'ysolde', villain: true, name: 'Capitã Ysolde Grael', title: 'Guardiã do Portão Negro', classId: 'dusk_knight', level: 10,
+    stats: stats(38, 13, 0, 9, 9, 4, 12, 4), growths: stats(75, 45, 0, 35, 35, 15, 30, 15),
+    weaponId: 'steel_lance',
+    bio: 'Capitã da guarda da Capital. Fechou o Portão do Leste quando a Ordem mandou, e jura que só abre para quem o Hierofante quiser.',
+    look: { hairStyle: 'braid', hairColor: '#c8b8a0', skin: '#d8b090', eyes: '#3a3040', outfit: '#2a2230', accent: '#6a6270', accessories: ['pauldrons', 'scar'] },
+  },
+  ancel: {
+    id: 'ancel', villain: true, name: 'Prior Ancel', title: 'Pregador das Cinzas', classId: 'dusk_monk', level: 10,
+    stats: stats(36, 0, 13, 9, 7, 4, 6, 11), growths: stats(55, 0, 50, 35, 30, 15, 20, 40),
+    weaponId: 'ash_rosary',
+    bio: 'Prega o Sono Sagrado nas praças da Capital. Mandou queimar o Mercado do Sol para que o povo "aprendesse a amar a cinza".',
+    look: { hairStyle: 'short', hairColor: '#4a4a4a', skin: '#e0c8b0', eyes: '#5a2030', outfit: '#141018', accessories: ['schema', 'hood'] },
+  },
+  oswin: {
+    id: 'oswin', villain: true, name: 'Mestre Oswin', title: 'O Afogado dos Aquedutos', classId: 'hollow', level: 10,
+    stats: stats(46, 15, 0, 6, 5, 0, 9, 4), growths: stats(90, 45, 0, 10, 15, 0, 25, 0),
+    weaponId: 'claws',
+    bio: 'Engenheiro real que construiu os aquedutos da Capital. Desceu às cisternas para fechar as comportas da Ordem, e o Cinzento o encontrou primeiro.',
+    look: { hairStyle: 'swept', hairColor: '#b8c0c8', skin: '#a7b0b8', eyes: '#d8f0ff', outfit: '#4a5560', beardColor: '#b8c0c8', accessories: ['beard', 'goggles'], hollow: true },
+  },
   seraphine: {
     id: 'seraphine', villain: true, name: 'Seraphine Vael', title: 'Inquisidora do Ocaso', classId: 'inquisitor', level: 10,
     stats: stats(34, 6, 10, 11, 10, 8, 6, 10), growths: stats(70, 20, 60, 50, 45, 40, 30, 50),

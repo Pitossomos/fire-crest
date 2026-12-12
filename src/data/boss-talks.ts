@@ -155,4 +155,67 @@ export const BOSS_TALKS: BossTalk[] = [
       { speakerId: 'malachar', side: 'right', text: 'Então cante, menino. Eu gosto de ouvir as últimas.', mood: 'happy' },
     ],
   },
+  // --- Ysolde (Capítulo 3, Fase 1) ---
+  {
+    bossId: 'ysolde',
+    lines: [
+      { speakerId: 'ysolde', side: 'right', text: 'Ninguém passa por este portão sem a palavra do Hierofante. Nem você.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'ysolde', heroId: 'hadric',
+    lines: [
+      { speakerId: 'ysolde', side: 'right', text: 'Mestre Hadric. Você me ensinou a segurar a lança. Vai ver se aprendi?', mood: 'angry' },
+      { speakerId: 'hadric', side: 'left', text: 'Aprendeu a segurar, Ysolde. Esqueceu por quem.', mood: 'sad' },
+    ],
+  },
+  {
+    bossId: 'ysolde', heroId: 'brielle',
+    lines: [
+      { speakerId: 'ysolde', side: 'right', text: 'Ventor. Seu pai segurou este mesmo portão contra os bandidos do sul.', mood: 'neutral' },
+      { speakerId: 'brielle', side: 'left', text: 'Ele segurava para deixar o povo entrar. Você segura para deixar o povo preso.', mood: 'angry' },
+    ],
+  },
+  // --- Ancel (Capítulo 3, Fase 2) ---
+  {
+    bossId: 'ancel',
+    lines: [
+      { speakerId: 'ancel', side: 'right', text: 'Por que lutar, criança? A cinza é macia. A cinza não dói.', mood: 'happy' },
+    ],
+  },
+  {
+    bossId: 'ancel', heroId: 'lys',
+    lines: [
+      { speakerId: 'ancel', side: 'right', text: 'Pequena Lys. Você sabia o Salmo do Sono inteiro aos oito anos. Volte para casa.', mood: 'happy' },
+      { speakerId: 'lys', side: 'left', text: 'Eu sei o salmo inteiro, Prior. É por isso que eu sei que ele mente.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'ancel', heroId: 'kaira',
+    lines: [
+      { speakerId: 'ancel', side: 'right', text: 'Uma ferreira. Você vive do fogo, então sabe: tudo vira cinza no fim.', mood: 'neutral' },
+      { speakerId: 'kaira', side: 'left', text: 'Eu sei que o fogo vira ferramenta. Quem vira cinza é quem para de bater.', mood: 'angry' },
+    ],
+  },
+  // --- Oswin (Capítulo 3, Fase 3) ---
+  {
+    bossId: 'oswin',
+    lines: [
+      { speakerId: 'oswin', side: 'right', text: 'Fechada... A comporta... fica... fechada...', mood: 'sad' },
+    ],
+  },
+  {
+    bossId: 'oswin', heroId: 'corvin',
+    lines: [
+      { speakerId: 'oswin', side: 'right', text: 'Roda... de ferro... sete voltas... para a esquerda... não... fechada...', mood: 'sad' },
+      { speakerId: 'corvin', side: 'left', text: 'Sete voltas para a esquerda. Obrigado, mestre. Eu termino o seu trabalho.', mood: 'sad' },
+    ],
+  },
+  {
+    bossId: 'oswin', heroId: 'ilian',
+    lines: [
+      { speakerId: 'ilian', side: 'left', text: 'Mestre Oswin, a luz não vai machucar o senhor. Só vai deixar o senhor descansar.', mood: 'sad' },
+      { speakerId: 'oswin', side: 'right', text: 'Descansar...? A água... primeiro... a água...', mood: 'sad' },
+    ],
+  },
 ];

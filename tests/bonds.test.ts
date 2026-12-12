@@ -37,9 +37,9 @@ describe('dados de laços, acampamento e jornada', () => {
     }
   });
 
-  it('todo herói tem conversa de acampamento nos quatro trechos', () => {
+  it('todo herói tem conversa de acampamento em todos os trechos', () => {
     for (const id of HEROES) {
-      for (const seg of ['c1a', 'c1b', 'c2a', 'c2b'] as CampSegment[]) {
+      for (const seg of ['c1a', 'c1b', 'c2a', 'c2b', 'c3a', 'c3b'] as CampSegment[]) {
         const talk = campTalk(DB, id, seg);
         expect(talk, `${id}/${seg}`).toBeDefined();
         expect(talk!.lines.length).toBeGreaterThan(0);
@@ -70,6 +70,8 @@ describe('trecho da campanha e jornada', () => {
     expect(campSegment({ ...s, nextStageIndex: 5 }, DB)).toBe('c1b');
     expect(campSegment({ ...s, chapterId: 'c2', nextStageIndex: 0 }, DB)).toBe('c2a');
     expect(campSegment({ ...s, chapterId: 'c2', nextStageIndex: 4 }, DB)).toBe('c2b');
+    expect(campSegment({ ...s, chapterId: 'c3', nextStageIndex: 0 }, DB)).toBe('c3a');
+    expect(campSegment({ ...s, chapterId: 'c3', nextStageIndex: 3 }, DB)).toBe('c3b');
   });
 
   it('caminho percorrido até a próxima fase', () => {
@@ -82,9 +84,13 @@ describe('trecho da campanha e jornada', () => {
     expect(c2.visited.map((n) => n.stageId)).toEqual(['c1s1', 'c1s2', 'c1s3', 'c1s4', 'c1s5', 'c2s1']);
     expect(c2.from?.stageId).toBe('c2s1');
     expect(c2.to?.stageId).toBe('c2s2');
-    const end = journeyLeg({ ...s, chapterId: 'c2', nextStageIndex: 5 }, DB);
+    const c3 = journeyLeg({ ...s, chapterId: 'c3', nextStageIndex: 0 }, DB);
+    expect(c3.from?.stageId).toBe('c2s5');
+    expect(c3.to?.stageId).toBe('c3s1');
+    expect(c3.to!.x).toBeLessThan(c3.from!.x); // a Capital fica a oeste
+    const end = journeyLeg({ ...s, chapterId: 'c3', nextStageIndex: DB.chapters.c3.stageIds.length }, DB);
     expect(end.to).toBeUndefined();
-    expect(end.visited).toHaveLength(10);
+    expect(end.visited).toHaveLength(campaignPath(DB).length);
   });
 });
 

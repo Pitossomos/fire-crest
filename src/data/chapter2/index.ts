@@ -9,6 +9,7 @@ export const CHAPTER_2: ChapterDef = {
   id: 'c2',
   order: 2,
   name: 'O Caminho dos Faróis',
+  nextChapterId: 'c3',
   stageIds: [C2_STAGE_1.id, C2_STAGE_2.id, C2_STAGE_3.id, C2_STAGE_4.id, C2_STAGE_5.id],
   // Time para começar o Capítulo 2 direto do título (sem save do Capítulo 1).
   premade: [

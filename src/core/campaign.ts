@@ -24,7 +24,9 @@ export function newCampaign(mode: GameMode, chapterId = 'c1'): SaveData {
  */
 export function newCampaignAt(mode: GameMode, chapterId: string, db: GameDatabase): SaveData {
   const chapter = lookup(db.chapters, chapterId, 'Capítulo');
-  const roster = (chapter.premade ?? []).map((m) => premadeEntry(m.characterId, m.level, db));
+  const roster = (chapter.premade ?? []).map((m) => (m.classId
+    ? promotedPremadeEntry(m.characterId, m.classId, m.level, db)
+    : premadeEntry(m.characterId, m.level, db)));
   return { ...newCampaign(mode, chapterId), roster };
 }
 
@@ -43,6 +45,32 @@ export function premadeEntry(characterId: string, level: number, db: GameDatabas
     items: (ch.items ?? []).map((id) => ({ itemId: id, uses: lookup(db.items, id, 'Item').uses })),
     alive: true,
   };
+}
+
+/**
+ * Herói pré-montado já promovido: cresce até o nível de promoção na classe
+ * original, soma o bônus de cada classe do caminho até `classId` (tier 2 ou 3)
+ * e depois cresce até `level` na classe nova (sempre pelo crescimento médio).
+ */
+export function promotedPremadeEntry(characterId: string, classId: string, level: number, db: GameDatabase): RosterEntry {
+  const ch = lookup(db.characters, characterId, 'Personagem');
+  const path: string[] = [];
+  for (let c: string | undefined = classId; c && c !== ch.classId; c = parentClass(c, db)) path.unshift(c);
+  if (path.length === 0 || parentClass(path[0], db) !== ch.classId) throw new Error(`${characterId} não promove para ${classId}`);
+  const entry = premadeEntry(characterId, PROMOTION_LEVEL, db);
+  const stats = { ...entry.stats };
+  for (const c of path) {
+    const bonus = lookup(db.classes, c, 'Classe').promotionBonus;
+    for (const k of STAT_KEYS) stats[k] += bonus?.[k] ?? 0;
+  }
+  // Cada tier intermediário também passou pelos níveis até a próxima promoção.
+  const levels = (path.length - 1) * (PROMOTION_LEVEL - 1) + Math.max(0, level - 1);
+  for (const k of STAT_KEYS) stats[k] += Math.floor((levels * ch.growths[k]) / 100);
+  return { ...entry, classId, level: Math.max(1, level), stats };
+}
+
+function parentClass(id: string, db: GameDatabase): string | undefined {
+  return Object.values(db.classes).find((c) => c.promotesTo?.includes(id))?.id;
 }
 
 export function currentChapter(save: SaveData, db: GameDatabase): ChapterDef {
