@@ -52,7 +52,7 @@ Os **Capítulos 1 (Brasas no Vale) e 2 (O Caminho dos Faróis)** estão completo
 - investigar casas, fortalezas e ruínas em busca de itens, armas e armaduras, e gerenciar o time entre as fases (trocar itens, baú do grupo, equipar armas e armaduras, promover);
 - trilha sonora chiptune e efeitos sonoros, ambos sintetizados no navegador (tecla M liga e desliga);
 - no celular, botões virtuais (direcional, Confirmar e Voltar), resolução que acompanha a orientação (retrato ou paisagem), textos maiores e zoom do mapa;
-- opções de tela (botão ⚙ ou tecla O): orientação automática ou fixa, zoom, volumes de música e efeitos, animações reduzidas e tela cheia.
+- opções de tela (botão ⚙ ou tecla O): orientação automática ou fixa, zoom, volumes de música e efeitos, animações reduzidas, velocidade da batalha (normal ou rápida) e tela cheia; na fase inimiga, Enter ou ✓ acelera ainda mais.
 
 Veja o [roadmap e os desvios do plano](docs/DESIGN.md#roadmap).
 

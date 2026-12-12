@@ -270,6 +270,9 @@ classDiagram
     class mod_render_menu_geometry["menu-geometry.ts"] {
       <<module>>
     }
+    class mod_render_motion["motion.ts"] {
+      <<module>>
+    }
     class ScoreEvent {
       <<interface>>
     }
@@ -1579,6 +1582,10 @@ classDiagram
       <<module>>
       +menuHitTest(m: MenuRows, px: number, py: number) MenuHit
     }
+    class mod_render_motion["motion.ts"] {
+      <<module>>
+      +timeScaleFor(speed: SpeedPreference, turbo: boolean) number
+    }
     class ScoreEvent {
       <<interface>>
       +step: number
@@ -1838,6 +1845,7 @@ classDiagram
       +music: number
       +sfx: number
       +motion: MotionPreference
+      +speed: SpeedPreference
     }
     class mod_save_view_prefs["view-prefs.ts"] {
       <<module>>
@@ -1879,6 +1887,8 @@ classDiagram
       -targeting: Targeting
       -pendingRelayout: boolean
       -inDialogue: boolean
+      -turbo: boolean
+      -awaitingInput: boolean
       +battle: BattleState
       +create(data: object) void
       -intro() Promise~void~
@@ -1911,6 +1921,8 @@ classDiagram
       -openMapMenu() void
       -runEndPhase() Promise~void~
       -runAiPhase() Promise~boolean~
+      -applySpeed() void
+      -startTurbo() boolean
       -showTerrainHeals() Promise~void~
       -checkOutcome() boolean
       -endBattle(result: victory | defeat) Promise~void~
@@ -2218,6 +2230,7 @@ classDiagram
       +music: number
       +sfx: number
       +motion: MotionPreference
+      +speed: SpeedPreference
     }
     class ViewOptionsHandlers {
       <<interface>>
@@ -2226,6 +2239,7 @@ classDiagram
       +zoom(delta: 1 | -1) void
       +setVolume(kind: music | sfx, value: number) void
       +setMotion(motion: MotionPreference) void
+      +setSpeed(speed: SpeedPreference) void
     }
     class ViewOptionsHandle {
       <<interface>>

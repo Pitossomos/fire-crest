@@ -29,13 +29,13 @@ flowchart TB
   render -->|"1 import(s), 11 só tipos"| core
   render -->|"2 import(s), 8 só tipos"| data
   render -->|"12 import(s), 2 só tipos"| ext_phaser
-  render -->|"1 import(s), 1 só tipos"| save
+  render -->|"1 import(s), 2 só tipos"| save
   save -->|"1 import(s)"| core
   save -.->|"1 só tipos"| data
   scenes -->|"20 import(s), 2 só tipos"| core
   scenes -->|"10 import(s), 8 só tipos"| data
   scenes -->|"8 import(s)"| ext_phaser
-  scenes -->|"37 import(s), 1 só tipos"| render
+  scenes -->|"38 import(s), 1 só tipos"| render
   scenes -->|"5 import(s)"| save
   ui -.->|"1 só tipos"| save
   classDef external fill:#e9e2cc,stroke:#5c4630,color:#1f1a24
@@ -307,6 +307,7 @@ flowchart TB
   src_scenes_BattleScene_ts --> src_render_impact_ts
   src_scenes_BattleScene_ts --> src_render_layout_ts
   src_scenes_BattleScene_ts --> src_render_MapView_ts
+  src_scenes_BattleScene_ts --> src_render_motion_ts
   src_scenes_BattleScene_ts --> src_render_music_ts
   src_scenes_BattleScene_ts --> src_render_PhaseBanner_ts
   src_scenes_BattleScene_ts --> src_render_sfx_ts

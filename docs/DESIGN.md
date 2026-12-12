@@ -128,6 +128,7 @@ Pontuação de cada alvo: dano esperado + chance de matar − dano recebido.
 | Zona de perigo (tudo que os inimigos alcançam no próximo turno) | Q | Clicar num tile vazio → "Zona de perigo" |
 | Ligar/desligar o som (música e efeitos) | M | — |
 | Pular diálogo | Esc | — |
+| Acelerar a fase inimiga (turbo) | Z/Enter/Espaço ou clique | ✓ |
 | Opções de tela | O | Botão ⚙ (canto superior esquerdo) |
 | Zoom do mapa | + / − | Opções de tela |
 
@@ -155,6 +156,7 @@ A resolução do jogo acompanha a orientação do aparelho (`src/render/layout.t
   - **Tela cheia:** onde o navegador permite; o iPhone não deixa páginas usarem tela cheia;
   - **Música e efeitos:** volumes de 0 a 10;
   - **Animações:** completas ou reduzidas.
+  - **Velocidade da batalha:** normal ou rápida (2×). Na fase inimiga, Z/Enter/clique ou ✓ liga o turbo (4×, sem faixa de crítico nem balões de fala) até a vez do jogador. A escala vale para todos os tweens e temporizadores da cena (`timeScaleFor` em `src/render/motion.ts`).
 
   As escolhas ficam salvas no aparelho (`fire-crest-view`), separadas do save da campanha.
 - **Textos:** no toque, as fontes de painéis, menus, diálogos e previsão ficam 20% maiores (`fs()`/`fsize()`), e a ajuda da batalha troca as teclas pelos botões.
@@ -298,6 +300,7 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 | C10 | Processo: issues, PRs com template e code review automatizado (Claude Code Action) | ✅ |
 | C11 | Zona de perigo: alcance somado dos inimigos (Q ou menu do mapa), sempre atualizado | ✅ |
 | C12 | Balanceamento do Cap. 1: jogador simulado ciente da zona de perigo; metas da Fase 4 e 2 em `tests/balance.test.ts` | ✅ |
+| C13 | Animações rápidas: velocidade normal/rápida no painel ⚙ e turbo da fase inimiga (Enter/✓) | ✅ |
 
 ### Desvios do plano original
 

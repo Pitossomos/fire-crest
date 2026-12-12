@@ -15,6 +15,15 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+// E2E_SPEED=fast roda o roteiro inteiro com a batalha em velocidade rápida.
+const BASE_SPEED = process.env.E2E_SPEED === 'fast' ? 'fast' : 'normal';
+const BASE_SCALE = BASE_SPEED === 'fast' ? 2 : 1;
+if (BASE_SPEED === 'fast') {
+  await page.addInitScript(() => {
+    const prefs = JSON.parse(localStorage.getItem('fire-crest-view') || '{}');
+    if (!prefs.speed) localStorage.setItem('fire-crest-view', JSON.stringify({ ...prefs, speed: 'fast' }));
+  });
+}
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
@@ -125,8 +134,29 @@ await press('KeyZ', 300);
 s = await battle();
 if (!s.aren.acted) fail('Aren deveria ter agido');
 
-// --- Fim de turno + IA inimiga (M3) ---
+// --- Velocidade rápida pelo painel ⚙ (C13) ---
+const timeScale = () => page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Battle').time.timeScale);
+if (await timeScale() !== BASE_SCALE) fail(`a batalha deveria começar na escala ${BASE_SCALE}, veio ${await timeScale()}`);
+await press('KeyO', 200);
+await page.click('#view-options [data-speed="fast"]');
+await press('Escape', 200);
+if (await timeScale() !== 2) fail(`velocidade rápida deveria dar escala 2, veio ${await timeScale()}`);
+await page.click('#view-options-toggle').catch(() => undefined);
+await page.click('#view-options [data-speed="normal"]');
+await press('Escape', 200);
+if (await timeScale() !== 1) fail(`velocidade normal deveria dar escala 1, veio ${await timeScale()}`);
+await page.click('#view-options-toggle').catch(() => undefined);
+await page.click(`#view-options [data-speed="${BASE_SPEED}"]`);
+await press('Escape', 200);
+
+// --- Fim de turno + IA inimiga (M3), com turbo ---
 await press('KeyE');
+await until(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  return sc.battle.phase === 'enemy' && sc.mode === 'busy' && !window.__FIRE_CREST__.scene.isActive('Dialogue');
+}, null, 20000, 'fase inimiga');
+await press('Enter', 100);
+if (await timeScale() !== 4) fail(`turbo deveria dar escala 4, veio ${await timeScale()}`);
 await until(() => {
   const sc = window.__FIRE_CREST__.scene.getScene('Battle');
   return sc.outcome !== undefined || (sc.battle.turn === 2 && sc.mode === 'idle' && !window.__FIRE_CREST__.scene.isActive('Dialogue'));
@@ -134,6 +164,7 @@ await until(() => {
 s = await battle();
 await shot('05-turn2');
 if (s.outcome) fail(`batalha terminou cedo demais: ${s.outcome}`);
+if (await timeScale() !== BASE_SCALE) fail(`o turbo deveria desligar na fase do jogador, escala ${await timeScale()}`);
 
 // --- Inspeção de inimigo ---
 const foe = await page.evaluate(() => {

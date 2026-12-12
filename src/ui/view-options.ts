@@ -3,7 +3,7 @@
  * fixa, zoom do mapa, volumes e tela cheia. Abre pelo botão ⚙, pela tecla O ou pelo
  * título; + e − mudam o zoom. As ações chegam ao jogo pelos `handlers`.
  */
-import type { MotionPreference, ScreenPreference } from '../save/view-prefs';
+import type { MotionPreference, ScreenPreference, SpeedPreference } from '../save/view-prefs';
 
 export interface ViewOptionsState {
   screen: ScreenPreference;
@@ -14,6 +14,7 @@ export interface ViewOptionsState {
   music: number;
   sfx: number;
   motion: MotionPreference;
+  speed: SpeedPreference;
 }
 
 export interface ViewOptionsHandlers {
@@ -22,6 +23,7 @@ export interface ViewOptionsHandlers {
   zoom(delta: 1 | -1): void;
   setVolume(kind: 'music' | 'sfx', value: number): void;
   setMotion(motion: MotionPreference): void;
+  setSpeed(speed: SpeedPreference): void;
 }
 
 export interface ViewOptionsHandle {
@@ -135,6 +137,8 @@ export function installViewOptions(handlers: ViewOptionsHandlers, win: Window = 
   };
   const motionButtons = ([['full', 'Completas'], ['reduced', 'Reduzidas']] as [MotionPreference, string][])
     .map(([m, label]) => button(label, () => handlers.setMotion(m), { 'data-motion': m }));
+  const speedButtons = ([['normal', 'Normal'], ['fast', 'Rápida']] as [SpeedPreference, string][])
+    .map(([v, label]) => button(label, () => handlers.setSpeed(v), { 'data-speed': v }));
   const volumeMeters: { kind: 'music' | 'sfx'; meter: HTMLSpanElement; down: HTMLButtonElement; up: HTMLButtonElement }[] = [];
   box.append(
     title,
@@ -143,6 +147,7 @@ export function installViewOptions(handlers: ViewOptionsHandlers, win: Window = 
     volumeRow('music', 'Música'),
     volumeRow('sfx', 'Efeitos sonoros (M silencia tudo)'),
     row('Animações (tremor de tela, crítico, ambiente do mapa)', ...motionButtons),
+    row('Velocidade da batalha (Enter/✓ na fase inimiga acelera ainda mais)', ...speedButtons),
   );
   let fullscreenButton: HTMLButtonElement | undefined;
   if (fullscreenSupported(doc)) {
@@ -161,6 +166,7 @@ export function installViewOptions(handlers: ViewOptionsHandlers, win: Window = 
     zoomIn.disabled = !st.canZoomIn;
     zoomOut.disabled = !st.canZoomOut;
     for (const b of motionButtons) b.setAttribute('aria-pressed', String(b.dataset.motion === st.motion));
+    for (const b of speedButtons) b.setAttribute('aria-pressed', String(b.dataset.speed === st.speed));
     for (const v of volumeMeters) {
       const n = st[v.kind];
       v.meter.textContent = n === 0 ? 'mudo' : '▮'.repeat(n) + '▯'.repeat(10 - n);
