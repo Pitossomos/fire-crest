@@ -296,6 +296,13 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
   - Resultado (8 sementes, Casual): a Fase 4 foi de 0 para 6 vitórias, sem lorde morto no turno 1, e a Fase 2 foi de 2 para 1 estouro de tempo. As fases não mudaram. `tests/balance.test.ts` trava essas metas.
   - Pendente: a Fase 5 ainda estoura o tempo na maioria das sementes.
 
+## Glossário e bestiário
+
+Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com três abas (←/→ ou clique):
+- **Termos** (`src/data/glossary.ts`): triângulo de armas, acerto, dano, crítico, ataque duplo, alcance, zona de perigo, atributos, laços, promoção, baú e modos. Um termo por terreno, gerado de `TERRAIN`. `tests/codex.test.ts` confere os números do texto com as constantes do jogo.
+- **Classes:** todas, com tier, movimento, armas, atributos-base, armas eficazes contra ela e caminhos de promoção.
+- **Bestiário:** só o que já foi enfrentado. A vitória grava em `SaveData.seen` as classes inimigas e os inimigos nomeados da fase. Saves antigos, sem `seen`, carregam com o bestiário vazio.
+
 ## Roadmap
 
 | Marco | Conteúdo | Status |
@@ -322,6 +329,7 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 | C13 | Animações rápidas: velocidade normal/rápida no painel ⚙ e turbo da fase inimiga (Enter/✓) | ✅ |
 | C14 | Suspender batalha: snapshot automático na vez do jogador e "Continuar batalha" no título | ✅ |
 | C15 | Instalar como app (PWA): manifest, ícones em pixel-art, service worker offline e botão "Instalar app" no painel ⚙ | ✅ |
+| C16 | Glossário e bestiário: termos (terrenos gerados dos dados), todas as classes e inimigos já enfrentados, pelo título e pelo acampamento | ✅ |
 
 ### Desvios do plano original
 

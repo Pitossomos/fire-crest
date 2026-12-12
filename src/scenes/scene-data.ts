@@ -1,4 +1,5 @@
 import type { SaveData, SuspendData } from '../data/types';
+import type { CodexTab } from '../core/codex';
 
 /** Dados passados entre as cenas de resultado e de gerenciar o time. */
 export interface ResultData {
@@ -44,4 +45,13 @@ export interface JourneyData {
   seed?: number;
   /** Redesenho por troca de orientação: pula a caminhada. */
   instant?: boolean;
+}
+
+/** Consulta (glossário, classes e bestiário). */
+export interface GlossaryData {
+  /** Save do acampamento; sem ele (título), o bestiário lê o save gravado. */
+  save?: SaveData;
+  returnTo: 'title' | 'camp';
+  /** Aba inicial (padrão: termos). */
+  tab?: CodexTab;
 }
