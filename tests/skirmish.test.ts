@@ -4,7 +4,7 @@ import { buildStageUnits, newCampaignAt, premadeEntry } from '../src/core/campai
 import { pointKey } from '../src/core/grid';
 import { distanceField } from '../src/core/pathfinding';
 import {
-  SKIRMISH_FALLBACK_CLASS, SKIRMISH_MAX_HEROES, applySkirmish, effectiveLevel, generateSkirmish, generateSkirmishMap,
+  SKIRMISH_FALLBACK_CLASS, SKIRMISH_MAX_HEROES, applySkirmish, scaledLevel, generateSkirmish, generateSkirmishMap,
   skirmishHeroes, teamLevel,
 } from '../src/core/skirmish';
 import { DB } from '../src/data';
@@ -85,9 +85,9 @@ describe('escaramuça', () => {
   });
 
   it('o nível efetivo soma as promoções', () => {
-    expect(effectiveLevel(3, DB.classes.bearer)).toBe(3);
-    expect(effectiveLevel(1, DB.classes.sunlord)).toBe(6);
-    expect(effectiveLevel(2, DB.classes.solar_king)).toBe(12);
+    expect(scaledLevel(3, DB.classes.bearer)).toBe(3);
+    expect(scaledLevel(1, DB.classes.sunlord)).toBe(6);
+    expect(scaledLevel(2, DB.classes.solar_king)).toBe(12);
   });
 
   it('a vitória grava EXP e níveis sem avançar a fase, e os caídos voltam', () => {

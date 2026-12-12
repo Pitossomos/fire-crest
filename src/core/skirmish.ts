@@ -23,10 +23,11 @@ const PLAYER_MAX_X = 2;
 const ENEMY_MIN_X = 12;
 
 /**
- * Nível "efetivo" de um herói para a escala dos inimigos: cada promoção
+ * Nível de um herói para a escala dos inimigos (não confundir com o
+ * `effectiveLevel` da EXP, que soma 10 por tier): cada promoção
  * volta ao nível 1, então soma o nível em que ela acontece.
  */
-export function effectiveLevel(level: number, classDef: ClassDef): number {
+export function scaledLevel(level: number, classDef: ClassDef): number {
   return level + ((classDef.tier ?? 1) - 1) * PROMOTION_LEVEL;
 }
 
@@ -34,7 +35,7 @@ export function effectiveLevel(level: number, classDef: ClassDef): number {
 export function teamLevel(save: SaveData, heroIds: string[], db: GameDatabase): number {
   const levels = heroIds.map((id) => {
     const r = save.roster.find((e) => e.characterId === id)!;
-    return effectiveLevel(r.level, db.classes[rosterClassId(r, db)]);
+    return scaledLevel(r.level, db.classes[rosterClassId(r, db)]);
   });
   return levels.length ? Math.round(levels.reduce((a, b) => a + b, 0) / levels.length) : 1;
 }

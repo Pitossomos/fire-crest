@@ -1047,7 +1047,7 @@ classDiagram
     }
     class mod_core_skirmish["skirmish.ts"] {
       <<module>>
-      +effectiveLevel(level: number, classDef: ClassDef) number
+      +scaledLevel(level: number, classDef: ClassDef) number
       +teamLevel(save: SaveData, heroIds: string[], db: GameDatabase) number
       +skirmishHeroes(save: SaveData, db: GameDatabase) string[]
       +skirmishClasses(save: SaveData, db: GameDatabase) string[]
