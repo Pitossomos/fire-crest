@@ -1,0 +1,59 @@
+name: Code review (Claude)
+
+# Revisão automática de todo PR pelo Claude Code. Precisa do segredo
+# CLAUDE_CODE_OAUTH_TOKEN (gere com `claude setup-token`) ou ANTHROPIC_API_KEY
+# em Settings → Secrets and variables → Actions. Sem segredo, o passo é pulado.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      id-token: write
+    env:
+      HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
+    steps:
+      - name: Sem segredo configurado
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::Review pulado — cadastre CLAUDE_CODE_OAUTH_TOKEN ou ANTHROPIC_API_KEY nos segredos do repositório."
+
+      - uses: actions/checkout@v4
+        if: env.HAS_TOKEN == 'true'
+        with:
+          fetch-depth: 1
+
+      - name: Review do Claude
+        if: env.HAS_TOKEN == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Revise este pull request em português do Brasil. Leia o CLAUDE.md e cobre as regras do projeto:
+            - camadas: core/, data/ e save/ puros (sem Phaser, render/ ou scenes/); data/ não importa core/; render/ não importa scenes/;
+            - lógica nova em core/ com teste em tests/; conteúdo (classes, armas, fases, diálogos) em src/data/;
+            - entidades novas em src/data/types.ts marcadas com @entity;
+            - docs/diagrams/ gerado por `npm run diagrams` (nunca à mão) e roadmap do docs/DESIGN.md atualizado.
+
+            Procure principalmente bugs de lógica, regressões de jogo (save antigo, celular em pé/deitado,
+            animações reduzidas), testes faltando e problemas de balanceamento. Seja objetivo: só aponte o que
+            vale corrigir, com o motivo e uma sugestão.
+
+            Use comentários inline (mcp__github_inline_comment__create_inline_comment) para problemas em linhas
+            específicas e `gh pr comment` para um resumo final curto. Se não houver problemas, diga isso no resumo.
+          claude_args: >-
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep"

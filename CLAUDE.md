@@ -13,6 +13,15 @@ RPG tático (TypeScript + Phaser 3 + Vite). Os textos do jogo e a documentação
 - O conteúdo (classes, armas, personagens, fases, diálogos) é dado em `src/data/`, não código.
 - Ao concluir um marco, atualize o roadmap em `docs/DESIGN.md`.
 
+## Fluxo de trabalho
+
+Cada melhoria segue: **plano aprovado → issue → testes → código → testes → PR → code review automatizado → aprovação**.
+
+- Uma issue por melhoria, com critérios de aceite. Um branch `claude/issue-<n>-<slug>` e um PR para o `main`, com "Fecha #n" (template em `.github/pull_request_template.md`).
+- Os testes novos vêm num commit anterior ao código.
+- O workflow `.github/workflows/claude-review.yml` revisa cada PR. Os achados são corrigidos com novos commits.
+- Quem aprova e faz o merge é o dono do repositório.
+
 ## Commits e o gráfico de contribuições
 
 - O GitHub coloca cada commit no gráfico de contribuições (e no *streak*) pelo **fuso gravado no próprio commit**. Commits com fuso UTC feitos à noite no Brasil caem no dia seguinte.
