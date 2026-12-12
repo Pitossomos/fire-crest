@@ -7,6 +7,7 @@ import { DB } from '../src/data';
 import { checkStage } from './stage-checks';
 import { CHAPTER_1, CHAPTER_1_STAGES } from '../src/data/chapter1';
 import { CHAPTER_2_STAGES } from '../src/data/chapter2';
+import { CHAPTER_3_STAGES } from '../src/data/chapter3';
 import type { StageDef } from '../src/data/types';
 
 describe('Capítulo 1', () => {
@@ -18,11 +19,13 @@ describe('Capítulo 1', () => {
 
 describe('capítulos', () => {
   it('estão em ordem, encadeados e com fases existentes', () => {
-    expect(DB.chapterOrder).toEqual(['c1', 'c2']);
+    expect(DB.chapterOrder).toEqual(['c1', 'c2', 'c3']);
     expect(DB.chapters.c1.nextChapterId).toBe('c2');
+    expect(DB.chapters.c2.nextChapterId).toBe('c3');
     for (const id of DB.chapterOrder) {
       const ch = DB.chapters[id];
-      expect(ch.stageIds).toHaveLength(5);
+      // O Capítulo 3 chega em duas partes: fases 1–3 agora, 4–5 depois.
+      expect(ch.stageIds.length, id).toBe(id === 'c3' ? 3 : 5);
       for (const sid of ch.stageIds) expect(DB.stages[sid]?.chapterId, sid).toBe(id);
       for (const m of ch.premade ?? []) expect(DB.characters[m.characterId], m.characterId).toBeDefined();
     }
@@ -81,6 +84,28 @@ describe('simulação do capítulo (sanidade e balanceamento)', () => {
     }
     console.log(`[balanceamento Cap. 2]\n${report.join('\n')}`);
     expect(report).toHaveLength(4);
+  });
+});
+
+describe('simulação do Capítulo 3 (time pré-montado promovido)', () => {
+  it('roda as fases sem erros, e o portão é vencível', () => {
+    const report: string[] = [];
+    let gateWins = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      let save = newCampaignAt('casual', 'c3', DB);
+      const line: string[] = [];
+      for (const stage of CHAPTER_3_STAGES) {
+        const state = new BattleState(stage, DB, { seed, units: buildStageUnits(stage, save, DB) });
+        const r = simulate(state);
+        line.push(`${stage.id}:${r.result}@t${r.turn}`);
+        if (stage.id === 'c3s1' && r.result === 'victory') gateWins++;
+        if (r.result !== 'victory') break;
+        save = applyVictory(save, r.state);
+      }
+      report.push(`seed ${seed}: ${line.join(' ')}`);
+    }
+    console.log(`[balanceamento Cap. 3]\n${report.join('\n')}`);
+    expect(gateWins).toBeGreaterThanOrEqual(4);
   });
 });
 
