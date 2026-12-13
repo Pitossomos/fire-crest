@@ -274,12 +274,16 @@ export interface StageDef {
   caches?: CacheDef[];
   /** Hora do dia (cor do mapa, luzes e partículas); padrão: dia. */
   timeOfDay?: TimeOfDay;
+  /** Batalha contra o chefe final do arco: toca a trilha do chefe final enquanto ele vive. */
+  finalBoss?: boolean;
 }
 
 /** @entity Herói de um time pré-montado (começar um capítulo sem save anterior). */
 export interface PremadeMember {
   characterId: Ref<CharacterDef>;
   level: number;
+  /** Classe promovida (o herói chega já promovido, no nível `level` da classe nova). */
+  classId?: Ref<ClassDef>;
 }
 
 /** @entity Capítulo da campanha. */
@@ -292,6 +296,8 @@ export interface ChapterDef {
   nextChapterId?: Ref<ChapterDef>;
   /** Time usado ao começar o capítulo direto do título. */
   premade?: PremadeMember[];
+  /** Subtítulo da tela de fim do capítulo. */
+  ending?: string;
 }
 
 /** @entity Estado salvo de um personagem entre fases. */
@@ -333,7 +339,7 @@ export interface BondState {
 }
 
 /** Trecho da campanha para as falas do acampamento. */
-export type CampSegment = 'c1a' | 'c1b' | 'c2a' | 'c2b';
+export type CampSegment = 'c1a' | 'c1b' | 'c2a' | 'c2b' | 'c3a' | 'c3b';
 
 /** @entity Fala de um herói no acampamento, conforme o trecho da campanha. */
 export interface CampTalk {

@@ -19,6 +19,8 @@ import { runDialogue } from './DialogueScene';
 import type { ResultData } from './ResultScene';
 import type { BattleData } from './scene-data';
 import { applyVictory, buildStageUnits, currentStageId, devSaveForStage } from '../core/campaign';
+import { applySkirmish, generateSkirmish } from '../core/skirmish';
+import { battleTrack } from '../core/battle-music';
 import type { SaveData } from '../data/types';
 import { loadSave, writeSave } from '../save/save';
 import { clearSuspend, writeSuspend } from '../save/suspend';
@@ -111,6 +113,8 @@ export class BattleScene extends Phaser.Scene {
   private inDialogue = false;
   /** A batalha é da campanha gravada e pode ser suspensa. */
   private canSuspend = false;
+  /** Semente da escaramuça de treino (ausente nas fases da campanha). */
+  private skirmish?: number;
   /** Turbo da fase inimiga (Enter/✓ durante o turno deles): 4×, sem cut-ins nem balões. */
   private turbo = false;
   /** Um painel que fecha com qualquer tecla está aberto (ex.: level-up). */
@@ -134,13 +138,16 @@ export class BattleScene extends Phaser.Scene {
       this.state = back.state;
       this.eventEngine = back.events;
     } else {
-      const stage = lookup(DB.stages, currentStageId(this.save, DB) ?? data.stageId ?? 'c1s1', 'Fase');
+      const stage = data.skirmish !== undefined
+        ? generateSkirmish(data.skirmish, this.save, DB)
+        : lookup(DB.stages, currentStageId(this.save, DB) ?? data.stageId ?? 'c1s1', 'Fase');
       this.state = new BattleState(stage, DB, { seed: data.seed, units: buildStageUnits(stage, this.save, DB), bonds: this.save.bonds });
       this.eventEngine = new EventEngine(this.state);
     }
     const stage = this.state.stage;
     // Só suspende batalhas da campanha gravada (não as abertas por atalho de desenvolvimento).
-    const stored = data.save ? loadSave() : undefined;
+    this.skirmish = data.skirmish;
+    const stored = data.save && data.skirmish === undefined ? loadSave() : undefined;
     this.canSuspend = !!stored && stored.chapterId === this.save.chapterId && stored.mode === this.save.mode
       && stored.nextStageIndex === this.save.nextStageIndex;
     this.cameras.main.fadeIn(350);
@@ -779,12 +786,14 @@ export class BattleScene extends Phaser.Scene {
     let save = this.save;
     if (result === 'victory') {
       await this.dialogue(this.state.stage.postDialogue);
-      save = applyVictory(this.save, this.state);
+      save = this.skirmish !== undefined ? applySkirmish(this.save, this.state) : applyVictory(this.save, this.state);
       writeSave(save);
     }
     this.cameras.main.fadeOut(300);
     await this.wait(320);
-    this.scene.start('Result', { result, stageName: this.state.stage.name, save } satisfies ResultData);
+    this.scene.start('Result', {
+      result, stageName: this.state.stage.name, save, skirmish: this.skirmish !== undefined || undefined,
+    } satisfies ResultData);
   }
 
   private wait(ms: number): Promise<void> {
@@ -807,8 +816,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Marcha na fase do jogador; tensão (ou tema do chefe, se houver um vivo) nas outras. */
   private playPhaseMusic(): void {
-    if (this.state.phase === 'player') music.play('player');
-    else music.play(this.state.units.some((u) => u.boss && u.isAlive()) ? 'boss' : 'enemy');
+    music.play(battleTrack(this.state.phase, this.state.stage.finalBoss === true, this.state.units.some((u) => u.boss && u.isAlive())));
   }
 
   private async announcePhase(): Promise<void> {

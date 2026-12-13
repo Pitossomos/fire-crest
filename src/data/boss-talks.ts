@@ -155,4 +155,116 @@ export const BOSS_TALKS: BossTalk[] = [
       { speakerId: 'malachar', side: 'right', text: 'Então cante, menino. Eu gosto de ouvir as últimas.', mood: 'happy' },
     ],
   },
+  // --- Ysolde (Capítulo 3, Fase 1) ---
+  {
+    bossId: 'ysolde',
+    lines: [
+      { speakerId: 'ysolde', side: 'right', text: 'Ninguém passa por este portão sem a palavra do Hierofante. Nem você.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'ysolde', heroId: 'hadric',
+    lines: [
+      { speakerId: 'ysolde', side: 'right', text: 'Mestre Hadric. Você me ensinou a segurar a lança. Vai ver se aprendi?', mood: 'angry' },
+      { speakerId: 'hadric', side: 'left', text: 'Aprendeu a segurar, Ysolde. Esqueceu por quem.', mood: 'sad' },
+    ],
+  },
+  {
+    bossId: 'ysolde', heroId: 'brielle',
+    lines: [
+      { speakerId: 'ysolde', side: 'right', text: 'Ventor. Seu pai segurou este mesmo portão contra os bandidos do sul.', mood: 'neutral' },
+      { speakerId: 'brielle', side: 'left', text: 'Ele segurava para deixar o povo entrar. Você segura para deixar o povo preso.', mood: 'angry' },
+    ],
+  },
+  // --- Ancel (Capítulo 3, Fase 2) ---
+  {
+    bossId: 'ancel',
+    lines: [
+      { speakerId: 'ancel', side: 'right', text: 'Por que lutar, criança? A cinza é macia. A cinza não dói.', mood: 'happy' },
+    ],
+  },
+  {
+    bossId: 'ancel', heroId: 'lys',
+    lines: [
+      { speakerId: 'ancel', side: 'right', text: 'Pequena Lys. Você sabia o Salmo do Sono inteiro aos oito anos. Volte para casa.', mood: 'happy' },
+      { speakerId: 'lys', side: 'left', text: 'Eu sei o salmo inteiro, Prior. É por isso que eu sei que ele mente.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'ancel', heroId: 'kaira',
+    lines: [
+      { speakerId: 'ancel', side: 'right', text: 'Uma ferreira. Você vive do fogo, então sabe: tudo vira cinza no fim.', mood: 'neutral' },
+      { speakerId: 'kaira', side: 'left', text: 'Eu sei que o fogo vira ferramenta. Quem vira cinza é quem para de bater.', mood: 'angry' },
+    ],
+  },
+  // --- Oswin (Capítulo 3, Fase 3) ---
+  {
+    bossId: 'oswin',
+    lines: [
+      { speakerId: 'oswin', side: 'right', text: 'Fechada... A comporta... fica... fechada...', mood: 'sad' },
+    ],
+  },
+  {
+    bossId: 'oswin', heroId: 'corvin',
+    lines: [
+      { speakerId: 'oswin', side: 'right', text: 'Roda... de ferro... sete voltas... para a esquerda... não... fechada...', mood: 'sad' },
+      { speakerId: 'corvin', side: 'left', text: 'Sete voltas para a esquerda. Obrigado, mestre. Eu termino o seu trabalho.', mood: 'sad' },
+    ],
+  },
+  {
+    bossId: 'oswin', heroId: 'ilian',
+    lines: [
+      { speakerId: 'ilian', side: 'left', text: 'Mestre Oswin, a luz não vai machucar o senhor. Só vai deixar o senhor descansar.', mood: 'sad' },
+      { speakerId: 'oswin', side: 'right', text: 'Descansar...? A água... primeiro... a água...', mood: 'sad' },
+    ],
+  },
+  // --- Cassia (Capítulo 3, Fase 4) ---
+  {
+    bossId: 'cassia',
+    lines: [
+      { speakerId: 'cassia', side: 'right', text: 'Shhh. Escute os sinos. Eles só pedem que você descanse.', mood: 'happy' },
+    ],
+  },
+  {
+    bossId: 'cassia', heroId: 'lys',
+    lines: [
+      { speakerId: 'cassia', side: 'right', text: 'Lys, menina. Você cantava no coro. Cante comigo uma última vez.', mood: 'happy' },
+      { speakerId: 'lys', side: 'left', text: 'Eu canto, Madre. Mas agora eu escolho a canção.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'cassia', heroId: 'wren',
+    lines: [
+      { speakerId: 'wren', side: 'left', text: 'Os pássaros fugiram da sua torre. Eu entendo por quê.', mood: 'angry' },
+      { speakerId: 'cassia', side: 'right', text: 'Os pássaros voltam. Todos voltam, para dormir.', mood: 'neutral' },
+    ],
+  },
+  // --- Grão-Hierofante (Capítulo 3, Fase 5) ---
+  {
+    bossId: 'hierophant',
+    lines: [
+      { speakerId: 'hierophant', side: 'right', text: 'Mais uma brasa que veio sozinha ao altar. Que gentileza.', mood: 'happy' },
+    ],
+  },
+  {
+    bossId: 'hierophant', heroId: 'aren',
+    lines: [
+      { speakerId: 'hierophant', side: 'right', text: 'Seu pai também lutou. Também perdeu. A brasa dele está aqui, nesta esfera.', mood: 'happy' },
+      { speakerId: 'aren', side: 'left', text: 'Então ele vai ver você cair.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'hierophant', heroId: 'ilian',
+    lines: [
+      { speakerId: 'ilian', side: 'left', text: 'Esta catedral saudava o sol todas as manhãs. Hoje ela vai saudar de novo.', mood: 'angry' },
+      { speakerId: 'hierophant', side: 'right', text: 'Saudar um moribundo é crueldade, guardião. Eu ofereço o descanso.', mood: 'neutral' },
+    ],
+  },
+  {
+    bossId: 'hierophant', heroId: 'corvin',
+    lines: [
+      { speakerId: 'corvin', side: 'left', text: 'Fundir todas as brasas? Sua conta não fecha. O sol não dorme: ele apaga, e leva todo mundo junto.', mood: 'angry' },
+      { speakerId: 'hierophant', side: 'right', text: 'Exatamente, alquimista. Todo mundo junto. Sem dor.', mood: 'happy' },
+    ],
+  },
 ];
