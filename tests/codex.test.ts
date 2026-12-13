@@ -95,6 +95,16 @@ describe('bestiário', () => {
     expect(entries[0].subtitle).toBe(DB.characters.grull.title);
   });
 
+  it('inimigos nomeados com aparência trazem o retrato; classes não', () => {
+    const entries = bestiaryEntries({ classes: ['bandit'], characters: ['grull', 'malachar'] }, DB);
+    const byId = Object.fromEntries(entries.map((e) => [e.id, e]));
+    expect(DB.characters.grull.look).toBeDefined();
+    expect(byId['char-grull'].portraitId).toBe('grull');
+    expect(byId['char-malachar'].portraitId).toBe('malachar');
+    expect(byId['class-bandit'].portraitId).toBeUndefined();
+    for (const e of [...termEntries(DB), ...classEntries(DB)]) expect(e.portraitId).toBeUndefined();
+  });
+
   it('a vitória grava as classes inimigas e os inimigos nomeados, sem repetir', () => {
     let save = newCampaign('classic');
     const s1 = new BattleState(STAGE_1, DB, { units: buildStageUnits(STAGE_1, save, DB) });
