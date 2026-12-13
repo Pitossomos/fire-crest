@@ -338,6 +338,8 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C15 | Instalar como app (PWA): manifest, ícones em pixel-art, service worker offline e botão "Instalar app" no painel ⚙ | ✅ |
 | C16 | Glossário e bestiário: termos (terrenos gerados dos dados), todas as classes e inimigos já enfrentados, pelo título e pelo acampamento | ✅ |
 | C17 | Escaramuças: treino no acampamento, em mapa 15×10 gerado pela semente, contra classes já vistas no nível do time | ✅ |
+| C18 | Capítulo 3, parte 1: Portões da Capital, Mercado em Cinzas e Aquedutos; Ysolde, Ancel e Oswin; acampamento c3a/c3b; jornada a oeste; time pré-montado promovido e menu "Começar num capítulo" | ✅ |
+| C19 | Capítulo 3, parte 2: Torre dos Sinos (Madre Cassia) e Catedral Solar (Grão-Hierofante), trilha do chefe final e tela de encerramento do arco | ✅ |
 
 ### Desvios do plano original
 

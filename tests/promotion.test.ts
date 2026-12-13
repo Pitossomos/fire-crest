@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BattleState } from '../src/core/battle-state';
 import {
-  PROMOTION_LEVEL, buildStageUnits, canPromote, newCampaign, premadeEntry, promote, promotionOptions,
+  PROMOTION_LEVEL, buildStageUnits, canPromote, newCampaign, newCampaignAt, premadeEntry, promote, promotedPremadeEntry, promotionOptions,
 } from '../src/core/campaign';
 import { combatExp, effectiveLevel } from '../src/core/leveling';
 import { pointKey } from '../src/core/grid';
@@ -169,3 +169,32 @@ describe('migração de saves antigos', () => {
     expect(loaded.convoy).toEqual({ items: [{ itemId: 'potion', uses: 3 }], weapons: ['steel_sword'], armors: [] });
   });
 });
+
+describe('time pré-montado já promovido (Capítulo 3)', () => {
+  it('soma o bônus da promoção e cresce na classe nova', () => {
+    const base = premadeEntry('aren', PROMOTION_LEVEL, DB);
+    const e = promotedPremadeEntry('aren', 'sunlord', 1, DB);
+    expect(e.classId).toBe('sunlord');
+    expect(e.level).toBe(1);
+    for (const k of Object.keys(base.stats) as (keyof typeof base.stats)[]) {
+      expect(e.stats[k], k).toBe(base.stats[k] + DB.classes.sunlord.promotionBonus![k]);
+    }
+    const later = promotedPremadeEntry('aren', 'sunlord', 4, DB);
+    expect(later.stats.hp).toBeGreaterThanOrEqual(e.stats.hp);
+  });
+
+  it('chega a classes mestras passando pela promovida', () => {
+    const e = promotedPremadeEntry('aren', 'solar_king', 1, DB);
+    const mid = promotedPremadeEntry('aren', 'sunlord', PROMOTION_LEVEL, DB);
+    expect(e.stats.str).toBe(mid.stats.str + DB.classes.solar_king.promotionBonus!.str);
+    expect(() => promotedPremadeEntry('aren', 'blademaster', 1, DB)).toThrow();
+  });
+
+  it('o Capítulo 3 começa com os 10 heróis promovidos', () => {
+    const save = newCampaignAt('classic', 'c3', DB);
+    expect(save.roster).toHaveLength(10);
+    for (const r of save.roster) expect(DB.classes[r.classId!].tier, r.characterId).toBe(2);
+    expect(DB.classes[save.roster.find((r) => r.characterId === 'aren')!.classId!].isLord).toBe(true);
+  });
+});
+

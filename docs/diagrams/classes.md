@@ -22,6 +22,9 @@ classDiagram
       <<module>>
     }
     class BattleMap
+    class mod_core_battle_music["battle-music.ts"] {
+      <<module>>
+    }
     class BattleState
     class BattleOptions {
       <<interface>>
@@ -619,6 +622,7 @@ classDiagram
   Phaser_Scene <|-- TitleScene
   Playing --> ParsedTrack : track
   PremadeMember --> CharacterDef : characterId
+  PremadeMember --> ClassDef : classId
   QuoteBook --> GameDatabase : db
   RangeInfo "1" *-- "*" Point : attack
   RangeInfo "1" *-- "*" Point : move
@@ -719,6 +723,10 @@ classDiagram
       +inBounds(p: Point) boolean
       +terrainAt(p: Point) TerrainDef
       +moveCost(p: Point, moveType: MoveType) number | null
+    }
+    class mod_core_battle_music["battle-music.ts"] {
+      <<module>>
+      +battleTrack(phase: Faction, finalBoss: boolean, bossAlive: boolean) TrackId
     }
     class BattleState {
       +stage: StageDef
@@ -860,6 +868,7 @@ classDiagram
       +newCampaign(mode: GameMode, chapterId: any) SaveData
       +newCampaignAt(mode: GameMode, chapterId: string, db: GameDatabase) SaveData
       +premadeEntry(characterId: string, level: number, db: GameDatabase) RosterEntry
+      +promotedPremadeEntry(characterId: string, classId: string, level: number, db: GameDatabase) RosterEntry
       +currentChapter(save: SaveData, db: GameDatabase) ChapterDef
       +currentStageId(save: SaveData, db: GameDatabase) string | undefined
       +isChapterDone(save: SaveData, db: GameDatabase) boolean
@@ -1387,11 +1396,13 @@ classDiagram
       +recruitOnClear?: Ref~CharacterDef~[]
       +caches?: CacheDef[]
       +timeOfDay?: TimeOfDay
+      +finalBoss?: boolean
     }
     class PremadeMember {
       <<interface>>
       +characterId: Ref~CharacterDef~
       +level: number
+      +classId?: Ref~ClassDef~
     }
     class ChapterDef {
       <<interface>>
@@ -1401,6 +1412,7 @@ classDiagram
       +stageIds: Ref~StageDef~[]
       +nextChapterId?: Ref~ChapterDef~
       +premade?: PremadeMember[]
+      +ending?: string
     }
     class RosterEntry {
       <<interface>>
@@ -1553,6 +1565,7 @@ classDiagram
   MapDef "1" *-- "*" TerrainDef : legend
   ObjectiveDef --> CharacterDef : targetId
   PremadeMember --> CharacterDef : characterId
+  PremadeMember --> ClassDef : classId
   RosterEntry "1" *-- "*" InventorySlot : items
   RosterEntry --> ArmorDef : armorId
   RosterEntry --> CharacterDef : characterId
