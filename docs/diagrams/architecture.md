@@ -35,7 +35,7 @@ flowchart TB
   scenes -->|"23 import(s), 3 só tipos"| core
   scenes -->|"11 import(s), 8 só tipos"| data
   scenes -->|"9 import(s)"| ext_phaser
-  scenes -->|"41 import(s), 1 só tipos"| render
+  scenes -->|"42 import(s), 1 só tipos"| render
   scenes -->|"8 import(s)"| save
   ui -.->|"1 só tipos"| save
   classDef external fill:#e9e2cc,stroke:#5c4630,color:#1f1a24
@@ -362,6 +362,7 @@ flowchart TB
   src_scenes_GlossaryScene_ts --> src_render_layout_ts
   src_scenes_GlossaryScene_ts --> src_render_sfx_ts
   src_scenes_GlossaryScene_ts --> src_render_TextMenu_ts
+  src_scenes_GlossaryScene_ts --> src_render_textures_ts
   src_scenes_GlossaryScene_ts --> src_save_save_ts
   src_scenes_JourneyScene_ts --> ext_phaser
   src_scenes_JourneyScene_ts --> src_core_camp_ts

@@ -4,6 +4,7 @@ import { DB } from '../data';
 import { COLORS, CONTENT, FONT_TITLE, FONT_UI, GAME_HEIGHT, GAME_WIDTH, fs, fsize } from '../render/layout';
 import { TextMenu, type TextMenuOption } from '../render/TextMenu';
 import { playSfx } from '../render/sfx';
+import { portraitTexture } from '../render/textures';
 import { loadSave } from '../save/save';
 import type { CampData, GlossaryData } from './scene-data';
 
@@ -46,6 +47,9 @@ export class GlossaryScene extends Phaser.Scene {
   private spacing = 30;
   private tabTexts: Phaser.GameObjects.Text[] = [];
   private details!: Phaser.GameObjects.Text;
+  /** Retrato e cabeçalho ao lado dele, só nas entradas com retrato. */
+  private portrait?: Phaser.GameObjects.Image;
+  private header!: Phaser.GameObjects.Text;
   private empty!: Phaser.GameObjects.Text;
 
   constructor() {
@@ -84,6 +88,9 @@ export class GlossaryScene extends Phaser.Scene {
     this.details = this.add.text(geo.panelX, geo.panelY, '', {
       fontFamily: FONT_UI, fontSize: fs(14), color: COLORS.text, lineSpacing: 5, wordWrap: { width: geo.panelW },
     });
+    this.header = this.add.text(geo.panelX, geo.panelY, '', {
+      fontFamily: FONT_UI, fontSize: fs(14), color: COLORS.text, lineSpacing: 5, wordWrap: { width: geo.panelW },
+    }).setOrigin(0, 0.5);
     this.empty = this.add.text(geo.listX, geo.listY, '', {
       fontFamily: FONT_UI, fontSize: fs(14), color: COLORS.textDim, wordWrap: { width: geo.listW },
     }).setOrigin(0, 0.5);
@@ -143,11 +150,39 @@ export class GlossaryScene extends Phaser.Scene {
 
   private showEntry(id: string | undefined): void {
     const e = this.entries.find((x) => x.id === id);
+    if (e || id === undefined || this.entries.length === 0) this.setPortrait(e?.portraitId);
     if (!e) {
       if (id === undefined || this.entries.length === 0) this.details.setText(this.tab === 'bestiary' ? 'O bestiário anota cada classe inimiga e cada inimigo nomeado das batalhas vencidas.' : '');
       return;
     }
-    this.details.setText([e.title, e.subtitle, '', ...e.lines.flatMap((l) => [l, ''])].join('\n').trimEnd());
+    const body = e.lines.flatMap((l) => [l, '']).join('\n').trimEnd();
+    if (this.portrait) {
+      this.header.setText([e.title, e.subtitle].join('\n'));
+      this.details.setText(body);
+    } else {
+      this.details.setText([e.title, e.subtitle, '', body].join('\n'));
+    }
+  }
+
+  /**
+   * Retrato no canto do painel, com título e subtítulo ao lado e o texto logo
+   * abaixo. Sem retrato, o texto ocupa o painel desde o topo.
+   */
+  private setPortrait(characterId: string | undefined): void {
+    this.portrait?.destroy();
+    this.portrait = undefined;
+    this.header.setText('');
+    const { panelX, panelY, panelW } = this.geo;
+    const ch = characterId ? DB.characters[characterId] : undefined;
+    const key = ch ? portraitTexture(this, ch) : undefined;
+    if (!key) {
+      this.details.setPosition(panelX, panelY);
+      return;
+    }
+    const size = Math.round(Math.min(96, panelW * 0.3));
+    this.portrait = this.add.image(panelX, panelY, key).setOrigin(0).setDisplaySize(size, size);
+    this.header.setPosition(panelX + size + 14, panelY + size / 2).setWordWrapWidth(panelW - size - 14);
+    this.details.setPosition(panelX, panelY + size + 12);
   }
 
   private leave(): void {

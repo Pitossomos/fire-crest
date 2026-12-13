@@ -301,7 +301,7 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com três abas (←/→ ou clique):
 - **Termos** (`src/data/glossary.ts`): triângulo de armas, acerto, dano, crítico, ataque duplo, alcance, zona de perigo, atributos, laços, promoção, baú e modos. Um termo por terreno, gerado de `TERRAIN`. `tests/codex.test.ts` confere os números do texto com as constantes do jogo.
 - **Classes:** todas, com tier, movimento, armas, atributos-base, armas eficazes contra ela e caminhos de promoção.
-- **Bestiário:** só o que já foi enfrentado. A vitória grava em `SaveData.seen` as classes inimigas e os inimigos nomeados da fase. Saves antigos, sem `seen`, carregam com o bestiário vazio.
+- **Bestiário:** só o que já foi enfrentado. A vitória grava em `SaveData.seen` as classes inimigas e os inimigos nomeados da fase. Saves antigos, sem `seen`, carregam com o bestiário vazio. Os chefes e inimigos nomeados aparecem com o retrato ao lado do título.
 
 ## Roadmap
 
