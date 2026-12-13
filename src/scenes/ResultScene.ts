@@ -34,15 +34,15 @@ export class ResultScene extends Phaser.Scene {
     const save = data.save;
     const victory = data.result === 'victory';
     const chapter = currentChapter(save, DB);
-    const chapterDone = victory && isChapterDone(save, DB);
+    const chapterDone = victory && !data.skirmish && isChapterDone(save, DB);
     const cx = CONTENT.x + CONTENT.width / 2;
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, victory ? 0x1d1410 : 0x120f18).setOrigin(0);
 
-    const title = chapterDone ? `Fim do Capítulo ${chapter.order}` : victory ? 'Vitória!' : 'Derrota...';
+    const title = chapterDone ? `Fim do Capítulo ${chapter.order}` : data.skirmish ? (victory ? 'Treino vencido!' : 'Treino perdido') : victory ? 'Vitória!' : 'Derrota...';
     this.add.text(cx, 34, title, {
       fontFamily: FONT_TITLE, fontSize: '38px', color: victory ? '#ffb347' : '#c8a2a2', fontStyle: 'bold',
     }).setOrigin(0.5);
-    const subtitle = chapterDone ? `${chapter.name} — mais um Farol voltou a arder.` : data.stageName;
+    const subtitle = chapterDone ? `${chapter.name} — ${chapter.ending ?? 'mais um Farol voltou a arder.'}` : data.stageName;
     this.add.text(cx, 72, subtitle, {
       fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.textDim,
     }).setOrigin(0.5);
@@ -50,8 +50,19 @@ export class ResultScene extends Phaser.Scene {
       this.add.text(cx, 96, data.message, { fontFamily: FONT_UI, fontSize: fs(15), color: '#7CFC9A' }).setOrigin(0.5);
     }
 
+    if (chapterDone && !startNextChapter(save, DB)) {
+      // Fim da campanha disponível: encerramento do arco logo abaixo do time.
+      const rows = Math.ceil(save.roster.length / (CONTENT.width < 700 ? 2 : 4));
+      this.add.text(cx, 112 + rows * 78 + 22, 'Fim do arco da Capital. Os outros Faróis esperam: obrigado por jogar!', {
+        fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.accent, align: 'center', wordWrap: { width: CONTENT.width - 40 },
+      }).setOrigin(0.5, 0);
+    }
     if (victory) {
       this.drawRoster(save);
+    } else if (data.skirmish) {
+      this.add.text(cx, 200, 'Foi só um treino: ninguém se feriu de verdade.\nO time volta ao acampamento como estava.', {
+        fontFamily: FONT_UI, fontSize: fs(18), color: COLORS.text, align: 'center', lineSpacing: 10,
+      }).setOrigin(0.5);
     } else {
       this.add.text(cx, 200, 'Aren caiu, e a Crista se apagou.\nMas toda brasa pode ser reacesa.', {
         fontFamily: FONT_UI, fontSize: fs(18), color: COLORS.text, align: 'center', lineSpacing: 10,
@@ -71,12 +82,14 @@ export class ResultScene extends Phaser.Scene {
     const victory = data.result === 'victory';
     const options: TextMenuOption[] = [];
     const nextChapter = chapterDone ? startNextChapter(save, DB) : undefined;
-    if (victory && !chapterDone) {
+    if (data.skirmish) {
+      options.push({ id: 'next', label: 'Voltar ao acampamento' });
+    } else if (victory && !chapterDone) {
       options.push({ id: 'next', label: `Acampar e seguir: ${DB.stages[currentStageId(save, DB)!]?.name ?? '—'}` });
     } else if (nextChapter) {
       options.push({ id: 'chapter', label: `Acampar e seguir: ${DB.chapters[nextChapter.chapterId].name}` });
     }
-    if (!victory) options.push({ id: 'retry', label: 'Tentar de novo' });
+    if (!victory && !data.skirmish) options.push({ id: 'retry', label: 'Tentar de novo' });
     if (victory) {
       const ready = save.roster.filter((r) => canPromote(r, DB)).length;
       if (ready > 0) options.push({ id: 'promote', label: `Promover heróis ✦ (${ready} pronto${ready === 1 ? '' : 's'})` });

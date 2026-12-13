@@ -65,6 +65,7 @@ erDiagram
     list stageIds FK "-> StageDef"
     string nextChapterId FK "-> ChapterDef; opcional"
     list premade "opcional; PremadeMember[]"
+    string ending "opcional"
   }
   CharacterDef {
     string id PK
@@ -170,6 +171,7 @@ erDiagram
   PremadeMember {
     string characterId FK "-> CharacterDef"
     number level
+    string classId FK "-> ClassDef; opcional"
   }
   RosterEntry {
     string characterId FK "-> CharacterDef"
@@ -210,6 +212,7 @@ erDiagram
     list recruitOnClear FK "-> CharacterDef; opcional"
     list caches "opcional; CacheDef[]"
     TimeOfDay timeOfDay "opcional"
+    boolean finalBoss "opcional"
   }
   SuspendData {
     object version "1"
@@ -317,6 +320,7 @@ erDiagram
   JourneyNode }o--|| StageDef : "stageId"
   MapDef }o--o{ TerrainDef : "legend"
   ObjectiveDef }o--o| CharacterDef : "targetId"
+  PremadeMember }o--o| ClassDef_ : "classId"
   PremadeMember }o--|| CharacterDef : "characterId"
   RosterEntry ||--o{ InventorySlot : "items"
   RosterEntry }o--o| ArmorDef : "armorId"
