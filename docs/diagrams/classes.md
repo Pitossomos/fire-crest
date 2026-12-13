@@ -66,6 +66,12 @@ classDiagram
     class mod_core_campaign["campaign.ts"] {
       <<module>>
     }
+    class CodexEntry {
+      <<interface>>
+    }
+    class mod_core_codex["codex.ts"] {
+      <<module>>
+    }
     class StrikeStats {
       <<interface>>
     }
@@ -138,6 +144,9 @@ classDiagram
     }
   }
   namespace data {
+    class mod_data_glossary["glossary.ts"] {
+      <<module>>
+    }
     class GameDatabase {
       <<interface>>
     }
@@ -226,6 +235,12 @@ classDiagram
       <<interface>>
     }
     class SaveData {
+      <<interface>>
+    }
+    class SeenRecord {
+      <<interface>>
+    }
+    class GlossaryTerm {
       <<interface>>
     }
     class SuspendedUnit {
@@ -368,6 +383,10 @@ classDiagram
     class mod_scenes_DialogueScene["DialogueScene.ts"] {
       <<module>>
     }
+    class GlossaryScene
+    class GlossaryGeometry {
+      <<interface>>
+    }
     class JourneyScene
     class PartyScene
     class PartyGeometry {
@@ -387,6 +406,9 @@ classDiagram
       <<interface>>
     }
     class JourneyData {
+      <<interface>>
+    }
+    class GlossaryData {
       <<interface>>
     }
     class TitleScene
@@ -544,11 +566,17 @@ classDiagram
   GameDatabase "1" *-- "*" ChapterDef : chapters
   GameDatabase "1" *-- "*" CharacterDef : characters
   GameDatabase "1" *-- "*" ClassDef : classes
+  GameDatabase "1" *-- "*" GlossaryTerm : glossary
   GameDatabase "1" *-- "*" ItemDef : items
   GameDatabase "1" *-- "*" JourneyNode : journey
   GameDatabase "1" *-- "*" StageDef : stages
   GameDatabase "1" *-- "*" TerrainDef : terrain
   GameDatabase "1" *-- "*" WeaponDef : weapons
+  GlossaryData --> SaveData : save
+  GlossaryScene "1" *-- "*" CodexEntry : entries
+  GlossaryScene --> GlossaryData : opened
+  GlossaryScene --> GlossaryGeometry : geo
+  GlossaryScene --> TextMenu : menu
   HealOutcome --> ExpGain : exp
   HoldRepeater --> Timers : timers
   InventorySlot --> ItemDef : itemId
@@ -581,6 +609,7 @@ classDiagram
   Phaser_Scene <|-- BootScene
   Phaser_Scene <|-- CampScene
   Phaser_Scene <|-- DialogueScene
+  Phaser_Scene <|-- GlossaryScene
   Phaser_Scene <|-- JourneyScene
   Phaser_Scene <|-- PartyScene
   Phaser_Scene <|-- ResultScene
@@ -604,9 +633,12 @@ classDiagram
   SaveData "1" *-- "*" RosterEntry : roster
   SaveData --> ChapterDef : chapterId
   SaveData --> Convoy : convoy
+  SaveData --> SeenRecord : seen
   ScreenManager --> KeyValueStore : kv
   ScreenManager --> Layout : layout
   ScreenManager --> ViewPrefs : prefs
+  SeenRecord "1" *-- "*" CharacterDef : characters
+  SeenRecord "1" *-- "*" ClassDef : classes
   Selection --> Point : origin
   Selection --> RangeInfo : range
   Selection --> Unit : unit
@@ -837,6 +869,22 @@ classDiagram
       +promote(save: SaveData, characterId: string, db: GameDatabase, targetClassId: string) SaveData
       +livingRoster(save: SaveData) RosterEntry[]
       +devSaveForStage(stageId: string, db: GameDatabase) SaveData
+    }
+    class CodexEntry {
+      <<interface>>
+      +id: string
+      +title: string
+      +subtitle: string
+      +lines: string[]
+    }
+    class mod_core_codex["codex.ts"] {
+      <<module>>
+      +termEntries(db: GameDatabase) CodexEntry[]
+      +playableClassIds(db: GameDatabase) Set~string~
+      +classEntries(db: GameDatabase) CodexEntry[]
+      +bestiaryEntries(seen: SeenRecord | undefined, db: GameDatabase) CodexEntry[]
+      +codexEntries(tab: CodexTab, seen: SeenRecord | undefined, db: GameDatabase) CodexEntry[]
+      +recordSeen(seen: SeenRecord | undefined, units: readonly Unit[]) SeenRecord
     }
     class StrikeStats {
       <<interface>>
@@ -1106,6 +1154,10 @@ title: Classes — data
 classDiagram
   direction LR
   namespace data {
+    class mod_data_glossary["glossary.ts"] {
+      <<module>>
+      +terrainText(t: TerrainDef) string
+    }
     class GameDatabase {
       <<interface>>
       +classes: Record~string, ClassDef~
@@ -1122,6 +1174,7 @@ classDiagram
       +bonds: BondDef[]
       +campTalks: CampTalk[]
       +journey: JourneyNode[]
+      +glossary: GlossaryTerm[]
     }
     class mod_data_index["index.ts"] {
       <<module>>
@@ -1386,6 +1439,19 @@ classDiagram
       +roster: RosterEntry[]
       +convoy: Convoy
       +bonds?: Record~string, BondState~
+      +seen?: SeenRecord
+    }
+    class SeenRecord {
+      <<interface>>
+      +classes: Ref~ClassDef~[]
+      +characters: Ref~CharacterDef~[]
+    }
+    class GlossaryTerm {
+      <<interface>>
+      +id: string
+      +topic: GlossaryTopic
+      +term: string
+      +text: string
     }
     class SuspendedUnit {
       <<interface>>
@@ -1462,6 +1528,7 @@ classDiagram
   GameDatabase "1" *-- "*" ChapterDef : chapters
   GameDatabase "1" *-- "*" CharacterDef : characters
   GameDatabase "1" *-- "*" ClassDef : classes
+  GameDatabase "1" *-- "*" GlossaryTerm : glossary
   GameDatabase "1" *-- "*" ItemDef : items
   GameDatabase "1" *-- "*" JourneyNode : journey
   GameDatabase "1" *-- "*" StageDef : stages
@@ -1481,6 +1548,9 @@ classDiagram
   SaveData "1" *-- "*" RosterEntry : roster
   SaveData --> ChapterDef : chapterId
   SaveData --> Convoy : convoy
+  SaveData --> SeenRecord : seen
+  SeenRecord "1" *-- "*" CharacterDef : characters
+  SeenRecord "1" *-- "*" ClassDef : classes
   StageDef "1" *-- "*" CacheDef : caches
   StageDef "1" *-- "*" CharacterDef : recruitOnClear
   StageDef "1" *-- "*" DialogueLine : postDialogue
@@ -2126,6 +2196,36 @@ classDiagram
       <<module>>
       +runDialogue(scene: Phaser.Scene, lines: DialogueLine[]) Promise~void~
     }
+    class GlossaryScene {
+      +menu: TextMenu
+      +tab: CodexTab
+      +entries: CodexEntry[]
+      -page: number
+      -opened: GlossaryData
+      -geo: GlossaryGeometry
+      -spacing: number
+      -tabTexts: Phaser.GameObjects.Text[]
+      -details: Phaser.GameObjects.Text
+      -empty: Phaser.GameObjects.Text
+      +relayout() void
+      +create(data: GlossaryData) void
+      +setTab(tab: CodexTab, silent: any) void
+      -showPage(focus: string) void
+      -showEntry(id: string | undefined) void
+      -leave() void
+    }
+    class GlossaryGeometry {
+      <<interface>>
+      +tabsY: number
+      +listX: number
+      +listY: number
+      +listW: number
+      +rows: number
+      +panelX: number
+      +panelY: number
+      +panelW: number
+      +panelH: number
+    }
     class JourneyScene {
       -data0: JourneyData
       -going: boolean
@@ -2235,6 +2335,12 @@ classDiagram
       +seed?: number
       +instant?: boolean
     }
+    class GlossaryData {
+      <<interface>>
+      +save?: SaveData
+      +returnTo: title | camp
+      +tab?: CodexTab
+    }
     class TitleScene {
       +menu: TextMenu
       +relayout() void
@@ -2253,6 +2359,8 @@ classDiagram
   }
   BattleScene --> Selection : selection
   BattleScene --> Targeting : targeting
+  GlossaryScene --> GlossaryData : opened
+  GlossaryScene --> GlossaryGeometry : geo
   JourneyScene --> JourneyData : data0
   PartyData --> ResultData : result
   PartyScene --> PartyData : lastData
@@ -2262,6 +2370,7 @@ classDiagram
   Phaser_Scene <|-- BootScene
   Phaser_Scene <|-- CampScene
   Phaser_Scene <|-- DialogueScene
+  Phaser_Scene <|-- GlossaryScene
   Phaser_Scene <|-- JourneyScene
   Phaser_Scene <|-- PartyScene
   Phaser_Scene <|-- ResultScene

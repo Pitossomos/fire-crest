@@ -12,7 +12,7 @@ import { music } from '../render/music';
 import { clearSave, loadSave, writeSave } from '../save/save';
 import { clearSuspend, loadSuspend } from '../save/suspend';
 import { canRestore } from '../core/suspend';
-import type { BattleData, CampData, JourneyData } from './scene-data';
+import type { BattleData, CampData, GlossaryData, JourneyData } from './scene-data';
 
 /** Lê parâmetros de desenvolvimento da URL (?stage=c1s3&seed=42). */
 export function urlParams(): { stage?: string; seed?: number } {
@@ -99,12 +99,18 @@ export class TitleScene extends Phaser.Scene {
     options.push({ id: 'casual', label: 'Novo jogo — Casual (caídos voltam)' });
     options.push({ id: 'c2-classic', label: 'Capítulo 2 com time pronto — Clássico' });
     options.push({ id: 'c2-casual', label: 'Capítulo 2 com time pronto — Casual' });
+    options.push({ id: 'glossary', label: 'Glossário e bestiário' });
     options.push({ id: 'view', label: 'Opções de tela' });
 
     this.menu = new TextMenu(this, cx, dy + (narrow ? 290 : 280), options, (id) => {
       if (id === 'view') {
         openViewOptions(this.game);
         this.menu?.rearm();
+      } else if (id === 'glossary') {
+        this.cameras.main.fadeOut(200);
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+          this.scene.start('Glossary', { save, returnTo: 'title' } satisfies GlossaryData);
+        });
       } else if (id === 'continue' && save && resume) {
         this.cameras.main.fadeOut(300);
         this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
@@ -119,7 +125,7 @@ export class TitleScene extends Phaser.Scene {
       } else {
         this.start(this.newGame(id as GameMode), 'Journey');
       }
-    }, narrow ? 44 : 38, { fontSize: narrow ? 17 : 20 });
+    }, narrow ? 44 : options.length > 6 ? 32 : 38, { fontSize: narrow ? 17 : 20 });
 
     const help = this.add.text(cx, CONTENT.y + CONTENT.height - 28,
       `↑/↓ e Enter, ou clique · M: som ${isMuted() ? 'desligado' : 'ligado'}`, {
