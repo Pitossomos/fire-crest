@@ -14,12 +14,12 @@ export function clearedInChapter(save: SaveData, db: GameDatabase): number {
 
 /**
  * Trecho da campanha: começo ("a", até 2 fases vencidas no capítulo) ou fim
- * ("b") de cada capítulo. Capítulos sem conversas próprias usam o último trecho.
+ * ("b") de cada capítulo. Capítulos sem conversas próprias usam o último trecho (c3).
  */
 export function campSegment(save: SaveData, db: GameDatabase): CampSegment {
   const order = db.chapters[save.chapterId]?.order ?? 1;
   const half = clearedInChapter(save, db) <= 2 ? 'a' : 'b';
-  return (order <= 1 ? `c1${half}` : `c2${half}`) as CampSegment;
+  return `c${Math.min(3, Math.max(1, order))}${half}` as CampSegment;
 }
 
 /** Conversa de acampamento de um herói no trecho atual. */

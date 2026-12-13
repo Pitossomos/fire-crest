@@ -3,11 +3,11 @@ import { applyVictory, buildStageUnits, newCampaign, newCampaignAt } from '../sr
 import { simulate } from './simulate';
 import { BattleState } from '../src/core/battle-state';
 import { pointKey } from '../src/core/grid';
-import { distanceField } from '../src/core/pathfinding';
 import { DB } from '../src/data';
-import { NARRATOR_ID } from '../src/data/characters';
+import { checkStage } from './stage-checks';
 import { CHAPTER_1, CHAPTER_1_STAGES } from '../src/data/chapter1';
 import { CHAPTER_2_STAGES } from '../src/data/chapter2';
+import { CHAPTER_3_STAGES } from '../src/data/chapter3';
 import type { StageDef } from '../src/data/types';
 
 describe('Capítulo 1', () => {
@@ -19,11 +19,12 @@ describe('Capítulo 1', () => {
 
 describe('capítulos', () => {
   it('estão em ordem, encadeados e com fases existentes', () => {
-    expect(DB.chapterOrder).toEqual(['c1', 'c2']);
+    expect(DB.chapterOrder).toEqual(['c1', 'c2', 'c3']);
     expect(DB.chapters.c1.nextChapterId).toBe('c2');
+    expect(DB.chapters.c2.nextChapterId).toBe('c3');
     for (const id of DB.chapterOrder) {
       const ch = DB.chapters[id];
-      expect(ch.stageIds).toHaveLength(5);
+      expect(ch.stageIds, id).toHaveLength(5);
       for (const sid of ch.stageIds) expect(DB.stages[sid]?.chapterId, sid).toBe(id);
       for (const m of ch.premade ?? []) expect(DB.characters[m.characterId], m.characterId).toBeDefined();
     }
@@ -32,62 +33,7 @@ describe('capítulos', () => {
 
 const ALL_STAGES = Object.values(DB.stages);
 
-describe.each(ALL_STAGES.map((s) => [`${s.id} ${s.name}`, s] as [string, StageDef]))('%s', (_name, stage) => {
-  const state = new BattleState(stage, DB, { seed: 1 });
-
-  it('mapa entre 15×10 e 30×20, Cap. 1 sem rolagem; unidades em tiles distintos e transponíveis', () => {
-    expect(state.map.width).toBeGreaterThanOrEqual(15);
-    expect(state.map.height).toBeGreaterThanOrEqual(10);
-    expect(state.map.width).toBeLessThanOrEqual(30);
-    expect(state.map.height).toBeLessThanOrEqual(20);
-    if (stage.chapterId === 'c1') expect([state.map.width, state.map.height]).toEqual([15, 10]);
-    const keys = state.units.map((u) => pointKey(u.position));
-    expect(new Set(keys).size).toBe(keys.length);
-  });
-
-  it('tem exatamente um lorde do jogador e todos os heróis iniciais conectados ao lorde', () => {
-    const lords = state.units.filter((u) => u.faction === 'player' && u.isLord);
-    expect(lords).toHaveLength(1);
-    const field = distanceField(state.map, [lords[0].position]);
-    for (const u of state.unitsOf('player')) expect(field.has(pointKey(u.position)), u.name).toBe(true);
-  });
-
-  it('o objetivo é alcançável pelo lorde', () => {
-    const lord = state.units.find((u) => u.isLord)!;
-    const o = stage.objective;
-    if (o.kind === 'seize') {
-      expect(state.map.moveCost({ x: o.x!, y: o.y! })).not.toBeNull();
-      expect(distanceField(state.map, [{ x: o.x!, y: o.y! }]).has(pointKey(lord.position))).toBe(true);
-    }
-    if (o.kind === 'boss') {
-      const boss = state.units.find((u) => u.characterId === o.targetId);
-      expect(boss?.boss, 'chefe marcado com boss: true').toBe(true);
-      expect(distanceField(state.map, [boss!.position]).has(pointKey(lord.position))).toBe(true);
-    }
-    if (o.kind === 'survive') expect(o.turns).toBeGreaterThan(0);
-  });
-
-  it('eventos e falas referenciam personagens existentes', () => {
-    const lines = [...stage.preDialogue, ...stage.postDialogue, ...stage.events.flatMap((e) => e.dialogue)];
-    for (const l of lines) expect(l.speakerId === NARRATOR_ID || l.speakerId in DB.characters, l.speakerId).toBe(true);
-    const ids = stage.events.map((e) => e.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    const inStage = new Set(stage.units.map((u) => u.characterId).filter(Boolean));
-    for (const e of stage.events) {
-      for (const p of e.spawns) {
-        expect(state.map.inBounds({ x: p.x, y: p.y }), `${e.id}: spawn fora do mapa`).toBe(true);
-        if (p.characterId) inStage.add(p.characterId);
-      }
-    }
-    for (const e of stage.events) {
-      if (e.unitId) expect(inStage.has(e.unitId), `${e.id}: ${e.unitId}`).toBe(true);
-      if (e.otherUnitId) expect(inStage.has(e.otherUnitId), `${e.id}: ${e.otherUnitId}`).toBe(true);
-      if (e.recruitId) expect(inStage.has(e.recruitId), `${e.id}: ${e.recruitId}`).toBe(true);
-      if (e.on === 'tileReached') expect(state.map.moveCost({ x: e.x!, y: e.y! })).not.toBeNull();
-    }
-    for (const id of stage.recruitOnClear ?? []) expect(inStage.has(id)).toBe(true);
-  });
-});
+describe.each(ALL_STAGES.map((s) => [`${s.id} ${s.name}`, s] as [string, StageDef]))('%s', (_name, stage) => checkStage(stage));
 
 describe('simulação do capítulo (sanidade e balanceamento)', () => {
   it('a campanha simulada roda as 5 fases (com até 3 tentativas por fase)', () => {
@@ -137,6 +83,28 @@ describe('simulação do capítulo (sanidade e balanceamento)', () => {
     }
     console.log(`[balanceamento Cap. 2]\n${report.join('\n')}`);
     expect(report).toHaveLength(4);
+  });
+});
+
+describe('simulação do Capítulo 3 (time pré-montado promovido)', () => {
+  it('roda as fases sem erros, e o portão é vencível', () => {
+    const report: string[] = [];
+    let gateWins = 0;
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      let save = newCampaignAt('casual', 'c3', DB);
+      const line: string[] = [];
+      for (const stage of CHAPTER_3_STAGES) {
+        const state = new BattleState(stage, DB, { seed, units: buildStageUnits(stage, save, DB) });
+        const r = simulate(state);
+        line.push(`${stage.id}:${r.result}@t${r.turn}`);
+        if (stage.id === 'c3s1' && r.result === 'victory') gateWins++;
+        if (r.result !== 'victory') break;
+        save = applyVictory(save, r.state);
+      }
+      report.push(`seed ${seed}: ${line.join(' ')}`);
+    }
+    console.log(`[balanceamento Cap. 3]\n${report.join('\n')}`);
+    expect(gateWins).toBeGreaterThanOrEqual(4);
   });
 });
 

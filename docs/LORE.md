@@ -101,3 +101,32 @@ Nas casas, fortalezas e ruínas de Aldrenn ainda há o que a Ordem não confisco
 - o **Tomo Radiante** e o **Tomo da Alvorada**, que a Ordem tentou esconder em Vessaria;
 - a **Égide da Aurora**, numa capela esquecida da Catedral;
 - a **Lâmina do Sol**, presa em correntes negras no altar de Malachar.
+
+---
+
+# Capítulo 3 — A Capital de Solmarch
+
+As cartas de Malachar levam o grupo à **Capital de Solmarch**, cidade de sete colinas onde o pai de Aren reinou. A Ordem do Ocaso fechou os portões, queimou o Mercado do Sol e desviou a água do povo para as cisternas da cidadela. É ali que o **Grão-Hierofante** reúne as brasas roubadas. O time chega já promovido pela pira de Vessa.
+
+## Novos antagonistas
+
+- **Capitã Ysolde Grael** — capitã da guarda e ex-cadete de Hadric. Fecha o Portão do Leste por ordem do Hierofante, "para a cidade parar de sangrar".
+- **Prior Ancel** — pregador do Sono Sagrado, que ensinou Lys a ler no convento. Mandou queimar o Mercado do Sol.
+- **Mestre Oswin** — engenheiro real que construiu os aquedutos. Virou Esvaído nas cisternas e repete a última ordem: "a comporta fica fechada".
+- **Madre Cassia, a Voz dos Sinos** — guarda a Torre dos Sinos. Cada badalada manda a cidade dormir mais cedo. Cantou no mesmo coro que Lys.
+- **Grão-Hierofante Ozren** — líder da Ordem do Ocaso. Na Catedral Solar, funde as brasas roubadas numa esfera para devorar o sol (o "Eclipse Eterno").
+
+## Fases
+
+| # | Fase | Objetivo | Novidade |
+|---|---|---|---|
+| 1 | **Os Portões da Capital** | Tomar o Portão do Leste | Arqueiros no alto da muralha, Sentinelas guardando o portão |
+| 2 | **O Mercado em Cinzas** | Resistir 7 turnos na praça | Milícia aliada para proteger, ondas de inimigos pelas ruas, Ancel opcional |
+| 3 | **Os Aquedutos** | Chegar à grande comporta | Canais com pontes estreitas, Esvaídos subindo pela água |
+| 4 | **A Torre dos Sinos** | Derrotar Madre Cassia | Três andares com portas estreitas, fiéis chamados pelos sinos |
+| 5 | **A Catedral Solar** | Derrotar o Grão-Hierofante | A fusão das brasas chama Esvaídos; trilha do chefe final |
+
+Com a água de volta às fontes, os sinos da Torre tocam alarme: a Ordem sabe que o filho do rei está na cidade. Do alto da Torre, Aren vê a luz vermelha da fusão na Catedral Solar.
+
+**Final do arco:** a esfera se parte, e as brasas voltam sozinhas para os Faróis de onde vieram. O Farol da Capital acende: três dos Sete Faróis brilham outra vez. Aren recusa o trono vazio ("o povo precisa de água, pão e luz") e a estrada segue rumo aos quatro Faróis que faltam.
+

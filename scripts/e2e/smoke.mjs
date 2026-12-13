@@ -41,6 +41,7 @@ async function until(predicate, arg, timeout = 60000, label = 'condição') {
     if (await page.evaluate(predicate, arg)) return;
     await page.waitForTimeout(150);
   }
+  await page.screenshot({ path: join(shots, 'timeout.png') }).catch(() => {});
   throw new Error(`Tempo esgotado esperando: ${label}`);
 }
 
@@ -300,7 +301,7 @@ if (!s.outcome) {
   await shot('12b-camp');
   if (await musicNow() !== 'camp') fail(`esperava a música do acampamento, veio ${await musicNow()}`);
   const campOptions = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Camp').menu.options.map((o) => o.id));
-  if (campOptions.join(',') !== 'talk,bonds,party,glossary,travel,title') fail(`menu do acampamento inesperado: ${campOptions}`);
+  if (campOptions.join(',') !== 'talk,bonds,party,skirmish,glossary,travel,title') fail(`menu do acampamento inesperado: ${campOptions}`);
   await pickIn('Camp', 'talk');
   await pickIn('Camp', 'mira');
   await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 3000 }).catch(() => fail('conversar deveria abrir um diálogo'));
@@ -620,6 +621,38 @@ await page.waitForTimeout(300);
 await pickIn('Party', 'exit');
 await campReady().catch(() => fail('sair do time deveria voltar ao acampamento'));
 
+// --- Escaramuça de treino (#8): mapa gerado, vitória e volta ao acampamento ---
+const beforeSkirmish = await savedNow();
+await pickIn('Camp', 'skirmish');
+await until(idle, null, 20000, 'escaramuça pronta');
+const sk = await page.evaluate(() => {
+  const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
+  return { id: b.stage.id, w: b.map.width, h: b.map.height, enemies: b.units.filter((u) => u.faction === 'enemy').length };
+});
+if (sk.id !== 'skirmish' || sk.w !== 15 || sk.h !== 10 || sk.enemies < 2) fail(`escaramuça inesperada: ${JSON.stringify(sk)}`);
+await shot('24i-skirmish');
+const skOut = await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  for (const u of sc.battle.units) if (u.faction === 'enemy') u.hp = 0;
+  sc.checkOutcome();
+  return sc.outcome;
+});
+if (skOut !== 'victory') fail(`esperava vitória na escaramuça, veio ${skOut}`);
+await page.waitForTimeout(900);
+await press('Enter', 700);
+await until(() => window.__FIRE_CREST__.scene.isActive('Result'), null, 15000, 'resultado da escaramuça');
+await page.waitForTimeout(400);
+await shot('24j-skirmish-result');
+const afterSkirmish = await savedNow();
+if (afterSkirmish.nextStageIndex !== beforeSkirmish.nextStageIndex || afterSkirmish.chapterId !== beforeSkirmish.chapterId) {
+  fail(`a escaramuça não deveria avançar a fase: ${beforeSkirmish.nextStageIndex} → ${afterSkirmish.nextStageIndex}`);
+}
+const resultIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').menu.options.map((o) => o.id));
+if (resultIds.includes('retry')) fail(`o resultado da escaramuça não deveria ter "Tentar de novo": ${resultIds}`);
+await pickIn('Result', 'next');
+await campReady().catch(() => fail('depois da escaramuça deveria voltar ao acampamento'));
+await page.waitForTimeout(400);
+
 // --- Glossário e bestiário (#7): pelo acampamento, nas três abas ---
 const glossary = (pg = page) => pg.evaluate(() => {
   const s = window.__FIRE_CREST__.scene.getScene('Glossary');
@@ -663,6 +696,52 @@ g = await glossary();
 if (g.tab !== 'bestiary' || !g.ids.includes('char-grull')) fail(`o bestiário pelo título deveria ler o save: ${JSON.stringify(g)}`);
 await press('Escape', 400);
 await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Title'), null, { timeout: 5000 }).catch(() => fail('sair do glossário deveria voltar ao título'));
+
+// --- Capítulo 3 (#9): começar pelo título com o time promovido ---
+await page.evaluate(() => { localStorage.removeItem('fire-crest-save-v1'); localStorage.removeItem('fire-crest-suspend-v1'); });
+await page.goto(url);
+await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
+await page.waitForTimeout(500);
+await pickIn('Title', 'chapters');
+const chapterIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').menu.options.map((o) => o.id));
+if (!chapterIds.includes('ch:c3:casual')) fail(`o título deveria oferecer o Cap. 3: ${chapterIds}`);
+await shot('24k-title-chapters');
+await pickIn('Title', 'ch:c3:casual');
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 8000 }).catch(() => fail('o Cap. 3 deveria abrir a jornada'));
+await page.waitForTimeout(1500);
+await shot('24l-c3-journey');
+await page.keyboard.press('Enter');
+await until(idle, null, 25000, 'Cap. 3, Fase 1 pronta');
+const c3 = await page.evaluate(() => {
+  const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
+  return { stage: b.stage.id, aren: b.units.find((u) => u.characterId === 'aren').classDef.id, heroes: b.units.filter((u) => u.faction === 'player').length };
+});
+if (c3.stage !== 'c3s1' || c3.aren !== 'sunlord' || c3.heroes !== 10) fail(`Cap. 3 inesperado: ${JSON.stringify(c3)}`);
+await shot('24m-c3s1');
+
+// --- Capítulo 3, Catedral Solar (#10): trilha do chefe final e tela de encerramento ---
+await page.evaluate(() => { localStorage.removeItem('fire-crest-save-v1'); localStorage.removeItem('fire-crest-suspend-v1'); });
+await page.goto(`${url}/?stage=c3s5&seed=3`);
+await until(idle, null, 25000, 'Catedral Solar pronta');
+if (await musicNow() !== 'final') fail(`esperava a trilha do chefe final, veio ${await musicNow()}`);
+await shot('24n-c3s5');
+const finale = await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  sc.battle.units.find((u) => u.characterId === 'hierophant').hp = 0;
+  sc.checkOutcome();
+  return sc.outcome;
+});
+if (finale !== 'victory') fail(`derrotar o Hierofante deveria vencer a fase: ${finale}`);
+// Enter fecha o banner de vitória (insiste até a tela de resultado; Esc pula os diálogos).
+for (let i = 0; i < 60 && !(await sceneActive('Result')); i++) await press((await dialogueOpen()) ? 'Escape' : 'Enter', 400);
+if (!(await sceneActive('Result'))) fail('esperava a tela de fim do Cap. 3');
+await page.waitForTimeout(500);
+const endTexts = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').children.list.filter((o) => o.type === 'Text').map((o) => o.text));
+if (!endTexts.some((t) => t === 'Fim do Capítulo 3')) fail(`esperava "Fim do Capítulo 3": ${endTexts.slice(0, 3)}`);
+if (!endTexts.some((t) => /obrigado por jogar/i.test(t))) fail('a tela de fim deveria ter o encerramento do arco');
+const endIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').menu.options.map((o) => o.id));
+if (endIds.includes('next') || endIds.includes('chapter')) fail(`sem próximo capítulo, o fim não deveria seguir viagem: ${endIds}`);
+await shot('24o-c3-ending');
 
 // --- Regressão: clique na ponta da linha do menu de ações com a câmera rolada (Cap. 2) ---
 await page.goto(`${url}/?stage=c2s4&seed=5`);

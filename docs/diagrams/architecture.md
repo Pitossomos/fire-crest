@@ -17,22 +17,22 @@ flowchart TB
   ui["<b>ui/ — controles de toque (DOM)</b><br/>3 módulo(s)"]:::layer_ui
   scenes["<b>scenes/ — cenas Phaser (controladores)</b><br/>10 módulo(s)"]:::layer_scenes
   render["<b>render/ — componentes visuais</b><br/>23 módulo(s)"]:::layer_render
-  core["<b>core/ — regras do jogo (puro)</b><br/>22 módulo(s)"]:::layer_core
-  data["<b>data/ — definições e conteúdo</b><br/>28 módulo(s)"]:::layer_data
+  core["<b>core/ — regras do jogo (puro)</b><br/>24 módulo(s)"]:::layer_core
+  data["<b>data/ — definições e conteúdo</b><br/>34 módulo(s)"]:::layer_data
   save["<b>save/ — persistência</b><br/>3 módulo(s)"]:::layer_save
   ext_phaser[("phaser")]:::external
   app -->|"1 import(s)"| ext_phaser
   app -->|"5 import(s)"| render
   app -->|"9 import(s)"| scenes
   app -->|"3 import(s)"| ui
-  core -->|"5 import(s), 25 só tipos"| data
+  core -->|"6 import(s), 29 só tipos"| data
   render -->|"1 import(s), 11 só tipos"| core
   render -->|"2 import(s), 8 só tipos"| data
   render -->|"12 import(s), 2 só tipos"| ext_phaser
   render -->|"1 import(s), 2 só tipos"| save
   save -->|"1 import(s)"| core
   save -.->|"2 só tipos"| data
-  scenes -->|"23 import(s), 3 só tipos"| core
+  scenes -->|"25 import(s), 3 só tipos"| core
   scenes -->|"11 import(s), 8 só tipos"| data
   scenes -->|"9 import(s)"| ext_phaser
   scenes -->|"41 import(s), 1 só tipos"| render
@@ -105,6 +105,7 @@ flowchart TB
   subgraph layer_core["src/core"]
     src_core_ai_ts["ai.ts"]
     src_core_battle_map_ts["battle-map.ts"]
+    src_core_battle_music_ts["battle-music.ts"]
     src_core_battle_state_ts["battle-state.ts"]
     src_core_bonds_ts["bonds.ts"]
     src_core_camp_ts["camp.ts"]
@@ -122,6 +123,7 @@ flowchart TB
     src_core_pathfinding_ts["pathfinding.ts"]
     src_core_quotes_ts["quotes.ts"]
     src_core_rng_ts["rng.ts"]
+    src_core_skirmish_ts["skirmish.ts"]
     src_core_suspend_ts["suspend.ts"]
     src_core_unit_factory_ts["unit-factory.ts"]
     src_core_unit_ts["unit.ts"]
@@ -143,6 +145,12 @@ flowchart TB
     src_data_chapter2_stage3_ts["chapter2/stage3.ts"]
     src_data_chapter2_stage4_ts["chapter2/stage4.ts"]
     src_data_chapter2_stage5_ts["chapter2/stage5.ts"]
+    src_data_chapter3_index_ts["chapter3/index.ts"]
+    src_data_chapter3_stage1_ts["chapter3/stage1.ts"]
+    src_data_chapter3_stage2_ts["chapter3/stage2.ts"]
+    src_data_chapter3_stage3_ts["chapter3/stage3.ts"]
+    src_data_chapter3_stage4_ts["chapter3/stage4.ts"]
+    src_data_chapter3_stage5_ts["chapter3/stage5.ts"]
     src_data_characters_ts["characters.ts"]
     src_data_classes_ts["classes.ts"]
     src_data_glossary_ts["glossary.ts"]
@@ -192,6 +200,9 @@ flowchart TB
   src_core_party_ts --> src_data_index_ts
   src_core_pathfinding_ts --> src_core_faction_ts
   src_core_pathfinding_ts --> src_core_grid_ts
+  src_core_skirmish_ts --> src_core_campaign_ts
+  src_core_skirmish_ts --> src_core_rng_ts
+  src_core_skirmish_ts --> src_data_terrain_ts
   src_core_suspend_ts --> src_core_battle_state_ts
   src_core_suspend_ts --> src_core_campaign_ts
   src_core_suspend_ts --> src_core_events_ts
@@ -219,6 +230,16 @@ flowchart TB
   src_data_chapter2_stage3_ts --> src_data_terrain_ts
   src_data_chapter2_stage4_ts --> src_data_terrain_ts
   src_data_chapter2_stage5_ts --> src_data_terrain_ts
+  src_data_chapter3_index_ts --> src_data_chapter3_stage1_ts
+  src_data_chapter3_index_ts --> src_data_chapter3_stage2_ts
+  src_data_chapter3_index_ts --> src_data_chapter3_stage3_ts
+  src_data_chapter3_index_ts --> src_data_chapter3_stage4_ts
+  src_data_chapter3_index_ts --> src_data_chapter3_stage5_ts
+  src_data_chapter3_stage1_ts --> src_data_terrain_ts
+  src_data_chapter3_stage2_ts --> src_data_terrain_ts
+  src_data_chapter3_stage3_ts --> src_data_terrain_ts
+  src_data_chapter3_stage4_ts --> src_data_terrain_ts
+  src_data_chapter3_stage5_ts --> src_data_terrain_ts
   src_data_characters_ts --> src_data_stats_ts
   src_data_classes_ts --> src_data_stats_ts
   src_data_glossary_ts --> src_data_terrain_ts
@@ -228,6 +249,7 @@ flowchart TB
   src_data_index_ts --> src_data_camp_talks_ts
   src_data_index_ts --> src_data_chapter1_index_ts
   src_data_index_ts --> src_data_chapter2_index_ts
+  src_data_index_ts --> src_data_chapter3_index_ts
   src_data_index_ts --> src_data_characters_ts
   src_data_index_ts --> src_data_classes_ts
   src_data_index_ts --> src_data_glossary_ts
@@ -307,6 +329,7 @@ flowchart TB
   src_save_suspend_ts --> src_save_save_ts
   src_scenes_BattleScene_ts --> ext_phaser
   src_scenes_BattleScene_ts --> src_core_ai_ts
+  src_scenes_BattleScene_ts --> src_core_battle_music_ts
   src_scenes_BattleScene_ts --> src_core_battle_state_ts
   src_scenes_BattleScene_ts --> src_core_campaign_ts
   src_scenes_BattleScene_ts --> src_core_combat_ts
@@ -316,6 +339,7 @@ flowchart TB
   src_scenes_BattleScene_ts --> src_core_objectives_ts
   src_scenes_BattleScene_ts --> src_core_pathfinding_ts
   src_scenes_BattleScene_ts --> src_core_quotes_ts
+  src_scenes_BattleScene_ts --> src_core_skirmish_ts
   src_scenes_BattleScene_ts --> src_core_suspend_ts
   src_scenes_BattleScene_ts --> src_data_index_ts
   src_scenes_BattleScene_ts --> src_render_ActionMenu_ts
