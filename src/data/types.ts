@@ -274,6 +274,8 @@ export interface StageDef {
   caches?: CacheDef[];
   /** Hora do dia (cor do mapa, luzes e partículas); padrão: dia. */
   timeOfDay?: TimeOfDay;
+  /** Batalha contra o chefe final do arco: toca a trilha do chefe final enquanto ele vive. */
+  finalBoss?: boolean;
 }
 
 /** @entity Herói de um time pré-montado (começar um capítulo sem save anterior). */
@@ -294,6 +296,8 @@ export interface ChapterDef {
   nextChapterId?: Ref<ChapterDef>;
   /** Time usado ao começar o capítulo direto do título. */
   premade?: PremadeMember[];
+  /** Subtítulo da tela de fim do capítulo. */
+  ending?: string;
 }
 
 /** @entity Estado salvo de um personagem entre fases. */

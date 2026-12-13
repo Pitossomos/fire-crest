@@ -113,14 +113,20 @@ As cartas de Malachar levam o grupo à **Capital de Solmarch**, cidade de sete c
 - **Capitã Ysolde Grael** — capitã da guarda e ex-cadete de Hadric. Fecha o Portão do Leste por ordem do Hierofante, "para a cidade parar de sangrar".
 - **Prior Ancel** — pregador do Sono Sagrado, que ensinou Lys a ler no convento. Mandou queimar o Mercado do Sol.
 - **Mestre Oswin** — engenheiro real que construiu os aquedutos. Virou Esvaído nas cisternas e repete a última ordem: "a comporta fica fechada".
+- **Madre Cassia, a Voz dos Sinos** — guarda a Torre dos Sinos. Cada badalada manda a cidade dormir mais cedo. Cantou no mesmo coro que Lys.
+- **Grão-Hierofante Ozren** — líder da Ordem do Ocaso. Na Catedral Solar, funde as brasas roubadas numa esfera para devorar o sol (o "Eclipse Eterno").
 
-## Fases (parte 1)
+## Fases
 
 | # | Fase | Objetivo | Novidade |
 |---|---|---|---|
 | 1 | **Os Portões da Capital** | Tomar o Portão do Leste | Arqueiros no alto da muralha, Sentinelas guardando o portão |
 | 2 | **O Mercado em Cinzas** | Resistir 7 turnos na praça | Milícia aliada para proteger, ondas de inimigos pelas ruas, Ancel opcional |
 | 3 | **Os Aquedutos** | Chegar à grande comporta | Canais com pontes estreitas, Esvaídos subindo pela água |
+| 4 | **A Torre dos Sinos** | Derrotar Madre Cassia | Três andares com portas estreitas, fiéis chamados pelos sinos |
+| 5 | **A Catedral Solar** | Derrotar o Grão-Hierofante | A fusão das brasas chama Esvaídos; trilha do chefe final |
 
-**Gancho:** com a água de volta às fontes, os sinos da **Torre dos Sinos** tocam alarme. A Ordem sabe que o filho do rei está na cidade.
+Com a água de volta às fontes, os sinos da Torre tocam alarme: a Ordem sabe que o filho do rei está na cidade. Do alto da Torre, Aren vê a luz vermelha da fusão na Catedral Solar.
+
+**Final do arco:** a esfera se parte, e as brasas voltam sozinhas para os Faróis de onde vieram. O Farol da Capital acende: três dos Sete Faróis brilham outra vez. Aren recusa o trono vazio ("o povo precisa de água, pão e luz") e a estrada segue rumo aos quatro Faróis que faltam.
 

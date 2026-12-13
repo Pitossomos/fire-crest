@@ -145,6 +145,20 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     bio: 'Engenheiro real que construiu os aquedutos da Capital. Desceu às cisternas para fechar as comportas da Ordem, e o Cinzento o encontrou primeiro.',
     look: { hairStyle: 'swept', hairColor: '#b8c0c8', skin: '#a7b0b8', eyes: '#d8f0ff', outfit: '#4a5560', beardColor: '#b8c0c8', accessories: ['beard', 'goggles'], hollow: true },
   },
+  cassia: {
+    id: 'cassia', villain: true, name: 'Madre Cassia', title: 'A Voz dos Sinos', classId: 'inquisitor', level: 11,
+    stats: stats(40, 5, 13, 11, 9, 6, 8, 12), growths: stats(70, 20, 60, 50, 45, 40, 30, 50),
+    weaponId: 'ash_rosary',
+    bio: 'Guarda a Torre dos Sinos. Cada badalada dela chama os fiéis da Ordem e manda a cidade inteira dormir mais cedo.',
+    look: { hairStyle: 'bun', hairColor: '#e0e0e0', skin: '#f0d8c8', eyes: '#5a2030', outfit: '#141018', trim: '#c8c8c8', accessories: ['schema', 'veil'] },
+  },
+  hierophant: {
+    id: 'hierophant', villain: true, name: 'Grão-Hierofante Ozren', title: 'Pai do Eclipse Eterno', classId: 'inquisitor', level: 12,
+    stats: stats(44, 6, 13, 11, 8, 7, 8, 11), growths: stats(70, 20, 60, 50, 45, 40, 30, 50),
+    weaponId: 'eclipse_tome',
+    bio: 'Líder da Ordem do Ocaso. Reúne as brasas roubadas dos portadores na Catedral Solar para fundi-las numa só e devorar o sol.',
+    look: { hairStyle: 'long', hairColor: '#f0f0f0', skin: '#e8d0c0', eyes: '#ff5a1f', outfit: '#0c0a10', trim: '#b0182a', beardColor: '#f0f0f0', accessories: ['mitre', 'beard', 'schema'] },
+  },
   seraphine: {
     id: 'seraphine', villain: true, name: 'Seraphine Vael', title: 'Inquisidora do Ocaso', classId: 'inquisitor', level: 10,
     stats: stats(34, 6, 10, 11, 10, 8, 6, 10), growths: stats(70, 20, 60, 50, 45, 40, 30, 50),

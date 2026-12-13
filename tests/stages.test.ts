@@ -24,8 +24,7 @@ describe('capítulos', () => {
     expect(DB.chapters.c2.nextChapterId).toBe('c3');
     for (const id of DB.chapterOrder) {
       const ch = DB.chapters[id];
-      // O Capítulo 3 chega em duas partes: fases 1–3 agora, 4–5 depois.
-      expect(ch.stageIds.length, id).toBe(id === 'c3' ? 3 : 5);
+      expect(ch.stageIds, id).toHaveLength(5);
       for (const sid of ch.stageIds) expect(DB.stages[sid]?.chapterId, sid).toBe(id);
       for (const m of ch.premade ?? []) expect(DB.characters[m.characterId], m.characterId).toBeDefined();
     }

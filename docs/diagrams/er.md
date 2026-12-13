@@ -65,6 +65,7 @@ erDiagram
     list stageIds FK "-> StageDef"
     string nextChapterId FK "-> ChapterDef; opcional"
     list premade "opcional; PremadeMember[]"
+    string ending "opcional"
   }
   CharacterDef {
     string id PK
@@ -211,6 +212,7 @@ erDiagram
     list recruitOnClear FK "-> CharacterDef; opcional"
     list caches "opcional; CacheDef[]"
     TimeOfDay timeOfDay "opcional"
+    boolean finalBoss "opcional"
   }
   SuspendData {
     object version "1"
