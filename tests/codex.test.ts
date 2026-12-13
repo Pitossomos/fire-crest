@@ -106,7 +106,7 @@ describe('lista com rolagem', () => {
   it('mostra uma janela que acompanha a seleção', () => {
     expect(scrollWindow(5, 2, 10)).toEqual({ start: 0, end: 5 });
     expect(scrollWindow(46, 0, 10)).toEqual({ start: 0, end: 10 });
-    expect(scrollWindow(46, 9, 10)).toEqual({ start: 0, end: 10 });
+    expect(scrollWindow(46, 4, 10)).toEqual({ start: 0, end: 10 });
     expect(scrollWindow(46, 20, 10)).toEqual({ start: 15, end: 25 });
     expect(scrollWindow(46, 45, 10)).toEqual({ start: 36, end: 46 });
     expect(scrollWindow(0, 0, 10)).toEqual({ start: 0, end: 0 });

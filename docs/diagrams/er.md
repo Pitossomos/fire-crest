@@ -121,6 +121,12 @@ erDiagram
     list spawns "UnitPlacement[]"
     string recruitId FK "-> CharacterDef; opcional"
   }
+  GlossaryEntry {
+    string id PK
+    string title_ "campo title"
+    GlossaryTopic topic
+    list text "string[]"
+  }
   InventorySlot {
     string itemId FK "-> ItemDef"
     number uses
@@ -184,6 +190,7 @@ erDiagram
     list roster "RosterEntry[]"
     Convoy convoy
     map bonds "opcional; Record<string, BondState>"
+    list seen "opcional; string[]"
   }
   StageDef {
     string id PK
@@ -356,6 +363,8 @@ erDiagram
 | `Convoy` | Baú do grupo: itens e armas guardados entre as fases. | `src/data/types.ts` |
 | `DialogueLine` | Uma fala de diálogo. | `src/data/types.ts` |
 | `EventTrigger` | Evento disparado durante a batalha. | `src/data/types.ts` |
+| `GlossaryEntry` | Termo do glossário. O texto pode ter marcadores como
+`{TRIANGLE_HIT}`, trocados pelos números das regras do jogo ao montar a tela. | `src/data/types.ts` |
 | `InventorySlot` | Item no inventário de uma unidade, com os usos restantes. | `src/data/types.ts` |
 | `ItemDef` | Item consumível (ex.: Poção). | `src/data/types.ts` |
 | `JourneyNode` | Ponto do mapa da jornada (uma fase, num lugar do continente). | `src/data/types.ts` |
