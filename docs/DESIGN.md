@@ -184,6 +184,13 @@ A resolução do jogo acompanha a orientação do aparelho (`src/render/layout.t
   - Só é registrado em produção (`src/ui/pwa.ts`).
 - **Botão "Instalar app"** no painel ⚙: aparece quando o navegador oferece a instalação (`beforeinstallprompt`, no Chrome e no Edge). No iPhone e no iPad, o painel mostra a dica "Compartilhar → Adicionar à Tela de Início" (`installMode` em `src/ui/pwa.ts`). Com o jogo já instalado, não aparece nada.
 
+## Consulta: glossário, classes e bestiário
+
+- Abre pelo título e pelo acampamento (`GlossaryScene`). Tem três abas, trocadas com ←/→ ou com toque, uma lista rolável à esquerda (em cima, no retrato) e a página da entrada ao lado (embaixo).
+- **Termos:** os textos ficam em `src/data/glossary.ts`, com marcadores como `{TRIANGLE_HIT}`. Os marcadores são preenchidos com as constantes do motor (`src/core/codex.ts`), para o texto nunca contradizer as regras. Um verbete por terreno é gerado de `DB.terrain`: custo por tipo de movimento, DEF, esquiva, cura e se é investigável ou intransponível.
+- **Classes:** todas as 46, com movimento, armas, atributos-base, promoções e de onde vêm.
+- **Bestiário:** só o que o grupo já enfrentou. `SaveData.seen` (opcional; saves antigos carregam vazios) ganha as classes inimigas e os chefes de cada fase vencida (`seenAfterBattle`, em `applyVictory`). Os chefes mostram retrato, título, história, nível, arma e atributos. As classes inimigas mostram as armas com que apareceram nas fases e o crescimento médio.
+
 ## Música
 
 Trilha chiptune sintetizada no navegador (`src/render/music.ts`), sem arquivos de áudio. As partituras ficam em texto em `src/data/music.ts`, na notação descrita em `src/render/music-score.ts`: colcheias, `[...]*n` para repetir e canais lead, harmonia, baixo e bateria.
@@ -322,6 +329,7 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 | C13 | Animações rápidas: velocidade normal/rápida no painel ⚙ e turbo da fase inimiga (Enter/✓) | ✅ |
 | C14 | Suspender batalha: snapshot automático na vez do jogador e "Continuar batalha" no título | ✅ |
 | C15 | Instalar como app (PWA): manifest, ícones em pixel-art, service worker offline e botão "Instalar app" no painel ⚙ | ✅ |
+| C16 | Consulta: glossário de regras e terrenos, todas as classes e bestiário do que já foi enfrentado (`SaveData.seen`) | ✅ |
 
 ### Desvios do plano original
 

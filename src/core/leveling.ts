@@ -2,6 +2,9 @@ import type { StatKey, Stats } from '../data/types';
 import type { Rng } from './rng';
 import type { Unit } from './unit';
 
+/** Nível mínimo para promover (ao fim da fase, se o jogador quiser). */
+export const PROMOTION_LEVEL = 5;
+
 export const EXP_PER_LEVEL = 100;
 export const MAX_LEVEL = 10;
 export const HEAL_EXP = 12;

@@ -5,10 +5,11 @@ import type { BattleState } from './battle-state';
 import { Unit } from './unit';
 import { createUnit } from './unit-factory';
 import { applyArmor } from './equipment';
+import { seenAfterBattle } from './codex';
+import { PROMOTION_LEVEL } from './leveling';
 
 export const SAVE_VERSION = 4;
-/** Nível mínimo para promover (ao fim da fase, se o jogador quiser). */
-export const PROMOTION_LEVEL = 5;
+export { PROMOTION_LEVEL } from './leveling';
 
 const STAT_KEYS: StatKey[] = ['hp', 'str', 'mag', 'skl', 'spd', 'lck', 'def', 'res'];
 
@@ -147,6 +148,7 @@ export function applyVictory(save: SaveData, state: BattleState): SaveData {
     roster: [...roster.values()],
     nextStageIndex: save.nextStageIndex + 1,
     bonds: state.bonds.merged(),
+    seen: seenAfterBattle(save, state),
     convoy: {
       items: [...save.convoy.items, ...state.found.items],
       weapons: [...save.convoy.weapons, ...state.found.weapons],

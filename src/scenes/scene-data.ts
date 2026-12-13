@@ -1,4 +1,5 @@
 import type { SaveData, SuspendData } from '../data/types';
+import type { CodexTab } from '../core/codex';
 
 /** Dados passados entre as cenas de resultado e de gerenciar o time. */
 export interface ResultData {
@@ -30,6 +31,16 @@ export interface BattleData {
   seed?: number;
   /** Batalha suspensa a continuar (já conferida com o save). */
   resume?: SuspendData;
+}
+
+/** Consulta: glossário, classes e bestiário. */
+export interface GlossaryData {
+  /** Save para o bestiário (sem ele, usa o save gravado, se houver). */
+  save?: SaveData;
+  /** Para onde voltar. */
+  returnTo: 'title' | 'camp';
+  tab?: CodexTab;
+  index?: number;
 }
 
 /** Acampamento entre as fases. */

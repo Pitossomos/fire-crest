@@ -362,6 +362,26 @@ export interface SaveData {
   convoy: Convoy;
   /** Laços entre heróis, pela chave "a+b" (ids em ordem alfabética). Ausente em saves antigos. */
   bonds?: Record<string, BondState>;
+  /**
+   * Bestiário: classes inimigas (`ClassDef.id`) e chefes (`CharacterDef.id`)
+   * já enfrentados, gravados na vitória. Ausente em saves antigos.
+   */
+  seen?: string[];
+}
+
+/** Assunto de um termo do glossário. */
+export type GlossaryTopic = 'combate' | 'atributos' | 'campanha';
+
+/**
+ * @entity Termo do glossário. O texto pode ter marcadores como
+ * `{TRIANGLE_HIT}`, trocados pelos números das regras do jogo ao montar a tela.
+ */
+export interface GlossaryEntry {
+  id: string;
+  title: string;
+  topic: GlossaryTopic;
+  /** Parágrafos. */
+  text: string[];
 }
 
 /** @entity Unidade de uma batalha suspensa (estado completo no momento da suspensão). */

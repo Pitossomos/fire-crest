@@ -65,6 +65,35 @@ const pickIn = async (sceneKey, optionId, pg = page) => {
   }
   await pg.keyboard.press('Enter'); await pg.waitForTimeout(350);
 };
+/**
+ * Consulta (C16): abre pelo acampamento, percorre Termos → Classes → Bestiário
+ * e volta. Confere as abas e que o bestiário só traz o visto (vazio num save
+ * antigo, sem `seen`).
+ */
+const checkCodex = async (pg, prefix, shotFn, expectSeen = true) => {
+  await pickIn('Camp', 'codex', pg);
+  await pg.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Glossary'), null, { timeout: 5000 })
+    .catch(() => fail(`${prefix}a consulta deveria abrir pelo acampamento`));
+  await pg.waitForTimeout(400);
+  const tabs = [];
+  for (let i = 0; i < 3; i++) {
+    const st = await pg.evaluate(() => {
+      const sc = window.__FIRE_CREST__.scene.getScene('Glossary');
+      return { tab: sc.tab, n: sc.entries.length, ids: sc.entries.map((e) => e.id) };
+    });
+    tabs.push(st);
+    await shotFn(`${prefix.replace(/\W/g, '')}codex-${st.tab}`);
+    await pg.keyboard.press('ArrowDown'); await pg.waitForTimeout(80);
+    await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(250);
+  }
+  const [terms, classes, bestiary] = tabs;
+  if (terms?.tab !== 'terms' || !terms.ids.includes('triangle') || !terms.ids.some((id) => id.startsWith('terrain:'))) fail(`${prefix}aba Termos inesperada: ${JSON.stringify(terms?.ids.slice(0, 5))}`);
+  if (classes?.tab !== 'classes' || classes.n < 40) fail(`${prefix}aba Classes deveria listar todas as classes (${classes?.n})`);
+  if (bestiary?.tab !== 'bestiary' || (expectSeen ? bestiary.n === 0 : bestiary.n > 0) || bestiary.ids.includes('malachar')) fail(`${prefix}bestiário deveria ter só o já enfrentado: ${JSON.stringify(bestiary?.ids)}`);
+  if ((await pg.evaluate(() => window.__FIRE_CREST__.scene.getScene('Glossary').tab)) !== 'terms') fail(`${prefix}→ depois do Bestiário deveria voltar a Termos`);
+  await pg.keyboard.press('Escape');
+  await campReady(pg).catch(() => fail(`${prefix}Esc na consulta deveria voltar ao acampamento`));
+};
 /** Espera o menu do acampamento ficar pronto (depois de fades e diálogos). */
 const campReady = (pg = page) => pg.waitForFunction(() => {
   const g = window.__FIRE_CREST__;
@@ -300,7 +329,8 @@ if (!s.outcome) {
   await shot('12b-camp');
   if (await musicNow() !== 'camp') fail(`esperava a música do acampamento, veio ${await musicNow()}`);
   const campOptions = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Camp').menu.options.map((o) => o.id));
-  if (campOptions.join(',') !== 'talk,bonds,party,travel,title') fail(`menu do acampamento inesperado: ${campOptions}`);
+  if (campOptions.join(',') !== 'talk,bonds,party,codex,travel,title') fail(`menu do acampamento inesperado: ${campOptions}`);
+  await checkCodex(page, '', shot);
   await pickIn('Camp', 'talk');
   await pickIn('Camp', 'mira');
   await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 3000 }).catch(() => fail('conversar deveria abrir um diálogo'));
@@ -742,6 +772,7 @@ await tpage.keyboard.press('Enter');
 await campReady(tpage).catch(() => fail('[retrato] Continuar deveria abrir o acampamento'));
 await tpage.waitForTimeout(500);
 await tshot('27c-portrait-camp');
+await checkCodex(tpage, '[retrato] ', tshot, false); // save sem `seen`: bestiário vazio
 await pickIn('Camp', 'travel', tpage);
 await tpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 8000 }).catch(() => fail('[retrato] esperava a jornada'));
 await tpage.waitForTimeout(1800);

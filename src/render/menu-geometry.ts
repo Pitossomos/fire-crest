@@ -17,6 +17,16 @@ export interface MenuRows {
 export type MenuHit = number | 'inside' | 'outside';
 
 /** Índice da linha sob o ponto, `'inside'` (na borda do menu) ou `'outside'`. */
+/**
+ * Janela de uma lista com rolagem: `visible` linhas, acompanhando a seleção
+ * (a seleção fica no meio quando dá; nas pontas, a janela encosta).
+ */
+export function scrollWindow(count: number, selected: number, visible: number): { start: number; end: number } {
+  if (count <= visible) return { start: 0, end: count };
+  const start = Math.max(0, Math.min(count - visible, selected - Math.floor(visible / 2)));
+  return { start, end: start + visible };
+}
+
 export function menuHitTest(m: MenuRows, px: number, py: number): MenuHit {
   const pad = m.padding ?? 0;
   const height = m.count * m.rowHeight;
