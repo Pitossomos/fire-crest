@@ -888,6 +888,7 @@ classDiagram
       +title: string
       +subtitle: string
       +lines: string[]
+      +portraitId?: string
     }
     class mod_core_codex["codex.ts"] {
       <<module>>
@@ -2234,12 +2235,15 @@ classDiagram
       -spacing: number
       -tabTexts: Phaser.GameObjects.Text[]
       -details: Phaser.GameObjects.Text
+      -portrait: Phaser.GameObjects.Image
+      -header: Phaser.GameObjects.Text
       -empty: Phaser.GameObjects.Text
       +relayout() void
       +create(data: GlossaryData) void
       +setTab(tab: CodexTab, silent: any) void
       -showPage(focus: string) void
       -showEntry(id: string | undefined) void
+      -setPortrait(characterId: string | undefined) void
       -leave() void
     }
     class GlossaryGeometry {

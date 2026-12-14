@@ -13,6 +13,8 @@ export interface CodexEntry {
   title: string;
   subtitle: string;
   lines: string[];
+  /** Personagem cujo retrato acompanha a entrada (inimigos nomeados com aparência). */
+  portraitId?: string;
 }
 
 const TOPIC_NAME: Record<string, string> = {
@@ -90,6 +92,7 @@ export function bestiaryEntries(seen: SeenRecord | undefined, db: GameDatabase):
       title: ch.name,
       subtitle: ch.title,
       lines: [`${db.classes[ch.classId]?.name ?? ch.classId}, nível ${ch.level}`, ch.bio],
+      ...(ch.look ? { portraitId: ch.id } : {}),
     }));
   return [...named, ...classes];
 }
