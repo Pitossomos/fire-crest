@@ -691,6 +691,20 @@ await press('ArrowRight', 250);
 g = await glossary();
 if (g.tab !== 'heroes' || !g.ids.includes('hero-aren')) fail(`aba Heróis deveria listar o time: ${JSON.stringify(g)}`);
 await shot('24h2-glossary-heroes');
+// Apoios (#25): a conversa vista no acampamento aparece e reabre com Enter.
+await press('ArrowRight', 250);
+g = await glossary();
+if (g.tab !== 'supports' || g.ids.join(',') !== 'support-aren+mira-0') fail(`aba Apoios deveria ter só a conversa vista: ${JSON.stringify(g)}`);
+await shot('24h3-glossary-supports');
+await press('Enter', 300);
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 5000 }).catch(() => fail('Enter num apoio deveria reabrir a conversa'));
+await page.waitForTimeout(400);
+await shot('24h4-glossary-support-replay');
+await press('Escape', 500);
+await page.waitForFunction(() => {
+  const s = window.__FIRE_CREST__.scene.getScene('Glossary');
+  return !window.__FIRE_CREST__.scene.isActive('Dialogue') && s.tab === 'supports' && s.menu?.selectedId === 'support-aren+mira-0';
+}, null, { timeout: 5000 }).catch(() => fail('fechar a conversa deveria voltar à aba Apoios, na mesma linha'));
 await press('Escape', 400);
 await campReady().catch(() => fail('sair do glossário deveria voltar ao acampamento'));
 // Pelo título também abre
@@ -702,7 +716,10 @@ await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Glossary'
 await page.waitForTimeout(300);
 await press('ArrowLeft', 250);
 g = await glossary();
-if (g.tab !== 'heroes' || !g.ids.includes('hero-aren')) fail(`← a partir de Termos deveria ir para Heróis, lendo o save: ${JSON.stringify(g)}`);
+if (g.tab !== 'supports') fail(`← a partir de Termos deveria ir para a última aba (Apoios): ${JSON.stringify(g)}`);
+await press('ArrowLeft', 250);
+g = await glossary();
+if (g.tab !== 'heroes' || !g.ids.includes('hero-aren')) fail(`a aba Heróis pelo título deveria ler o save: ${JSON.stringify(g)}`);
 await press('ArrowLeft', 250);
 g = await glossary();
 if (g.tab !== 'bestiary' || !g.ids.includes('char-grull')) fail(`o bestiário pelo título deveria ler o save: ${JSON.stringify(g)}`);
@@ -889,6 +906,8 @@ await tshot('27c3-portrait-glossary-classes');
 await tpage.keyboard.press('ArrowRight'); await tpage.waitForTimeout(150);
 await tpage.keyboard.press('ArrowRight'); await tpage.waitForTimeout(250);
 await tshot('27c4-portrait-glossary-heroes');
+await tpage.keyboard.press('ArrowRight'); await tpage.waitForTimeout(250);
+await tshot('27c5-portrait-glossary-supports');
 await tpage.keyboard.press('Escape');
 await campReady(tpage).catch(() => fail('[retrato] sair do glossário deveria voltar ao acampamento'));
 await tpage.waitForTimeout(500);

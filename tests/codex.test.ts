@@ -133,6 +133,6 @@ describe('bestiário', () => {
   });
 
   it('as três abas existem', () => {
-    expect([...CODEX_TABS]).toEqual(['terms', 'classes', 'bestiary', 'heroes']);
+    expect([...CODEX_TABS]).toEqual(['terms', 'classes', 'bestiary', 'heroes', 'supports']);
   });
 });

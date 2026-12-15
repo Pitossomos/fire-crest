@@ -298,11 +298,12 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 
 ## Glossário e bestiário
 
-Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com quatro abas (←/→ ou clique; no retrato, em duas linhas):
+Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com cinco abas (←/→ ou clique; no retrato, em duas linhas):
 - **Termos** (`src/data/glossary.ts`): triângulo de armas, acerto, dano, crítico, ataque duplo, alcance, zona de perigo, atributos, laços, promoção, baú e modos. Um termo por terreno, gerado de `TERRAIN`. `tests/codex.test.ts` confere os números do texto com as constantes do jogo.
 - **Classes:** todas, com tier, movimento, armas, atributos-base, armas eficazes contra ela e caminhos de promoção.
 - **Bestiário:** só o que já foi enfrentado. A vitória grava em `SaveData.seen` as classes inimigas e os inimigos nomeados da fase. Saves antigos, sem `seen`, carregam com o bestiário vazio. Os chefes e inimigos nomeados aparecem com o retrato ao lado do título.
 - **Heróis:** a ficha de cada herói do time, com classe, nível e estatísticas (veja abaixo).
+- **Apoios:** as conversas de laço já vistas (`supportLog`, em `src/core/bonds.ts`), na ordem dos laços e, em cada um, C, B, A. Enter ou toque reabre a conversa, e fechar volta à mesma linha da aba. Saves sem `bonds` mostram a aba vazia, com aviso.
 
 ## Estatísticas e destaque da fase
 
@@ -350,6 +351,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C19 | Capítulo 3, parte 2: Torre dos Sinos (Madre Cassia) e Catedral Solar (Grão-Hierofante), trilha do chefe final e tela de encerramento do arco | ✅ |
 | C20 | e2e na CI: o smoke test com Playwright roda em todo PR, com as capturas como artefato | ✅ |
 | C21 | Estatísticas dos heróis: abates, dano, cura, quedas e destaque da fase, na tela de resultado e na aba Heróis da consulta | ✅ |
+| C22 | Registro de apoios: aba Apoios na consulta, para reler as conversas de laço já vistas | ✅ |
 
 ### Desvios do plano original
 

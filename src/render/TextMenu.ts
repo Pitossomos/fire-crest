@@ -21,6 +21,8 @@ export interface TextMenuStyle {
   fontSize?: number;
   /** Largura da faixa clicável (padrão: texto mais largo + margem). */
   width?: number;
+  /** Opção destacada ao abrir (padrão: a primeira habilitada). */
+  initial?: string;
   /** Chamado quando outra opção fica destacada (teclado ou ponteiro). */
   onHover?: (id: string) => void;
   /** Esc/X/Backspace: voltar. Sem isso, essas teclas são ignoradas. */
@@ -53,7 +55,9 @@ export class TextMenu {
     this.onPick = onPick;
     this.style = style;
     const align = style.align ?? 'center';
-    this.index = Math.max(0, options.findIndex((o) => o.enabled !== false));
+    const first = Math.max(0, options.findIndex((o) => o.enabled !== false));
+    const wanted = options.findIndex((o) => o.id === style.initial && o.enabled !== false);
+    this.index = wanted >= 0 ? wanted : first;
     this.items = options.map((o, i) => scene.add.text(x, y + i * spacing, `  ${o.label}`, {
       fontFamily: FONT_UI, fontSize: fs(style.fontSize ?? 20), color: o.enabled === false ? '#6b6070' : COLORS.text,
     }).setOrigin(align === 'center' ? 0.5 : 0, 0.5));
