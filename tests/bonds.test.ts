@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BattleState } from '../src/core/battle-state';
 import {
-  BOND_BONUS, BOND_THRESHOLDS, BondTracker, bondKey, pendingTalks, unlockedRank, viewTalk,
+  BOND_BONUS, BOND_THRESHOLDS, BondTracker, bondKey, pendingTalks, supportLog, unlockedRank, viewTalk,
 } from '../src/core/bonds';
+import { codexEntries } from '../src/core/codex';
 import { campSegment, campTalk, campaignPath, journeyLeg } from '../src/core/camp';
 import { applyVictory, newCampaign } from '../src/core/campaign';
 import { forecast } from '../src/core/combat';
@@ -184,5 +185,36 @@ describe('laços entre heróis', () => {
     const loaded = loadSave(kv)!;
     expect(loaded).toBeDefined();
     expect(pendingTalks(loaded, DB)).toEqual([]);
+  });
+});
+
+describe('registro de apoios', () => {
+  const withBonds = (bonds: SaveData['bonds']): SaveData => ({ ...newCampaign('casual'), bonds });
+
+  it('só as conversas já vistas, na ordem C, B, A e na ordem dos laços', () => {
+    const log = supportLog(withBonds({
+      'aren+mira': { points: 40, rank: 2 },
+      'aren+hadric': { points: 9, rank: 1 },
+    }), DB);
+    expect(log.map((e) => `${e.key}:${e.label}`)).toEqual(['aren+mira:C', 'aren+mira:B', 'aren+hadric:C']);
+    const bond = DB.bonds.find((b) => b.a === 'aren' && b.b === 'mira')!;
+    expect(log[0].lines).toBe(bond.talks[0]);
+    expect(log[1].lines).toBe(bond.talks[1]);
+  });
+
+  it('pontos sem conversa vista não entram; sem `bonds` a lista fica vazia', () => {
+    expect(supportLog(withBonds({ 'aren+mira': { points: 30, rank: 0 } }), DB)).toEqual([]);
+    expect(supportLog(newCampaign('classic'), DB)).toEqual([]);
+    expect(supportLog(undefined, DB)).toEqual([]);
+  });
+
+  it('a aba Apoios da consulta traz a conversa para reler', () => {
+    const save = withBonds({ 'aren+kaira': { points: 40, rank: 3 } });
+    const entries = codexEntries('supports', save, DB);
+    expect(entries.map((e) => e.id)).toEqual(['support-aren+kaira-0', 'support-aren+kaira-1', 'support-aren+kaira-2']);
+    expect(entries[2].title).toContain('Apoio A');
+    const bond = DB.bonds.find((b) => b.a === 'aren' && b.b === 'kaira')!;
+    expect(entries[2].replay).toBe(bond.talks[2]);
+    expect(codexEntries('supports', undefined, DB)).toEqual([]);
   });
 });
