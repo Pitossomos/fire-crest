@@ -30,3 +30,31 @@ jobs:
           path: docs/diagrams/svg
       - name: Build
         run: npm run build
+
+  # Teste de fumaça de ponta a ponta (scripts/e2e/smoke.mjs) no navegador.
+  # As capturas ficam no artefato "e2e-shots" do run, também quando falha.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Navegador do Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Servidor de desenvolvimento
+        run: |
+          nohup npx vite --port 5173 --strictPort > vite.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:5173/ > /dev/null && exit 0; sleep 1; done
+          cat vite.log; exit 1
+      - name: Smoke test
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-shots
+          path: e2e-shots
+          if-no-files-found: ignore
