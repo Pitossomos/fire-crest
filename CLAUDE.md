@@ -34,4 +34,4 @@ Cada melhoria segue: **plano aprovado → issue → testes → código → teste
 npm run typecheck && npm test && npm run lint:arch && npm run diagrams
 ```
 
-Para mudanças visuais, rode também `npm run dev` + `npm run e2e`.
+Para mudanças visuais, rode também `npm run dev` + `npm run e2e`. A CI roda o mesmo smoke test (job `e2e`) em todo PR. As capturas ficam no artefato `e2e-shots` do run, também quando ele falha. Um passo instável se corrige na espera do script; nunca se pula.
