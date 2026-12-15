@@ -19,6 +19,8 @@ export type WeaponType = 'sword' | 'lance' | 'axe' | 'bow' | 'tome' | 'light' | 
 export type Faction = 'player' | 'enemy' | 'ally';
 export type AiBehavior = 'aggressive' | 'guard' | 'stationary';
 export type GameMode = 'classic' | 'casual';
+/** Dificuldade, independente do modo: no Difícil os inimigos sobem de nível. */
+export type Difficulty = 'normal' | 'hard';
 export type ObjectiveKind = 'rout' | 'seize' | 'survive' | 'boss';
 export type EventKind = 'turnStart' | 'unitDefeated' | 'tileReached' | 'talk';
 export type PortraitSide = 'left' | 'right';
@@ -372,6 +374,8 @@ export interface SaveData {
   seen?: SeenRecord;
   /** Estatísticas de cada herói, pelo id do personagem. Ausente em saves antigos. */
   records?: Record<string, HeroRecord>;
+  /** Dificuldade escolhida no título. Ausente = normal (saves antigos). */
+  difficulty?: Difficulty;
 }
 
 /** Números de um herói dentro de uma batalha (abates, dano e cura). */

@@ -4,6 +4,7 @@ import { applyVictory, buildStageUnits, newCampaign, newCampaignAt } from '../sr
 import { DB } from '../src/data';
 import { CHAPTER_1_STAGES } from '../src/data/chapter1';
 import { CHAPTER_3_STAGES } from '../src/data/chapter3';
+import type { Difficulty, SaveData, StageDef } from '../src/data/types';
 import { simulate } from './simulate';
 
 it.skipIf(!process.env.SIM_REPORT)('relatório detalhado', () => {
@@ -31,6 +32,37 @@ it.skipIf(!process.env.SIM_REPORT)('relatório do Capítulo 3 (time pré-montado
       console.log(`seed ${seed} ${stage.id}: ${r.result} t${r.turn} mortos=[${dead}] inimigos vivos=${state.unitsOf('enemy').length}`);
       if (r.result !== 'victory') break;
       save = applyVictory(save, r.state);
+    }
+  }
+});
+
+/** Normal × Difícil no mesmo time e sementes: só relatório, sem meta (o balanceamento é outra rodada). */
+it.skipIf(!process.env.SIM_REPORT)('relatório Normal × Difícil (Cap. 1 e Cap. 3)', () => {
+  const runs: Array<[string, () => SaveData, StageDef[]]> = [
+    ['Cap. 1', () => newCampaign('casual'), CHAPTER_1_STAGES],
+    ['Cap. 3', () => newCampaignAt('casual', 'c3', DB), CHAPTER_3_STAGES],
+  ];
+  for (const [label, fresh, stages] of runs) {
+    for (const difficulty of ['normal', 'hard'] as Difficulty[]) {
+      const cleared: Record<string, number> = {};
+      const turns: Record<string, number[]> = {};
+      for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+        let save: SaveData = { ...fresh(), difficulty };
+        for (const stage of stages) {
+          const state = new BattleState(stage, DB, { seed, units: buildStageUnits(stage, save, DB), difficulty });
+          const r = simulate(state);
+          if (r.result !== 'victory') break;
+          cleared[stage.id] = (cleared[stage.id] ?? 0) + 1;
+          (turns[stage.id] ??= []).push(r.turn);
+          save = applyVictory(save, r.state);
+        }
+      }
+      const line = stages.map((s) => {
+        const t = turns[s.id] ?? [];
+        const avg = t.length ? (t.reduce((a, b) => a + b, 0) / t.length).toFixed(1) : '-';
+        return `${s.id} ${cleared[s.id] ?? 0}/8 t${avg}`;
+      }).join(' · ');
+      console.log(`${label} ${difficulty}: ${line}`);
     }
   }
 });

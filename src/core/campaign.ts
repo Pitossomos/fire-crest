@@ -2,10 +2,12 @@ import { rosterClassId } from './roster';
 import { mergeRecords } from './records';
 import type { GameDatabase } from '../data';
 import { lookup } from '../data';
-import type { ChapterDef, GameMode, RosterEntry, SaveData, StageDef, StatKey } from '../data/types';
+import type { ChapterDef, GameMode, RosterEntry, SaveData, StageDef } from '../data/types';
 import type { BattleState } from './battle-state';
 import { Unit } from './unit';
 import { createUnit } from './unit-factory';
+import { STAT_KEYS } from './leveling';
+import { createUnitFor, difficultyOf } from './difficulty';
 import { applyArmor } from './equipment';
 import { recordSeen } from './codex';
 
@@ -13,7 +15,6 @@ export const SAVE_VERSION = 4;
 /** Nível mínimo para promover (ao fim da fase, se o jogador quiser). */
 export const PROMOTION_LEVEL = 5;
 
-const STAT_KEYS: StatKey[] = ['hp', 'str', 'mag', 'skl', 'spd', 'lck', 'def', 'res'];
 
 /** Novo save no início do capítulo 1 (roster vazio: a primeira fase traz o time). */
 export function newCampaign(mode: GameMode, chapterId = 'c1'): SaveData {
@@ -107,10 +108,11 @@ export function startNextChapter(save: SaveData, db: GameDatabase): SaveData | u
  */
 export function buildStageUnits(stage: StageDef, save: SaveData, db: GameDatabase): Unit[] {
   const firstStage = save.roster.length === 0;
+  const difficulty = difficultyOf(save);
   const units: Unit[] = [];
   stage.units.forEach((p, i) => {
     if (p.faction !== 'player' || !p.characterId) {
-      units.push(createUnit(p, db, i));
+      units.push(createUnitFor(p, db, i, difficulty));
       return;
     }
     const entry = save.roster.find((r) => r.characterId === p.characterId);

@@ -199,6 +199,7 @@ erDiagram
     map bonds "opcional; Record<string, BondState>"
     SeenRecord seen "opcional"
     map records "opcional; Record<string, HeroRecord>"
+    Difficulty difficulty "opcional"
   }
   SeenRecord {
     list classes FK "-> ClassDef"

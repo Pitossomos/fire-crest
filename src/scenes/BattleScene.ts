@@ -21,6 +21,7 @@ import type { BattleData } from './scene-data';
 import { applyVictory, buildStageUnits, currentStageId, devSaveForStage } from '../core/campaign';
 import { applySkirmish, generateSkirmish } from '../core/skirmish';
 import { battleHeroes, highlightText, stageMvp } from '../core/records';
+import { difficultyOf } from '../core/difficulty';
 import { battleTrack } from '../core/battle-music';
 import type { SaveData } from '../data/types';
 import { loadSave, writeSave } from '../save/save';
@@ -142,7 +143,9 @@ export class BattleScene extends Phaser.Scene {
       const stage = data.skirmish !== undefined
         ? generateSkirmish(data.skirmish, this.save, DB)
         : lookup(DB.stages, currentStageId(this.save, DB) ?? data.stageId ?? 'c1s1', 'Fase');
-      this.state = new BattleState(stage, DB, { seed: data.seed, units: buildStageUnits(stage, this.save, DB), bonds: this.save.bonds });
+      this.state = new BattleState(stage, DB, {
+        seed: data.seed, units: buildStageUnits(stage, this.save, DB), bonds: this.save.bonds, difficulty: difficultyOf(this.save),
+      });
       this.eventEngine = new EventEngine(this.state);
     }
     const stage = this.state.stage;

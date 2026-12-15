@@ -48,7 +48,7 @@ Os **Capítulos 1 (Brasas no Vale) e 2 (O Caminho dos Faróis)** estão completo
 - laços entre heróis: lutar lado a lado libera conversas de apoio (C, B, A), que podem ser relidas na consulta, e dá bônus em combate;
 - estatísticas de cada herói (abates, dano, cura, quedas) e destaque da fase, na tela de resultado e na consulta;
 - acampamento entre as fases, com fogueira, conversas e gerência do time, e um mapa da jornada em pergaminho mostrando o caminho percorrido;
-- campanha com save automático entre fases e capítulos, nos modos **Clássico** (permadeath) e **Casual**, e batalha suspensa: fechar o jogo no meio de uma fase e continuar do mesmo ponto;
+- campanha com save automático entre fases e capítulos, nos modos **Clássico** (permadeath) e **Casual**, dificuldade **Normal** ou **Difícil**, e batalha suspensa: fechar o jogo no meio de uma fase e continuar do mesmo ponto;
 - promoção de classe no nível 5, com dois caminhos à escolha no tier 3 (20 classes mestras); unidades montadas e mapas grandes com câmera (Capítulo 2);
 - investigar casas, fortalezas e ruínas em busca de itens, armas e armaduras, e gerenciar o time entre as fases (trocar itens, baú do grupo, equipar armas e armaduras, promover);
 - trilha sonora chiptune e efeitos sonoros, ambos sintetizados no navegador (tecla M liga e desliga);

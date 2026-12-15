@@ -1,3 +1,4 @@
+import { difficultyOf } from './difficulty';
 import type { SaveData, SuspendData, SuspendedUnit } from '../data/types';
 import { type GameDatabase, lookup } from '../data';
 import { BattleState } from './battle-state';
@@ -87,7 +88,9 @@ export function restoreBattle(snap: SuspendData, save: SaveData, db: GameDatabas
     return unit;
   });
   // O RNG recomeça do estado salvo: `new Rng(state)` continua a mesma sequência.
-  const state = new BattleState(stage, db, { seed: snap.rngState, units, bonds: save.bonds, spawnIndex: snap.spawnIndex });
+  const state = new BattleState(stage, db, {
+    seed: snap.rngState, units, bonds: save.bonds, spawnIndex: snap.spawnIndex, difficulty: difficultyOf(save),
+  });
   state.turn = snap.turn;
   state.phase = snap.phase;
   state.seized = snap.seized;

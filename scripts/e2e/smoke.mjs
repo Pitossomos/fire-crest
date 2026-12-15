@@ -100,6 +100,11 @@ const manifest = await page.evaluate(async () => {
 });
 if (manifest !== 'Fire Crest') fail(`manifest do PWA ausente ou inválido (${manifest})`);
 if (await page.evaluate(() => window.__FIRE_CREST_MUSIC__?.current) !== 'title') fail('esperava o tema do título tocando');
+await press('Enter', 400);
+// --- Dificuldade (C23): o novo jogo pergunta Normal ou Difícil ---
+const diffIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').menu.options.map((o) => o.id));
+if (diffIds.join() !== 'diff:normal,diff:hard,diff:back') fail(`esperava o menu de dificuldade, veio ${diffIds}`);
+await shot('01a-difficulty');
 await press('Enter', 200);
 
 // --- Mapa da jornada antes da primeira fase ---
@@ -736,6 +741,7 @@ const chapterIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScen
 if (!chapterIds.includes('ch:c3:casual')) fail(`o título deveria oferecer o Cap. 3: ${chapterIds}`);
 await shot('24k-title-chapters');
 await pickIn('Title', 'ch:c3:casual');
+await pickIn('Title', 'diff:hard');
 await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 8000 }).catch(() => fail('o Cap. 3 deveria abrir a jornada'));
 await page.waitForTimeout(1500);
 await shot('24l-c3-journey');
@@ -746,6 +752,11 @@ const c3 = await page.evaluate(() => {
   return { stage: b.stage.id, aren: b.units.find((u) => u.characterId === 'aren').classDef.id, heroes: b.units.filter((u) => u.faction === 'player').length };
 });
 if (c3.stage !== 'c3s1' || c3.aren !== 'sunlord' || c3.heroes !== 10) fail(`Cap. 3 inesperado: ${JSON.stringify(c3)}`);
+const hardC3 = await page.evaluate(() => ({
+  battle: window.__FIRE_CREST__.scene.getScene('Battle').battle.difficulty,
+  save: JSON.parse(localStorage.getItem('fire-crest-save-v1') ?? '{}').difficulty,
+}));
+if (hardC3.battle !== 'hard' || hardC3.save !== 'hard') fail(`o Cap. 3 no Difícil deveria gravar a dificuldade: ${JSON.stringify(hardC3)}`);
 await shot('24m-c3s1');
 
 // --- Capítulo 3, Catedral Solar (#10): trilha do chefe final e tela de encerramento ---
@@ -820,6 +831,7 @@ const padVisible = await mpage.locator('#touch-controls [data-key="confirm"]').i
 if (!padVisible) fail('os botões virtuais deveriam aparecer no celular');
 await mpage.screenshot({ path: join(shots, '25-mobile-title.png') });
 await tap('confirm', 600); // Novo jogo
+await tap('confirm', 600); // Normal
 await mpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 5000 }).catch(() => fail('Enter virtual deveria abrir a jornada'));
 await mpage.waitForTimeout(500);
 await mpage.screenshot({ path: join(shots, '25b-mobile-journey.png') });

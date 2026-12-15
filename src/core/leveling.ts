@@ -7,7 +7,8 @@ export const MAX_LEVEL = 10;
 export const HEAL_EXP = 12;
 export const BOSS_KILL_BONUS = 40;
 
-const STAT_KEYS: StatKey[] = ['hp', 'str', 'mag', 'skl', 'spd', 'lck', 'def', 'res'];
+/** Os oito atributos, na ordem de exibição. */
+export const STAT_KEYS: StatKey[] = ['hp', 'str', 'mag', 'skl', 'spd', 'lck', 'def', 'res'];
 
 /** EXP ganha por uma unidade após um combate. */
 /** Nível "absoluto": classes promovidas contam como 10 níveis acima. */
