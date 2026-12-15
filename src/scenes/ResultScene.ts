@@ -1,13 +1,14 @@
 import Phaser from 'phaser';
 import {
-  canPromote, currentChapter, currentStageId, isChapterDone, rosterClassId, startNextChapter,
+  canPromote, currentChapter, currentStageId, cycleOf, isChapterDone, newGamePlus, rosterClassId, startNextChapter,
 } from '../core/campaign';
 import { DB } from '../data';
 import type { SaveData } from '../data/types';
 import { COLORS, CONTENT, FONT_TITLE, FONT_UI, GAME_HEIGHT, GAME_WIDTH, fs, fsize } from '../render/layout';
 import { TextMenu, type TextMenuOption } from '../render/TextMenu';
 import { writeSave } from '../save/save';
-import type { CampData, PartyData, ResultData } from './scene-data';
+import { clearSuspend } from '../save/suspend';
+import type { CampData, JourneyData, PartyData, ResultData } from './scene-data';
 
 export type { ResultData } from './scene-data';
 
@@ -52,13 +53,6 @@ export class ResultScene extends Phaser.Scene {
       this.add.text(cx, 96, note, { fontFamily: FONT_UI, fontSize: fs(15), color: data.message ? '#7CFC9A' : COLORS.accent }).setOrigin(0.5);
     }
 
-    if (chapterDone && !startNextChapter(save, DB)) {
-      // Fim da campanha disponível: encerramento do arco logo abaixo do time.
-      const rows = Math.ceil(save.roster.length / (CONTENT.width < 700 ? 2 : 4));
-      this.add.text(cx, 112 + rows * 78 + 22, 'Fim do arco da Capital. Os outros Faróis esperam: obrigado por jogar!', {
-        fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.accent, align: 'center', wordWrap: { width: CONTENT.width - 40 },
-      }).setOrigin(0.5, 0);
-    }
     if (victory) {
       this.drawRoster(save);
     } else if (data.skirmish) {
@@ -71,7 +65,16 @@ export class ResultScene extends Phaser.Scene {
       }).setOrigin(0.5);
     }
 
-    this.mainMenu(data, chapterDone);
+    const menuTop = this.mainMenu(data, chapterDone);
+    if (chapterDone && !startNextChapter(save, DB)) {
+      // Fim da campanha disponível: encerramento do arco logo abaixo do time,
+      // sem encostar no menu (que cresce com o Novo Jogo+).
+      const rows = Math.ceil(save.roster.length / (CONTENT.width < 700 ? 2 : 4));
+      const end = this.add.text(cx, 0, 'Fim do arco da Capital. Os outros Faróis esperam: obrigado por jogar!', {
+        fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.accent, align: 'center', wordWrap: { width: CONTENT.width - 40 },
+      }).setOrigin(0.5, 1);
+      end.setY(Math.min(112 + rows * 78 + 22 + end.height, menuTop - 4));
+    }
   }
 
   private go(target: () => void): void {
@@ -79,7 +82,8 @@ export class ResultScene extends Phaser.Scene {
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, target);
   }
 
-  private mainMenu(data: ResultData, chapterDone: boolean): void {
+  /** Monta o menu e devolve o topo da primeira linha. */
+  private mainMenu(data: ResultData, chapterDone: boolean): number {
     const save = data.save;
     const victory = data.result === 'victory';
     const options: TextMenuOption[] = [];
@@ -97,11 +101,15 @@ export class ResultScene extends Phaser.Scene {
       if (ready > 0) options.push({ id: 'promote', label: `Promover heróis ✦ (${ready} pronto${ready === 1 ? '' : 's'})` });
       options.push({ id: 'manage', label: 'Gerenciar time (itens, armas, armaduras)' });
     }
+    // Fim do arco: o time recomeça a jornada no Cap. 1, com os inimigos à altura.
+    if (chapterDone && !nextChapter) options.push({ id: 'ngplus', label: `Novo Jogo+ (NG+${cycleOf(save) + 1}): recomeçar com este time` });
     options.push({ id: 'title', label: victory && !(chapterDone && !nextChapter) ? 'Salvar e voltar ao título' : 'Voltar ao título' });
 
-    const spacing = fsize(32);
+    // No fim do arco o menu tem uma linha a mais (Novo Jogo+): fica mais compacto.
+    const spacing = fsize(chapterDone && !nextChapter ? 28 : 32);
     const narrow = CONTENT.width < 700;
-    this.menu = new TextMenu(this, CONTENT.x + CONTENT.width / 2, CONTENT.y + CONTENT.height - 22 - options.length * spacing, options, (id) => {
+    const menuY = CONTENT.y + CONTENT.height - 22 - options.length * spacing;
+    this.menu = new TextMenu(this, CONTENT.x + CONTENT.width / 2, menuY, options, (id) => {
       if (id === 'manage' || id === 'promote') {
         const focus = id === 'promote' ? 'promote' as const : undefined;
         this.go(() => this.scene.start('Party', { save, result: { ...data, message: undefined }, focus } satisfies PartyData));
@@ -110,6 +118,13 @@ export class ResultScene extends Phaser.Scene {
       if (id === 'chapter' && nextChapter) {
         writeSave(nextChapter);
         this.go(() => this.scene.start('Camp', { save: nextChapter } satisfies CampData));
+        return;
+      }
+      if (id === 'ngplus') {
+        const ng = newGamePlus(save, DB);
+        clearSuspend();
+        writeSave(ng);
+        this.go(() => this.scene.start('Journey', { save: ng } satisfies JourneyData));
         return;
       }
       if (id === 'next') {
@@ -122,6 +137,7 @@ export class ResultScene extends Phaser.Scene {
       }
       this.go(() => this.scene.start('Battle', { save }));
     }, spacing, { fontSize: narrow ? 16 : 20 });
+    return menuY - spacing / 2;
   }
 
   private drawRoster(save: SaveData): void {

@@ -35,6 +35,7 @@ export function snapshotBattle(state: BattleState, events: EventEngine, save: Sa
     },
     bondsGained: Object.fromEntries(state.bonds.gained),
     tally: state.tally.toJSON(),
+    ...(state.enemyFloor > 0 ? { enemyFloor: state.enemyFloor } : {}),
   };
 }
 
@@ -89,7 +90,8 @@ export function restoreBattle(snap: SuspendData, save: SaveData, db: GameDatabas
   });
   // O RNG recomeça do estado salvo: `new Rng(state)` continua a mesma sequência.
   const state = new BattleState(stage, db, {
-    seed: snap.rngState, units, bonds: save.bonds, spawnIndex: snap.spawnIndex, difficulty: difficultyOf(save),
+    seed: snap.rngState, units, bonds: save.bonds, spawnIndex: snap.spawnIndex,
+    difficulty: difficultyOf(save), roster: save.roster, enemyFloor: snap.enemyFloor ?? 0,
   });
   state.turn = snap.turn;
   state.phase = snap.phase;

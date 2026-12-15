@@ -376,6 +376,8 @@ export interface SaveData {
   records?: Record<string, HeroRecord>;
   /** Dificuldade escolhida no título. Ausente = normal (saves antigos). */
   difficulty?: Difficulty;
+  /** Volta da campanha: 1 no primeiro Novo Jogo+, 2 no seguinte... Ausente = primeira volta. */
+  cycle?: number;
 }
 
 /** Números de um herói dentro de uma batalha (abates, dano e cura). */
@@ -464,4 +466,6 @@ export interface SuspendData {
   bondsGained: Record<string, number>;
   /** Contagem da batalha por herói (ausente em snapshots antigos). */
   tally?: Record<string, HeroTally>;
+  /** Piso de nível efetivo dos inimigos no Novo Jogo+ (vale para os reforços). Ausente = 0. */
+  enemyFloor?: number;
 }

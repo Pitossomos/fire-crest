@@ -22,6 +22,7 @@ import { applyVictory, buildStageUnits, currentStageId, devSaveForStage } from '
 import { applySkirmish, generateSkirmish } from '../core/skirmish';
 import { battleHeroes, highlightText, stageMvp } from '../core/records';
 import { difficultyOf } from '../core/difficulty';
+import { enemyFloor } from '../core/ngplus';
 import { battleTrack } from '../core/battle-music';
 import type { SaveData } from '../data/types';
 import { loadSave, writeSave } from '../save/save';
@@ -143,8 +144,11 @@ export class BattleScene extends Phaser.Scene {
       const stage = data.skirmish !== undefined
         ? generateSkirmish(data.skirmish, this.save, DB)
         : lookup(DB.stages, currentStageId(this.save, DB) ?? data.stageId ?? 'c1s1', 'Fase');
+      const units = buildStageUnits(stage, this.save, DB);
+      // O treino já escala os inimigos pelo time; o piso do NG+ é só da campanha.
+      const floor = data.skirmish !== undefined ? 0 : enemyFloor(units.filter((u) => u.faction === 'player'), this.save);
       this.state = new BattleState(stage, DB, {
-        seed: data.seed, units: buildStageUnits(stage, this.save, DB), bonds: this.save.bonds, difficulty: difficultyOf(this.save),
+        seed: data.seed, units, bonds: this.save.bonds, difficulty: difficultyOf(this.save), roster: this.save.roster, enemyFloor: floor,
       });
       this.eventEngine = new EventEngine(this.state);
     }

@@ -3,7 +3,7 @@ import { actionOrder } from '../src/core/ai';
 import { BattleState } from '../src/core/battle-state';
 import { forecast } from '../src/core/combat';
 import { threatAt } from '../src/core/danger';
-import { EventEngine } from '../src/core/events';
+import { EventEngine, activeEvents } from '../src/core/events';
 import { type Point, pointKey, samePoint } from '../src/core/grid';
 import { evaluate } from '../src/core/objectives';
 import { distanceField } from '../src/core/pathfinding';
@@ -17,7 +17,7 @@ function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
   const range = s.rangeFor(u);
   const o = s.stage.objective;
   // Conversas de recrutamento: vai até o interlocutor e conversa (como o jogador faria).
-  for (const e of s.stage.events) {
+  for (const e of activeEvents(s.stage.events, s.roster)) {
     if (e.on !== 'talk' || e.unitId !== u.characterId || ev.hasFired(e.id)) continue;
     const other = s.livingUnits.find((x) => x.characterId === e.otherUnitId);
     if (!other) continue;

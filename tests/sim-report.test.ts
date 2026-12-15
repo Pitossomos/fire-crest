@@ -1,6 +1,7 @@
 import { it } from 'vitest';
 import { BattleState } from '../src/core/battle-state';
-import { applyVictory, buildStageUnits, newCampaign, newCampaignAt } from '../src/core/campaign';
+import { applyVictory, buildStageUnits, newCampaign, newCampaignAt, newGamePlus } from '../src/core/campaign';
+import { enemyFloor } from '../src/core/ngplus';
 import { DB } from '../src/data';
 import { CHAPTER_1_STAGES } from '../src/data/chapter1';
 import { CHAPTER_3_STAGES } from '../src/data/chapter3';
@@ -64,5 +65,28 @@ it.skipIf(!process.env.SIM_REPORT)('relatório Normal × Difícil (Cap. 1 e Cap.
       }).join(' · ');
       console.log(`${label} ${difficulty}: ${line}`);
     }
+  }
+});
+
+/** Uma volta de NG+ no Cap. 1 com o time do Cap. 3 pré-montado: só relatório. */
+it.skipIf(!process.env.SIM_REPORT)('relatório NG+ (Cap. 1 com o time do Cap. 3)', () => {
+  for (const difficulty of ['normal', 'hard'] as Difficulty[]) {
+    const lines: string[] = [];
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const c3 = newCampaignAt('casual', 'c3', DB);
+      let save: SaveData = newGamePlus({ ...c3, nextStageIndex: DB.chapters.c3.stageIds.length, difficulty }, DB);
+      const row: string[] = [];
+      for (const stage of CHAPTER_1_STAGES) {
+        const units = buildStageUnits(stage, save, DB);
+        const floor = enemyFloor(units.filter((u) => u.faction === 'player'), save);
+        const state = new BattleState(stage, DB, { seed, units, difficulty, roster: save.roster, enemyFloor: floor });
+        const r = simulate(state);
+        row.push(`${stage.id}:${r.result === 'victory' ? 'V' : 'D'} t${r.turn} piso ${floor}`);
+        if (r.result !== 'victory') break;
+        save = applyVictory(save, r.state);
+      }
+      lines.push(`seed ${seed}: ${row.join(' · ')}`);
+    }
+    console.log(`NG+ ${difficulty}\n${lines.join('\n')}`);
   }
 });

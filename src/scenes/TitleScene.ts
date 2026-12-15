@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import {
-  currentChapter, devSaveForStage, isChapterDone, newCampaign, newCampaignAt, startNextChapter,
+  canNewGamePlus, currentChapter, cycleOf, devSaveForStage, isChapterDone, newCampaign, newCampaignAt, newGamePlus, startNextChapter,
 } from '../core/campaign';
 import { DB } from '../data';
 import type { Difficulty, GameMode, SaveData } from '../data/types';
@@ -80,8 +80,17 @@ export class TitleScene extends Phaser.Scene {
       ? (isChapterDone(loaded, DB) ? startNextChapter(loaded, DB) : loaded)
       : undefined;
     const mode = (m: GameMode) => (m === 'classic' ? 'Clássico' : 'Casual');
-    const tags = (sv: SaveData) => [mode(sv.mode), ...(difficultyOf(sv) === 'hard' ? [difficultyLabel('hard')] : [])].join(' · ');
+    const tags = (sv: SaveData, cycle = cycleOf(sv)) => [
+      mode(sv.mode),
+      ...(difficultyOf(sv) === 'hard' ? [difficultyLabel('hard')] : []),
+      ...(cycle > 0 ? [`NG+${cycle}`] : []),
+    ].join(' · ');
     const options: TextMenuOption[] = [];
+    // Arco vencido: em vez de "Continuar", o Novo Jogo+ com o time de agora.
+    const finished = loaded && DB.chapters[loaded.chapterId] && canNewGamePlus(loaded, DB) ? loaded : undefined;
+    if (finished) {
+      options.push({ id: 'ngplus', label: `Novo Jogo+ (${tags(finished, cycleOf(finished) + 1)})` });
+    }
     // Batalha suspensa da fase que o save vai jogar: "Continuar" volta direto para ela.
     const suspended = save ? loadSuspend() : undefined;
     const resume = save && suspended && canRestore(suspended, save, DB) ? suspended : undefined;
@@ -130,7 +139,12 @@ export class TitleScene extends Phaser.Scene {
       this.menu = new TextMenu(this, cx, menuY, list, onPick, narrow ? 44 : 38, { fontSize: narrow ? 17 : 20, onCancel: from });
     };
     const onPick = (id: string): void => {
-      if (id === 'diff:back') {
+      if (id === 'ngplus' && finished) {
+        clearSuspend();
+        const ng = newGamePlus(finished, DB);
+        writeSave(ng);
+        this.start(ng, 'Journey');
+      } else if (id === 'diff:back') {
         pending?.from();
       } else if (id.startsWith('diff:') && pending) {
         this.start(this.newGame(pending.mode, pending.chapterId, id.slice(5) as Difficulty), 'Journey');

@@ -1,4 +1,6 @@
-import { rosterClassId } from './roster';
+import { PROMOTION_LEVEL, rosterClassId } from './roster';
+import { heroUnit } from './hero-unit';
+import { cycleOf, enemyFloor } from './ngplus';
 import { mergeRecords } from './records';
 import type { GameDatabase } from '../data';
 import { lookup } from '../data';
@@ -12,8 +14,7 @@ import { applyArmor } from './equipment';
 import { recordSeen } from './codex';
 
 export const SAVE_VERSION = 4;
-/** Nível mínimo para promover (ao fim da fase, se o jogador quiser). */
-export const PROMOTION_LEVEL = 5;
+export { PROMOTION_LEVEL, cycleOf };
 
 
 /** Novo save no início do capítulo 1 (roster vazio: a primeira fase traz o time). */
@@ -104,46 +105,45 @@ export function startNextChapter(save: SaveData, db: GameDatabase): SaveData | u
  * - heróis do roster entram com classe, nível, EXP, atributos e itens salvos;
  * - heróis mortos (modo Clássico) ficam de fora;
  * - heróis fora do roster só entram na primeira fase ou se `joins: true`;
- * - inimigos e aliados NPC vêm direto da fase.
+ * - um NPC ou recruta que já está no roster (Novo Jogo+) entra como herói;
+ * - inimigos e aliados NPC vêm da fase, com a dificuldade e, no NG+, o piso
+ *   de nível calculado pelo time escalado.
  */
 export function buildStageUnits(stage: StageDef, save: SaveData, db: GameDatabase): Unit[] {
   const firstStage = save.roster.length === 0;
   const difficulty = difficultyOf(save);
+  // Primeiro os heróis (o piso dos inimigos depende deles), depois o resto, na ordem da fase.
+  // `null`: fica de fora (caído ou ainda fora do time); `undefined`: vem da fase.
+  const slots: (Unit | null | undefined)[] = stage.units.map((p, i) => {
+    if (!p.characterId) return undefined;
+    const entry = save.roster.find((r) => r.characterId === p.characterId);
+    if (entry) return entry.alive ? heroUnit(p, entry, db, i) : null;
+    if (p.faction !== 'player') return undefined;
+    return firstStage || p.joins ? createUnit(p, db, i) : null;
+  });
+  const floor = enemyFloor(slots.filter((u): u is Unit => !!u && u.faction === 'player'), save);
   const units: Unit[] = [];
   stage.units.forEach((p, i) => {
-    if (p.faction !== 'player' || !p.characterId) {
-      units.push(createUnitFor(p, db, i, difficulty));
-      return;
-    }
-    const entry = save.roster.find((r) => r.characterId === p.characterId);
-    if (!entry) {
-      if (firstStage || p.joins) units.push(createUnit(p, db, i));
-      return;
-    }
-    if (!entry.alive) return;
-    const base = createUnit(p, db, i);
-    const armor = entry.armorId ? lookup(db.armors, entry.armorId, 'Armadura') : undefined;
-    units.push(new Unit({
-      id: base.id,
-      name: base.name,
-      faction: 'player',
-      classDef: entry.classId ? lookup(db.classes, entry.classId, 'Classe') : base.classDef,
-      // A arma da fase (ex.: presente de enredo) só substitui a arma inicial,
-      // nunca uma arma que o jogador equipou.
-      weapon: lookup(db.weapons, p.weaponId && entry.weaponId === lookup(db.characters, entry.characterId, 'Personagem').weaponId
-        ? p.weaponId : entry.weaponId, 'Arma'),
-      level: entry.level,
-      exp: entry.exp,
-      // O roster guarda os atributos de base; a armadura soma o bônus na batalha.
-      stats: applyArmor(entry.stats, armor, 1),
-      armor,
-      growths: base.growths,
-      position: base.position,
-      characterId: entry.characterId,
-      items: entry.items.map((slot) => ({ def: lookup(db.items, slot.itemId, 'Item'), uses: slot.uses })),
-    }));
+    const slot = slots[i];
+    if (slot === null) return;
+    units.push(slot ?? createUnitFor(p, db, i, difficulty, floor));
   });
   return units;
+}
+
+/** O arco terminou (último capítulo vencido): o título e o fim oferecem o Novo Jogo+. */
+export function canNewGamePlus(save: SaveData, db: GameDatabase): boolean {
+  return isChapterDone(save, db) && !startNextChapter(save, db);
+}
+
+/**
+ * Novo Jogo+: a jornada recomeça no Cap. 1, Fase 1, com o time como está
+ * (níveis, classes, armas, itens), o baú, os laços, o bestiário e as
+ * estatísticas. No Clássico, os caídos continuam caídos. Os inimigos sobem
+ * de nível pelo time (`enemyFloor`).
+ */
+export function newGamePlus(save: SaveData, db: GameDatabase): SaveData {
+  return { ...save, chapterId: db.chapterOrder[0], nextStageIndex: 0, cycle: cycleOf(save) + 1 };
 }
 
 function toEntry(u: Unit, alive: boolean): RosterEntry {
