@@ -1,11 +1,13 @@
 import type { GameDatabase } from '../data';
-import type { ClassDef, MoveType, SeenRecord, StatKey, WeaponType } from '../data/types';
+import type { ClassDef, MoveType, SaveData, SeenRecord, StatKey, WeaponType } from '../data/types';
+import { rosterClassId } from './roster';
+import { heroRecord } from './records';
 import type { Unit } from './unit';
 
 /** Abas da tela de consulta (glossário, classes e bestiário). */
-export const CODEX_TABS = ['terms', 'classes', 'bestiary'] as const;
+export const CODEX_TABS = ['terms', 'classes', 'bestiary', 'heroes'] as const;
 export type CodexTab = (typeof CODEX_TABS)[number];
-export const CODEX_TAB_NAMES: Record<CodexTab, string> = { terms: 'Termos', classes: 'Classes', bestiary: 'Bestiário' };
+export const CODEX_TAB_NAMES: Record<CodexTab, string> = { terms: 'Termos', classes: 'Classes', bestiary: 'Bestiário', heroes: 'Heróis' };
 
 /** Uma linha da lista da consulta, com o texto do painel de detalhes. */
 export interface CodexEntry {
@@ -97,11 +99,32 @@ export function bestiaryEntries(seen: SeenRecord | undefined, db: GameDatabase):
   return [...named, ...classes];
 }
 
+/** Ficha de cada herói do time, na ordem do roster: classe, nível e estatísticas. */
+export function heroEntries(save: SaveData | undefined, db: GameDatabase): CodexEntry[] {
+  return (save?.roster ?? []).map((entry): CodexEntry => {
+    const ch = db.characters[entry.characterId];
+    const r = heroRecord(save!, entry.characterId);
+    const className = db.classes[rosterClassId(entry, db)]?.name ?? entry.classId ?? ch.classId;
+    return {
+      id: `hero-${entry.characterId}`,
+      title: ch.name,
+      subtitle: `${className}, nível ${entry.level}${entry.alive ? '' : ' · caído'}`,
+      lines: [
+        `Batalhas ${r.battles} · Destaques ${r.mvps}`,
+        `Abates ${r.kills} · Dano causado ${r.damageDealt} · Dano sofrido ${r.damageTaken}`,
+        `Cura ${r.heals} · Quedas ${r.falls}`,
+      ],
+      ...(ch.look ? { portraitId: ch.id } : {}),
+    };
+  });
+}
+
 /** Entradas de uma aba. */
-export function codexEntries(tab: CodexTab, seen: SeenRecord | undefined, db: GameDatabase): CodexEntry[] {
+export function codexEntries(tab: CodexTab, save: SaveData | undefined, db: GameDatabase): CodexEntry[] {
   if (tab === 'terms') return termEntries(db);
   if (tab === 'classes') return classEntries(db);
-  return bestiaryEntries(seen, db);
+  if (tab === 'heroes') return heroEntries(save, db);
+  return bestiaryEntries(save?.seen, db);
 }
 
 /** Soma ao bestiário os inimigos da batalha (classes e nomeados), sem repetir. */

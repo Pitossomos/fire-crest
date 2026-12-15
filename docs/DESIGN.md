@@ -298,10 +298,18 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 
 ## Glossário e bestiário
 
-Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com três abas (←/→ ou clique):
+Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com quatro abas (←/→ ou clique; no retrato, em duas linhas):
 - **Termos** (`src/data/glossary.ts`): triângulo de armas, acerto, dano, crítico, ataque duplo, alcance, zona de perigo, atributos, laços, promoção, baú e modos. Um termo por terreno, gerado de `TERRAIN`. `tests/codex.test.ts` confere os números do texto com as constantes do jogo.
 - **Classes:** todas, com tier, movimento, armas, atributos-base, armas eficazes contra ela e caminhos de promoção.
 - **Bestiário:** só o que já foi enfrentado. A vitória grava em `SaveData.seen` as classes inimigas e os inimigos nomeados da fase. Saves antigos, sem `seen`, carregam com o bestiário vazio. Os chefes e inimigos nomeados aparecem com o retrato ao lado do título.
+- **Heróis:** a ficha de cada herói do time, com classe, nível e estatísticas (veja abaixo).
+
+## Estatísticas e destaque da fase
+
+- Durante a batalha, `BattleState.tally` (`src/core/records.ts`) conta, para cada herói do jogador, abates, dano causado e sofrido (o HP que cada lado perdeu) e cura. O abate vai para quem derrubou, também no contra-ataque. Inimigos e aliados não entram.
+- **Destaque da fase** (`stageMvp`): mais abates, depois mais dano causado, depois menos dano sofrido. Aparece na tela de resultado.
+- A vitória soma tudo em `SaveData.records` (`mergeRecords`, em `applyVictory`, também nas escaramuças): batalhas, números, quedas e destaques. Saves antigos, sem `records`, começam zerados.
+- A contagem vai no snapshot da batalha suspensa. Snapshots antigos, sem ela, recomeçam a contagem zerada.
 
 ## Escaramuças (treino)
 
@@ -340,6 +348,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C17 | Escaramuças: treino no acampamento, em mapa 15×10 gerado pela semente, contra classes já vistas no nível do time | ✅ |
 | C18 | Capítulo 3, parte 1: Portões da Capital, Mercado em Cinzas e Aquedutos; Ysolde, Ancel e Oswin; acampamento c3a/c3b; jornada a oeste; time pré-montado promovido e menu "Começar num capítulo" | ✅ |
 | C19 | Capítulo 3, parte 2: Torre dos Sinos (Madre Cassia) e Catedral Solar (Grão-Hierofante), trilha do chefe final e tela de encerramento do arco | ✅ |
+| C21 | Estatísticas dos heróis: abates, dano, cura, quedas e destaque da fase, na tela de resultado e na aba Heróis da consulta | ✅ |
 
 ### Desvios do plano original
 

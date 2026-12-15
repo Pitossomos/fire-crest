@@ -3,7 +3,7 @@ import { BattleState } from '../src/core/battle-state';
 import { applyVictory, buildStageUnits, currentStageId, newCampaign } from '../src/core/campaign';
 import { codexEntries, heroEntries } from '../src/core/codex';
 import { EventEngine } from '../src/core/events';
-import { BattleTally, EMPTY_RECORD, heroRecord, mergeRecords, stageMvp } from '../src/core/records';
+import { BattleTally, EMPTY_RECORD, heroRecord, highlightText, mergeRecords, stageMvp } from '../src/core/records';
 import { restoreBattle, snapshotBattle } from '../src/core/suspend';
 import { DB, lookup } from '../src/data';
 import type { SaveData, UnitPlacement } from '../src/data/types';
@@ -97,6 +97,12 @@ describe('destaque da fase', () => {
       aren: { kills: 1, damageDealt: 20, damageTaken: 9 },
       mira: { kills: 1, damageDealt: 20, damageTaken: 4 },
     }), ['aren', 'mira'])).toBe('mira');
+  });
+
+  it('texto do destaque, com singular e plural', () => {
+    expect(highlightText('Kaira', { kills: 3, damageDealt: 41, damageTaken: 0, heals: 0 })).toBe('Destaque: Kaira — 3 abates, 41 de dano');
+    expect(highlightText('Mira', { kills: 1, damageDealt: 9, damageTaken: 0, heals: 0 })).toBe('Destaque: Mira — 1 abate, 9 de dano');
+    expect(highlightText('Aren', { kills: 0, damageDealt: 18, damageTaken: 0, heals: 0 })).toBe('Destaque: Aren — 18 de dano');
   });
 
   it('sem abate nem dano não há destaque; só concorre quem lutou na fase', () => {

@@ -370,6 +370,26 @@ export interface SaveData {
   bonds?: Record<string, BondState>;
   /** Inimigos já enfrentados (bestiário). Ausente em saves antigos. */
   seen?: SeenRecord;
+  /** Estatísticas de cada herói, pelo id do personagem. Ausente em saves antigos. */
+  records?: Record<string, HeroRecord>;
+}
+
+/** Números de um herói dentro de uma batalha (abates, dano e cura). */
+export interface HeroTally {
+  kills: number;
+  damageDealt: number;
+  damageTaken: number;
+  heals: number;
+}
+
+/** @entity Estatísticas de um herói ao longo da campanha (aba Heróis da consulta). */
+export interface HeroRecord extends HeroTally {
+  /** Fases vencidas em que lutou. */
+  battles: number;
+  /** Vezes que caiu em batalha (no Casual, volta na fase seguinte). */
+  falls: number;
+  /** Vezes que foi o destaque da fase. */
+  mvps: number;
 }
 
 /** @entity Bestiário: classes inimigas e inimigos nomeados já enfrentados (gravado na vitória). */
@@ -438,4 +458,6 @@ export interface SuspendData {
   found: Convoy;
   /** Pontos de laço ganhos nesta fase, pela chave "a+b". */
   bondsGained: Record<string, number>;
+  /** Contagem da batalha por herói (ausente em snapshots antigos). */
+  tally?: Record<string, HeroTally>;
 }

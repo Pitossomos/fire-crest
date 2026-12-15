@@ -33,6 +33,7 @@ export function snapshotBattle(state: BattleState, events: EventEngine, save: Sa
       armors: [...state.found.armors],
     },
     bondsGained: Object.fromEntries(state.bonds.gained),
+    tally: state.tally.toJSON(),
   };
 }
 
@@ -95,6 +96,7 @@ export function restoreBattle(snap: SuspendData, save: SaveData, db: GameDatabas
   state.found.weapons.push(...snap.found.weapons);
   state.found.armors.push(...snap.found.armors);
   for (const [key, points] of Object.entries(snap.bondsGained)) state.bonds.gained.set(key, points);
+  state.tally.load(snap.tally);
   return { state, events: new EventEngine(state, snap.firedEvents) };
 }
 

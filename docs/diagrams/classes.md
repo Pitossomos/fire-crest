@@ -131,7 +131,14 @@ classDiagram
     class Speaker {
       <<interface>>
     }
+    class BattleTally
+    class mod_core_records["records.ts"] {
+      <<module>>
+    }
     class Rng
+    class mod_core_roster["roster.ts"] {
+      <<module>>
+    }
     class mod_core_skirmish["skirmish.ts"] {
       <<module>>
     }
@@ -241,6 +248,12 @@ classDiagram
       <<interface>>
     }
     class SaveData {
+      <<interface>>
+    }
+    class HeroTally {
+      <<interface>>
+    }
+    class HeroRecord {
       <<interface>>
     }
     class SeenRecord {
@@ -505,11 +518,13 @@ classDiagram
   BattleState "1" *-- "*" TerrainHeal : phaseHeals
   BattleState "1" *-- "*" Unit : units
   BattleState --> BattleMap : map
+  BattleState --> BattleTally : tally
   BattleState --> BondTracker : bonds
   BattleState --> FoundLoot : found
   BattleState --> GameDatabase : db
   BattleState --> Rng : rng
   BattleState --> StageDef : stage
+  BattleTally "1" *-- "*" HeroTally : rows
   BondDef "1" *-- "*" DialogueLine : talks
   BondDef --> CharacterDef : a
   BondDef --> CharacterDef : b
@@ -584,6 +599,7 @@ classDiagram
   GlossaryScene --> GlossaryGeometry : geo
   GlossaryScene --> TextMenu : menu
   HealOutcome --> ExpGain : exp
+  HeroTally <|-- HeroRecord
   HoldRepeater --> Timers : timers
   InventorySlot --> ItemDef : itemId
   InvestigateOutcome --> CacheDef : cache
@@ -637,6 +653,7 @@ classDiagram
   RosterEntry --> ClassDef : classId
   RosterEntry --> WeaponDef : weaponId
   SaveData "1" *-- "*" BondState : bonds
+  SaveData "1" *-- "*" HeroRecord : records
   SaveData "1" *-- "*" RosterEntry : roster
   SaveData --> ChapterDef : chapterId
   SaveData --> Convoy : convoy
@@ -658,6 +675,7 @@ classDiagram
   StageDef --> ChapterDef : chapterId
   StageDef --> MapDef : map
   StageDef --> ObjectiveDef : objective
+  SuspendData "1" *-- "*" HeroTally : tally
   SuspendData "1" *-- "*" SuspendedUnit : units
   SuspendData --> ChapterDef : chapterId
   SuspendData --> Convoy : found
@@ -741,6 +759,7 @@ classDiagram
       -nextIndex: number
       +searched: Set~string~
       +found: FoundLoot
+      +tally: BattleTally
       +bonds: BondTracker
       +support: SupportFn
       +bondsReadyAtPhaseEnd: string[]
@@ -875,7 +894,6 @@ classDiagram
       +startNextChapter(save: SaveData, db: GameDatabase) SaveData | undefined
       +buildStageUnits(stage: StageDef, save: SaveData, db: GameDatabase) Unit[]
       +applyVictory(save: SaveData, state: BattleState) SaveData
-      +rosterClassId(entry: RosterEntry, db: GameDatabase) string
       +promotionOptions(entry: RosterEntry, db: GameDatabase) string[]
       +canPromote(entry: RosterEntry, db: GameDatabase) boolean
       +promote(save: SaveData, characterId: string, db: GameDatabase, targetClassId: string) SaveData
@@ -896,7 +914,8 @@ classDiagram
       +playableClassIds(db: GameDatabase) Set~string~
       +classEntries(db: GameDatabase) CodexEntry[]
       +bestiaryEntries(seen: SeenRecord | undefined, db: GameDatabase) CodexEntry[]
-      +codexEntries(tab: CodexTab, seen: SeenRecord | undefined, db: GameDatabase) CodexEntry[]
+      +heroEntries(save: SaveData | undefined, db: GameDatabase) CodexEntry[]
+      +codexEntries(tab: CodexTab, save: SaveData | undefined, db: GameDatabase) CodexEntry[]
       +recordSeen(seen: SeenRecord | undefined, units: readonly Unit[]) SeenRecord
     }
     class StrikeStats {
@@ -1048,12 +1067,33 @@ classDiagram
       +maxHp: number
       +boss?: boolean
     }
+    class BattleTally {
+      -rows: Map~string, HeroTally~
+      +row(characterId: string) HeroTally
+      +ids() IterableIterator~string~
+      +recordCombat(attacker: Unit, defender: Unit, hpBefore: [number, number], result: CombatResult) void
+      +recordHeal(healer: Unit, amount: number) void
+      +toJSON() Record~string, HeroTally~
+      +load(rows: Record~string, HeroTally~ | undefined) void
+    }
+    class mod_core_records["records.ts"] {
+      <<module>>
+      +stageMvp(tally: BattleTally, heroIds: readonly string[]) string | undefined
+      +highlightText(name: string, row: HeroTally) string
+      +battleHeroes(units: readonly Unit[]) string[]
+      +mergeRecords(records: Record~string, HeroRecord~ | undefined, battle: object) Record~string, HeroRecord~
+      +heroRecord(save: SaveData, characterId: string) HeroRecord
+    }
     class Rng {
       -s: number
       +state: number
       +next() number
       +int(max: number) number
       +roll(percent: number) boolean
+    }
+    class mod_core_roster["roster.ts"] {
+      <<module>>
+      +rosterClassId(entry: RosterEntry, db: GameDatabase) string
     }
     class mod_core_skirmish["skirmish.ts"] {
       <<module>>
@@ -1141,6 +1181,7 @@ classDiagram
   BattleState "1" *-- "*" TerrainHeal : phaseHeals
   BattleState "1" *-- "*" Unit : units
   BattleState --> BattleMap : map
+  BattleState --> BattleTally : tally
   BattleState --> BondTracker : bonds
   BattleState --> FoundLoot : found
   BattleState --> Rng : rng
@@ -1467,6 +1508,20 @@ classDiagram
       +convoy: Convoy
       +bonds?: Record~string, BondState~
       +seen?: SeenRecord
+      +records?: Record~string, HeroRecord~
+    }
+    class HeroTally {
+      <<interface>>
+      +kills: number
+      +damageDealt: number
+      +damageTaken: number
+      +heals: number
+    }
+    class HeroRecord {
+      <<interface>>
+      +battles: number
+      +falls: number
+      +mvps: number
     }
     class SeenRecord {
       <<interface>>
@@ -1518,6 +1573,7 @@ classDiagram
       +searched: string[]
       +found: Convoy
       +bondsGained: Record~string, number~
+      +tally?: Record~string, HeroTally~
     }
   }
   BattleQuotes --> CharacterDef : characterId
@@ -1561,6 +1617,7 @@ classDiagram
   GameDatabase "1" *-- "*" StageDef : stages
   GameDatabase "1" *-- "*" TerrainDef : terrain
   GameDatabase "1" *-- "*" WeaponDef : weapons
+  HeroTally <|-- HeroRecord
   InventorySlot --> ItemDef : itemId
   JourneyNode --> StageDef : stageId
   MapDef "1" *-- "*" TerrainDef : legend
@@ -1573,6 +1630,7 @@ classDiagram
   RosterEntry --> ClassDef : classId
   RosterEntry --> WeaponDef : weaponId
   SaveData "1" *-- "*" BondState : bonds
+  SaveData "1" *-- "*" HeroRecord : records
   SaveData "1" *-- "*" RosterEntry : roster
   SaveData --> ChapterDef : chapterId
   SaveData --> Convoy : convoy
@@ -1588,6 +1646,7 @@ classDiagram
   StageDef --> ChapterDef : chapterId
   StageDef --> MapDef : map
   StageDef --> ObjectiveDef : objective
+  SuspendData "1" *-- "*" HeroTally : tally
   SuspendData "1" *-- "*" SuspendedUnit : units
   SuspendData --> ChapterDef : chapterId
   SuspendData --> Convoy : found
@@ -2234,6 +2293,7 @@ classDiagram
       -geo: GlossaryGeometry
       -spacing: number
       -tabTexts: Phaser.GameObjects.Text[]
+      -tabLine: Phaser.GameObjects.Rectangle
       -details: Phaser.GameObjects.Text
       -portrait: Phaser.GameObjects.Image
       -header: Phaser.GameObjects.Text
@@ -2341,6 +2401,7 @@ classDiagram
       +stageName: string
       +save: SaveData
       +message?: string
+      +highlight?: string
       +fromParty?: boolean
       +skirmish?: boolean
     }

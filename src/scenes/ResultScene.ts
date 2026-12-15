@@ -46,8 +46,10 @@ export class ResultScene extends Phaser.Scene {
     this.add.text(cx, 72, subtitle, {
       fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.textDim,
     }).setOrigin(0.5);
-    if (data.message) {
-      this.add.text(cx, 96, data.message, { fontFamily: FONT_UI, fontSize: fs(15), color: '#7CFC9A' }).setOrigin(0.5);
+    // A mensagem da tela do time tem prioridade; sem ela, o destaque da fase.
+    const note = data.message ?? (victory ? data.highlight : undefined);
+    if (note) {
+      this.add.text(cx, 96, note, { fontFamily: FONT_UI, fontSize: fs(15), color: data.message ? '#7CFC9A' : COLORS.accent }).setOrigin(0.5);
     }
 
     if (chapterDone && !startNextChapter(save, DB)) {

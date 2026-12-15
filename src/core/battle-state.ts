@@ -1,3 +1,4 @@
+import { BattleTally } from './records';
 import type { BondState, CacheDef, Faction, InventorySlot, StageDef, UnitPlacement } from '../data/types';
 import { lookup } from '../data';
 import { MAX_ITEMS } from './party';
@@ -108,6 +109,8 @@ export class BattleState {
   readonly searched = new Set<string>();
   /** Achados das investigações nesta fase. */
   readonly found: FoundLoot = { items: [], weapons: [], armors: [] };
+  /** Abates, dano e cura de cada herói nesta batalha (estatísticas e destaque). */
+  readonly tally = new BattleTally();
   /** Pontos de laço ganhos nesta fase. */
   readonly bonds: BondTracker;
   /** Bônus de apoio usado na previsão e no combate. */
@@ -209,7 +212,9 @@ export class BattleState {
     if (!this.targetsInRange(attacker).includes(defender)) {
       throw new Error(`${attacker.name} não alcança ${defender.name}`);
     }
+    const hpBefore: [number, number] = [attacker.hp, defender.hp];
     const result = resolveCombat(this.map, attacker, defender, this.rng, this.support);
+    this.tally.recordCombat(attacker, defender, hpBefore, result);
     const exp: ExpGain[] = [];
     for (const [u, enemy, killed] of [
       [attacker, defender, result.defenderDied],
@@ -239,6 +244,7 @@ export class BattleState {
   healUnit(healer: Unit, target: Unit): HealOutcome {
     if (!this.healTargets(healer).includes(target)) throw new Error(`${healer.name} não pode curar ${target.name}`);
     const amount = target.heal((healer.weapon.heal ?? 0) + Math.floor(healer.stats.mag / 2));
+    this.tally.recordHeal(healer, amount);
     healer.hasActed = true;
     if (healer.faction !== 'player') return { amount };
     const ready = healer.characterId && target.characterId && target.faction === 'player' ? this.bonds.add(healer.characterId, target.characterId) : undefined;

@@ -128,6 +128,11 @@ erDiagram
     string term
     string text
   }
+  HeroRecord {
+    number battles
+    number falls
+    number mvps
+  }
   InventorySlot {
     string itemId FK "-> ItemDef"
     number uses
@@ -193,6 +198,7 @@ erDiagram
     Convoy convoy
     map bonds "opcional; Record<string, BondState>"
     SeenRecord seen "opcional"
+    map records "opcional; Record<string, HeroRecord>"
   }
   SeenRecord {
     list classes FK "-> ClassDef"
@@ -230,6 +236,7 @@ erDiagram
     list searched "string[]"
     Convoy found
     map bondsGained "Record<string, number>"
+    map tally "opcional; Record<string, HeroTally>"
   }
   SuspendedUnit {
     string id PK
@@ -375,6 +382,7 @@ erDiagram
 | `DialogueLine` | Uma fala de diálogo. | `src/data/types.ts` |
 | `EventTrigger` | Evento disparado durante a batalha. | `src/data/types.ts` |
 | `GlossaryTerm` | Termo do glossário (tela de consulta). | `src/data/types.ts` |
+| `HeroRecord` | Estatísticas de um herói ao longo da campanha (aba Heróis da consulta). | `src/data/types.ts` |
 | `InventorySlot` | Item no inventário de uma unidade, com os usos restantes. | `src/data/types.ts` |
 | `ItemDef` | Item consumível (ex.: Poção). | `src/data/types.ts` |
 | `JourneyNode` | Ponto do mapa da jornada (uma fase, num lugar do continente). | `src/data/types.ts` |

@@ -15,6 +15,9 @@ interface GlossaryGeometry {
   panelX: number; panelY: number; panelW: number; panelH: number;
 }
 
+/** Distância entre as duas linhas de abas no retrato. */
+const TAB_ROW_GAP = 30;
+
 function geometry(spacing: number): GlossaryGeometry {
   const { x, y, width, height } = CONTENT;
   const tabsY = y + 76;
@@ -24,15 +27,19 @@ function geometry(spacing: number): GlossaryGeometry {
     const rows = Math.max(4, Math.floor((y + height - 40 - listY) / spacing));
     return { tabsY, listX: x + 36, listY, listW: panelX - x - 66, rows, panelX, panelY: listY - 14, panelW: x + width - panelX - 40, panelH: height - (listY - y) - 30 };
   }
-  // Retrato: lista em cima (até 10 linhas), detalhes embaixo.
+  // Retrato: abas em duas linhas, lista em cima (até 10 linhas) e detalhes embaixo.
   const rows = 10;
-  const panelY = listY + rows * spacing + 10;
-  return { tabsY, listX: x + 30, listY, listW: width - 60, rows, panelX: x + 30, panelY, panelW: width - 60, panelH: y + height - panelY - 40 };
+  const narrowListY = listY + TAB_ROW_GAP;
+  const panelY = narrowListY + rows * spacing + 10;
+  return {
+    tabsY: tabsY - 6, listX: x + 30, listY: narrowListY, listW: width - 60, rows,
+    panelX: x + 30, panelY, panelW: width - 60, panelH: y + height - panelY - 40,
+  };
 }
 
 /**
- * Consulta: glossário de termos, todas as classes e o bestiário (só o que
- * já foi enfrentado). ←/→ troca de aba; ↑/↓ percorre a lista; Esc volta.
+ * Consulta: glossário de termos, todas as classes, o bestiário (só o que
+ * já foi enfrentado) e a ficha de cada herói. ←/→ troca de aba; ↑/↓ percorre a lista; Esc volta.
  */
 export class GlossaryScene extends Phaser.Scene {
   /** Menu atual (lido por testes de ponta a ponta). */
@@ -46,6 +53,7 @@ export class GlossaryScene extends Phaser.Scene {
   private geo!: GlossaryGeometry;
   private spacing = 30;
   private tabTexts: Phaser.GameObjects.Text[] = [];
+  private tabLine?: Phaser.GameObjects.Rectangle;
   private details!: Phaser.GameObjects.Text;
   /** Retrato e cabeçalho ao lado dele, só nas entradas com retrato. */
   private portrait?: Phaser.GameObjects.Image;
@@ -77,14 +85,19 @@ export class GlossaryScene extends Phaser.Scene {
       fontFamily: FONT_TITLE, fontSize: '32px', color: COLORS.accent, fontStyle: 'bold',
     }).setOrigin(0.5);
 
-    // Abas clicáveis, também trocadas com ←/→.
-    const tabW = Math.min(180, (CONTENT.width - 40) / CODEX_TABS.length);
+    // Abas clicáveis, também trocadas com ←/→. No retrato não cabem numa linha só:
+    // ficam em duas (metade em cima, o resto embaixo).
+    const perRow = CONTENT.width >= 760 ? CODEX_TABS.length : Math.ceil(CODEX_TABS.length / 2);
+    const tabW = Math.min(180, (CONTENT.width - 40) / perRow);
     this.tabTexts = CODEX_TABS.map((t, i) => {
-      const tx = cx + (i - (CODEX_TABS.length - 1) / 2) * tabW;
-      return this.add.text(tx, geo.tabsY, CODEX_TAB_NAMES[t], {
+      const row = Math.floor(i / perRow);
+      const inRow = Math.min(perRow, CODEX_TABS.length - row * perRow);
+      const tx = cx + ((i % perRow) - (inRow - 1) / 2) * tabW;
+      return this.add.text(tx, geo.tabsY + row * TAB_ROW_GAP, CODEX_TAB_NAMES[t], {
         fontFamily: FONT_UI, fontSize: fs(17), color: COLORS.textDim, padding: { x: 10, y: 4 },
       }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on('pointerdown', () => this.setTab(t));
     });
+    this.tabLine = this.add.rectangle(0, 0, 10, 2, 0xffb347).setOrigin(0.5, 0);
     this.details = this.add.text(geo.panelX, geo.panelY, '', {
       fontFamily: FONT_UI, fontSize: fs(14), color: COLORS.text, lineSpacing: 5, wordWrap: { width: geo.panelW },
     });
@@ -112,11 +125,12 @@ export class GlossaryScene extends Phaser.Scene {
     this.tab = tab;
     this.page = 0;
     const save = this.opened.save ?? loadSave();
-    this.entries = codexEntries(tab, save?.seen, DB);
+    this.entries = codexEntries(tab, save, DB);
     this.tabTexts.forEach((t, i) => {
       const on = CODEX_TABS[i] === tab;
       t.setColor(on ? COLORS.accent : COLORS.textDim).setFontStyle(on ? 'bold' : 'normal');
-      t.setText(on ? `[ ${CODEX_TAB_NAMES[CODEX_TABS[i]]} ]` : CODEX_TAB_NAMES[CODEX_TABS[i]]);
+      // Sublinhado em vez de colchetes: a aba ativa não fica mais larga que as outras.
+      if (on) this.tabLine?.setPosition(t.x, t.y + t.height / 2 - 3).setSize(t.width - 20, 2);
     });
     this.showPage();
   }
