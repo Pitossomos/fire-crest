@@ -54,6 +54,9 @@ classDiagram
     class CombatBonus {
       <<interface>>
     }
+    class SupportEntry {
+      <<interface>>
+    }
     class BondUnit {
       <<interface>>
     }
@@ -548,6 +551,7 @@ classDiagram
   CharacterDef --> ClassDef : classId
   CharacterDef --> PortraitLook : look
   CharacterDef --> WeaponDef : weaponId
+  CodexEntry "1" *-- "*" DialogueLine : replay
   CombatResult "1" *-- "*" Strike : strikes
   ControlPlacement --> ButtonSpot : cancel
   ControlPlacement --> ButtonSpot : confirm
@@ -675,6 +679,8 @@ classDiagram
   StageDef --> ChapterDef : chapterId
   StageDef --> MapDef : map
   StageDef --> ObjectiveDef : objective
+  SupportEntry "1" *-- "*" DialogueLine : lines
+  SupportEntry --> BondDef : bond
   SuspendData "1" *-- "*" HeroTally : tally
   SuspendData "1" *-- "*" SuspendedUnit : units
   SuspendData --> ChapterDef : chapterId
@@ -849,6 +855,14 @@ classDiagram
       +avoid: number
       +crit: number
     }
+    class SupportEntry {
+      <<interface>>
+      +key: string
+      +bond: BondDef
+      +rank: number
+      +label: (typeof BOND_RANKS)[number]
+      +lines: DialogueLine[]
+    }
     class BondUnit {
       <<interface>>
       +characterId?: string
@@ -864,6 +878,7 @@ classDiagram
       +unlockedRank(points: number) number
       +bondState(bonds: Record~string, BondState~ | undefined, key: string) BondState
       +pendingTalks(save: SaveData, db: GameDatabase) object[]
+      +supportLog(save: SaveData | undefined, db: GameDatabase) SupportEntry[]
       +viewTalk(save: SaveData, bond: BondDef) SaveData
       +bondBonus(unit: BondUnit, at: Point, others: readonly BondUnit[], bonds: Record~string, BondState~ | undefined, db: GameDatabase) CombatBonus
     }
@@ -907,6 +922,7 @@ classDiagram
       +subtitle: string
       +lines: string[]
       +portraitId?: string
+      +replay?: DialogueLine[]
     }
     class mod_core_codex["codex.ts"] {
       <<module>>
@@ -915,6 +931,7 @@ classDiagram
       +classEntries(db: GameDatabase) CodexEntry[]
       +bestiaryEntries(seen: SeenRecord | undefined, db: GameDatabase) CodexEntry[]
       +heroEntries(save: SaveData | undefined, db: GameDatabase) CodexEntry[]
+      +supportEntries(save: SaveData | undefined, db: GameDatabase) CodexEntry[]
       +codexEntries(tab: CodexTab, save: SaveData | undefined, db: GameDatabase) CodexEntry[]
       +recordSeen(seen: SeenRecord | undefined, units: readonly Unit[]) SeenRecord
     }
@@ -2018,6 +2035,7 @@ classDiagram
       +align?: center | left
       +fontSize?: number
       +width?: number
+      +initial?: string
       +onHover?: Function
       +onCancel?: Function
     }
@@ -2294,6 +2312,7 @@ classDiagram
       -spacing: number
       -tabTexts: Phaser.GameObjects.Text[]
       -tabLine: Phaser.GameObjects.Rectangle
+      +replaying: boolean
       -details: Phaser.GameObjects.Text
       -portrait: Phaser.GameObjects.Image
       -header: Phaser.GameObjects.Text
@@ -2302,6 +2321,7 @@ classDiagram
       +create(data: GlossaryData) void
       +setTab(tab: CodexTab, silent: any) void
       -showPage(focus: string) void
+      -replay(entry: CodexEntry) Promise~void~
       -showEntry(id: string | undefined) void
       -setPortrait(characterId: string | undefined) void
       -leave() void

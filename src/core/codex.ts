@@ -1,13 +1,16 @@
 import type { GameDatabase } from '../data';
-import type { ClassDef, MoveType, SaveData, SeenRecord, StatKey, WeaponType } from '../data/types';
+import type { ClassDef, DialogueLine, MoveType, SaveData, SeenRecord, StatKey, WeaponType } from '../data/types';
+import { supportLog } from './bonds';
 import { rosterClassId } from './roster';
 import { heroRecord } from './records';
 import type { Unit } from './unit';
 
 /** Abas da tela de consulta (glossário, classes e bestiário). */
-export const CODEX_TABS = ['terms', 'classes', 'bestiary', 'heroes'] as const;
+export const CODEX_TABS = ['terms', 'classes', 'bestiary', 'heroes', 'supports'] as const;
 export type CodexTab = (typeof CODEX_TABS)[number];
-export const CODEX_TAB_NAMES: Record<CodexTab, string> = { terms: 'Termos', classes: 'Classes', bestiary: 'Bestiário', heroes: 'Heróis' };
+export const CODEX_TAB_NAMES: Record<CodexTab, string> = {
+  terms: 'Termos', classes: 'Classes', bestiary: 'Bestiário', heroes: 'Heróis', supports: 'Apoios',
+};
 
 /** Uma linha da lista da consulta, com o texto do painel de detalhes. */
 export interface CodexEntry {
@@ -17,6 +20,8 @@ export interface CodexEntry {
   lines: string[];
   /** Personagem cujo retrato acompanha a entrada (inimigos nomeados com aparência). */
   portraitId?: string;
+  /** Conversa que Enter reabre (aba Apoios). */
+  replay?: DialogueLine[];
 }
 
 const TOPIC_NAME: Record<string, string> = {
@@ -119,11 +124,25 @@ export function heroEntries(save: SaveData | undefined, db: GameDatabase): Codex
   });
 }
 
+/** Conversas de apoio já vistas, para reler (aba Apoios). */
+export function supportEntries(save: SaveData | undefined, db: GameDatabase): CodexEntry[] {
+  const name = (id: string) => db.characters[id]?.name.split(' ')[0] ?? id;
+  return supportLog(save, db).map((s): CodexEntry => ({
+    id: `support-${s.key}-${s.rank}`,
+    title: `${name(s.bond.a)} e ${name(s.bond.b)} — Apoio ${s.label}`,
+    subtitle: `Conversa de laço · ${s.lines.length} falas`,
+    lines: [`Laço ${s.label}: lado a lado na batalha, os dois lutam melhor.`, 'Enter ou toque para reler a conversa.'],
+    replay: s.lines,
+    ...(db.characters[s.bond.a]?.look ? { portraitId: s.bond.a } : {}),
+  }));
+}
+
 /** Entradas de uma aba. */
 export function codexEntries(tab: CodexTab, save: SaveData | undefined, db: GameDatabase): CodexEntry[] {
   if (tab === 'terms') return termEntries(db);
   if (tab === 'classes') return classEntries(db);
   if (tab === 'heroes') return heroEntries(save, db);
+  if (tab === 'supports') return supportEntries(save, db);
   return bestiaryEntries(save?.seen, db);
 }
 

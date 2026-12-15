@@ -6,6 +6,7 @@ import { TextMenu, type TextMenuOption } from '../render/TextMenu';
 import { playSfx } from '../render/sfx';
 import { portraitTexture } from '../render/textures';
 import { loadSave } from '../save/save';
+import { runDialogue } from './DialogueScene';
 import type { CampData, GlossaryData } from './scene-data';
 
 /** Geometria: lista à esquerda e detalhes à direita, ou empilhados no retrato. */
@@ -17,6 +18,13 @@ interface GlossaryGeometry {
 
 /** Distância entre as duas linhas de abas no retrato. */
 const TAB_ROW_GAP = 30;
+
+/** Aviso de aba vazia. */
+const EMPTY_TEXT: Partial<Record<CodexTab, string>> = {
+  bestiary: 'Nenhum inimigo enfrentado ainda.\nVença uma batalha para registrar.',
+  heroes: 'Nenhum herói no time ainda.\nComece uma campanha para ver as fichas.',
+  supports: 'Nenhuma conversa de apoio vista ainda.\nLutem lado a lado e conversem no acampamento.',
+};
 
 function geometry(spacing: number): GlossaryGeometry {
   const { x, y, width, height } = CONTENT;
@@ -54,6 +62,8 @@ export class GlossaryScene extends Phaser.Scene {
   private spacing = 30;
   private tabTexts: Phaser.GameObjects.Text[] = [];
   private tabLine?: Phaser.GameObjects.Rectangle;
+  /** Relendo uma conversa de apoio (as abas não trocam por baixo do diálogo). */
+  replaying = false;
   private details!: Phaser.GameObjects.Text;
   /** Retrato e cabeçalho ao lado dele, só nas entradas com retrato. */
   private portrait?: Phaser.GameObjects.Image;
@@ -71,6 +81,7 @@ export class GlossaryScene extends Phaser.Scene {
 
   create(data: GlossaryData): void {
     this.opened = data;
+    this.replaying = false;
     this.tab = data.tab ?? 'terms';
     this.page = 0;
     this.spacing = fsize(CONTENT.width < 760 ? 32 : 30);
@@ -112,6 +123,7 @@ export class GlossaryScene extends Phaser.Scene {
     }).setOrigin(0.5, 1);
 
     this.input.keyboard?.on('keydown', (ev: KeyboardEvent) => {
+      if (this.replaying) return;
       const i = CODEX_TABS.indexOf(this.tab);
       if (ev.code === 'ArrowLeft' || ev.code === 'KeyA') this.setTab(CODEX_TABS[(i + CODEX_TABS.length - 1) % CODEX_TABS.length]);
       else if (ev.code === 'ArrowRight' || ev.code === 'KeyD') this.setTab(CODEX_TABS[(i + 1) % CODEX_TABS.length]);
@@ -145,7 +157,7 @@ export class GlossaryScene extends Phaser.Scene {
     const options: TextMenuOption[] = slice.map((e) => ({ id: e.id, label: e.title }));
     if (pages > 1) options.push({ id: 'more', label: `Mais… (${this.page + 1}/${pages})` });
     options.push({ id: 'back', label: 'Voltar' });
-    this.empty.setText(this.entries.length === 0 ? 'Nenhum inimigo enfrentado ainda.\nVença uma batalha para registrar.' : '');
+    this.empty.setText(this.entries.length === 0 ? EMPTY_TEXT[this.tab] ?? '' : '');
     const top = this.entries.length === 0 ? this.geo.listY + this.spacing * 2 : this.geo.listY;
     this.menu = new TextMenu(this, this.geo.listX, top, options, (id) => {
       if (id === 'back') return this.leave();
@@ -153,13 +165,31 @@ export class GlossaryScene extends Phaser.Scene {
         this.page = (this.page + 1) % pages;
         return this.showPage();
       }
+      const entry = this.entries.find((e) => e.id === id);
+      if (entry?.replay) return void this.replay(entry);
       this.showEntry(id);
       this.menu?.rearm();
     }, this.spacing, {
-      align: 'left', fontSize: CONTENT.width < 760 ? 16 : 17, width: this.geo.listW,
+      align: 'left', fontSize: CONTENT.width < 760 ? 16 : 17, width: this.geo.listW, initial: focus,
       onHover: (id) => this.showEntry(id), onCancel: () => this.leave(),
     });
     this.showEntry(focus ?? slice[0]?.id);
+  }
+
+  /**
+   * Relê uma conversa de apoio. O menu sai durante o diálogo (senão o Enter que
+   * avança as falas escolheria de novo a entrada) e volta na mesma linha.
+   */
+  private async replay(entry: CodexEntry): Promise<void> {
+    this.replaying = true;
+    this.menu?.destroy();
+    this.menu = undefined;
+    playSfx(this, 'select');
+    await runDialogue(this, entry.replay ?? []);
+    this.time.delayedCall(120, () => {
+      this.replaying = false;
+      this.showPage(entry.id);
+    });
   }
 
   private showEntry(id: string | undefined): void {

@@ -196,6 +196,7 @@ flowchart TB
   src_core_campaign_ts --> src_core_unit_factory_ts
   src_core_campaign_ts --> src_core_unit_ts
   src_core_campaign_ts --> src_data_index_ts
+  src_core_codex_ts --> src_core_bonds_ts
   src_core_codex_ts --> src_core_records_ts
   src_core_codex_ts --> src_core_roster_ts
   src_core_combat_ts --> src_core_bonds_ts
@@ -397,6 +398,7 @@ flowchart TB
   src_scenes_GlossaryScene_ts --> src_render_TextMenu_ts
   src_scenes_GlossaryScene_ts --> src_render_textures_ts
   src_scenes_GlossaryScene_ts --> src_save_save_ts
+  src_scenes_GlossaryScene_ts --> src_scenes_DialogueScene_ts
   src_scenes_JourneyScene_ts --> ext_phaser
   src_scenes_JourneyScene_ts --> src_core_camp_ts
   src_scenes_JourneyScene_ts --> src_core_campaign_ts

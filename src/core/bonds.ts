@@ -1,5 +1,5 @@
 import type { GameDatabase } from '../data';
-import type { BondDef, BondState, Faction, SaveData } from '../data/types';
+import type { BondDef, BondState, DialogueLine, Faction, SaveData } from '../data/types';
 import type { Point } from './grid';
 
 /**
@@ -48,6 +48,32 @@ export function pendingTalks(save: SaveData, db: GameDatabase): { bond: BondDef;
     if (!alive.has(bond.a) || !alive.has(bond.b)) continue;
     const st = bondState(save.bonds, bondKey(bond.a, bond.b));
     if (unlockedRank(st.points) > st.rank && st.rank < bond.talks.length) out.push({ bond, rank: st.rank });
+  }
+  return out;
+}
+
+/** Uma conversa de apoio já vista, para reler na consulta. */
+export interface SupportEntry {
+  key: string;
+  bond: BondDef;
+  /** 0 = C, 1 = B, 2 = A. */
+  rank: number;
+  label: (typeof BOND_RANKS)[number];
+  lines: DialogueLine[];
+}
+
+/**
+ * Registro de apoios: as conversas já vistas, na ordem dos laços e, em cada
+ * laço, na ordem C, B, A. Saves sem `bonds` dão lista vazia.
+ */
+export function supportLog(save: SaveData | undefined, db: GameDatabase): SupportEntry[] {
+  const out: SupportEntry[] = [];
+  for (const bond of db.bonds) {
+    const key = bondKey(bond.a, bond.b);
+    const seen = Math.min(bondState(save?.bonds, key).rank, bond.talks.length, BOND_RANKS.length);
+    for (let rank = 0; rank < seen; rank++) {
+      out.push({ key, bond, rank, label: BOND_RANKS[rank], lines: bond.talks[rank] });
+    }
   }
   return out;
 }
