@@ -28,7 +28,7 @@ Abra http://localhost:5173.
 | `npm run dev` | Servidor de desenvolvimento |
 | `npm run build` | Checa tipos e gera `dist/` |
 | `npm test` | Testes unitários (Vitest) |
-| `npm run e2e` | Teste de fumaça no navegador (Playwright; requer `npm run dev` rodando) |
+| `npm run e2e` | Teste de fumaça no navegador (Playwright; requer `npm run dev` rodando). Também roda na CI, com as capturas no artefato `e2e-shots` |
 | `npm run lint:arch` | Valida as regras de arquitetura |
 | `npm run diagrams` | Regenera os diagramas em `docs/diagrams/` |
 | `npm run diagrams:svg` | Também exporta SVGs (requer Chromium) |
