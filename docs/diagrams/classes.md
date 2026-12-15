@@ -96,6 +96,9 @@ classDiagram
     class mod_core_danger["danger.ts"] {
       <<module>>
     }
+    class mod_core_difficulty["difficulty.ts"] {
+      <<module>>
+    }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
     }
@@ -766,6 +769,7 @@ classDiagram
       +searched: Set~string~
       +found: FoundLoot
       +tally: BattleTally
+      +difficulty: Difficulty
       +bonds: BondTracker
       +support: SupportFn
       +bondsReadyAtPhaseEnd: string[]
@@ -797,6 +801,7 @@ classDiagram
       +units?: Unit[]
       +bonds?: Record~string, BondState~
       +spawnIndex?: number
+      +difficulty?: Difficulty
     }
     class ExpGain {
       <<interface>>
@@ -981,6 +986,12 @@ classDiagram
       +threatenedTiles(state: BattleState, unit: Unit) Set~string~
       +dangerZone(state: BattleState, faction: Faction) Set~string~
       +threatAt(state: BattleState, target: Unit, at: Point, ignore: readonly Unit[], mode: worst | expected, cache: Map~Unit, Set~string~~) number
+    }
+    class mod_core_difficulty["difficulty.ts"] {
+      <<module>>
+      +difficultyOf(save: SaveData | undefined) Difficulty
+      +difficultyLabel(d: Difficulty) string
+      +createUnitFor(p: UnitPlacement, db: GameDatabase, index: number, difficulty: Difficulty) Unit
     }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
@@ -1526,6 +1537,7 @@ classDiagram
       +bonds?: Record~string, BondState~
       +seen?: SeenRecord
       +records?: Record~string, HeroRecord~
+      +difficulty?: Difficulty
     }
     class HeroTally {
       <<interface>>
@@ -2460,7 +2472,7 @@ classDiagram
       +menu: TextMenu
       +relayout() void
       +create() void
-      -newGame(mode: GameMode, chapterId: any) SaveData
+      -newGame(mode: GameMode, chapterId: string, difficulty: Difficulty) SaveData
       -start(save: SaveData, target: Camp | Journey) void
       -spawnEmber(anywhere: boolean) void
     }

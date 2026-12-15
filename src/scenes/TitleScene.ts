@@ -3,7 +3,8 @@ import {
   currentChapter, devSaveForStage, isChapterDone, newCampaign, newCampaignAt, startNextChapter,
 } from '../core/campaign';
 import { DB } from '../data';
-import type { GameMode, SaveData } from '../data/types';
+import type { Difficulty, GameMode, SaveData } from '../data/types';
+import { difficultyLabel, difficultyOf } from '../core/difficulty';
 import { COLORS, CONTENT, FONT_TITLE, FONT_UI, GAME_HEIGHT, GAME_WIDTH, fs } from '../render/layout';
 import { openViewOptions } from '../render/screen';
 import { TextMenu, type TextMenuOption } from '../render/TextMenu';
@@ -79,6 +80,7 @@ export class TitleScene extends Phaser.Scene {
       ? (isChapterDone(loaded, DB) ? startNextChapter(loaded, DB) : loaded)
       : undefined;
     const mode = (m: GameMode) => (m === 'classic' ? 'Clássico' : 'Casual');
+    const tags = (sv: SaveData) => [mode(sv.mode), ...(difficultyOf(sv) === 'hard' ? [difficultyLabel('hard')] : [])].join(' · ');
     const options: TextMenuOption[] = [];
     // Batalha suspensa da fase que o save vai jogar: "Continuar" volta direto para ela.
     const suspended = save ? loadSuspend() : undefined;
@@ -91,7 +93,7 @@ export class TitleScene extends Phaser.Scene {
         id: 'continue',
         label: resume
           ? `Continuar batalha — Cap. ${ch.order}, Fase ${save.nextStageIndex + 1}, turno ${resume.turn}`
-          : `Continuar (Cap. ${ch.order}, Fase ${save.nextStageIndex + 1} · ${mode(save.mode)})`,
+          : `Continuar (Cap. ${ch.order}, Fase ${save.nextStageIndex + 1} · ${tags(save)})`,
       });
     }
     options.push({ id: 'classic', label: 'Novo jogo — Clássico (permadeath)' });
@@ -115,8 +117,24 @@ export class TitleScene extends Phaser.Scene {
       list.push({ id: 'back', label: 'Voltar' });
       this.menu = new TextMenu(this, cx, menuY, list, onPick, narrow ? 44 : 32, { fontSize: narrow ? 17 : 20, onCancel: showMain });
     };
+    // Depois de escolher o modo (e o capítulo), a dificuldade: vale para a campanha toda.
+    let pending: { mode: GameMode; chapterId: string; from: () => void } | undefined;
+    const showDifficulty = (m: GameMode, chapterId: string, from: () => void): void => {
+      pending = { mode: m, chapterId, from };
+      this.menu?.destroy();
+      const list: TextMenuOption[] = [
+        { id: 'diff:normal', label: 'Normal' },
+        { id: 'diff:hard', label: 'Difícil (inimigos mais fortes)' },
+        { id: 'diff:back', label: 'Voltar' },
+      ];
+      this.menu = new TextMenu(this, cx, menuY, list, onPick, narrow ? 44 : 38, { fontSize: narrow ? 17 : 20, onCancel: from });
+    };
     const onPick = (id: string): void => {
-      if (id === 'chapters') {
+      if (id === 'diff:back') {
+        pending?.from();
+      } else if (id.startsWith('diff:') && pending) {
+        this.start(this.newGame(pending.mode, pending.chapterId, id.slice(5) as Difficulty), 'Journey');
+      } else if (id === 'chapters') {
         showChapters();
       } else if (id === 'back') {
         showMain();
@@ -139,9 +157,9 @@ export class TitleScene extends Phaser.Scene {
         this.start(save, save.roster.length > 0 ? 'Camp' : 'Journey');
       } else if (id.startsWith('ch:')) {
         const [, cid, m] = id.split(':');
-        this.start(this.newGame(m as GameMode, cid), 'Journey');
+        showDifficulty(m as GameMode, cid, showChapters);
       } else {
-        this.start(this.newGame(id as GameMode), 'Journey');
+        showDifficulty(id as GameMode, 'c1', showMain);
       }
     };
     showMain();
@@ -153,10 +171,12 @@ export class TitleScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-M', () => help.setText(`↑/↓ e Enter, ou clique · M: som ${toggleMute() ? 'desligado' : 'ligado'}`));
   }
 
-  private newGame(mode: GameMode, chapterId = 'c1'): SaveData {
+  private newGame(mode: GameMode, chapterId: string, difficulty: Difficulty): SaveData {
     clearSave();
     clearSuspend();
-    const save = chapterId === 'c1' ? newCampaign(mode) : newCampaignAt(mode, chapterId, DB);
+    const fresh = chapterId === 'c1' ? newCampaign(mode) : newCampaignAt(mode, chapterId, DB);
+    // O normal não grava o campo: o save fica igual ao de antes da dificuldade.
+    const save: SaveData = difficulty === 'hard' ? { ...fresh, difficulty } : fresh;
     writeSave(save);
     return save;
   }

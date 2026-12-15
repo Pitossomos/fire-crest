@@ -1,5 +1,6 @@
+import { createUnitFor } from './difficulty';
 import { BattleTally } from './records';
-import type { BondState, CacheDef, Faction, InventorySlot, StageDef, UnitPlacement } from '../data/types';
+import type { BondState, CacheDef, Difficulty, Faction, InventorySlot, StageDef, UnitPlacement } from '../data/types';
 import { lookup } from '../data';
 import { MAX_ITEMS } from './party';
 import type { GameDatabase } from '../data';
@@ -7,7 +8,6 @@ import { BattleMap } from './battle-map';
 import { type Point, neighbors, pointKey } from './grid';
 import { PHASE_ORDER } from './faction';
 import { Unit } from './unit';
-import { createUnit } from './unit-factory';
 import { type ReachNode, attackTiles, buildPath, computeReach, movementTiles } from './pathfinding';
 import { type CombatResult, type SupportFn, canAttackWith, inWeaponRange, resolveCombat } from './combat';
 import { BondTracker, bondBonus } from './bonds';
@@ -24,6 +24,8 @@ export interface BattleOptions {
   bonds?: Record<string, BondState>;
   /** Próximo índice para ids de unidades novas (ao continuar uma batalha suspensa). */
   spawnIndex?: number;
+  /** Dificuldade do save: vale para os reforços que surgem no meio da batalha. */
+  difficulty?: Difficulty;
 }
 
 /** EXP ganha por uma unidade numa ação. */
@@ -111,6 +113,7 @@ export class BattleState {
   readonly found: FoundLoot = { items: [], weapons: [], armors: [] };
   /** Abates, dano e cura de cada herói nesta batalha (estatísticas e destaque). */
   readonly tally = new BattleTally();
+  readonly difficulty: Difficulty;
   /** Pontos de laço ganhos nesta fase. */
   readonly bonds: BondTracker;
   /** Bônus de apoio usado na previsão e no combate. */
@@ -123,7 +126,8 @@ export class BattleState {
     this.db = db;
     this.rng = new Rng(opts.seed ?? Date.now());
     this.map = new BattleMap(stage.map, db.terrain);
-    this.units = opts.units ?? stage.units.map((p, i) => createUnit(p, db, i));
+    this.difficulty = opts.difficulty ?? 'normal';
+    this.units = opts.units ?? stage.units.map((p, i) => createUnitFor(p, db, i, this.difficulty));
     this.nextIndex = opts.spawnIndex ?? this.units.length;
     this.bonds = new BondTracker(db, opts.bonds ?? {});
     this.support = (u, at) => bondBonus(u, at, this.livingUnits, this.bonds.saved, db);
@@ -177,7 +181,7 @@ export class BattleState {
    * estiver ocupado, usa o tile livre e transponível mais próximo.
    */
   spawnUnit(p: UnitPlacement): Unit {
-    const unit = createUnit(p, this.db, this.nextIndex++);
+    const unit = createUnitFor(p, this.db, this.nextIndex++, this.difficulty);
     unit.moveTo(this.nearestFree(unit.position));
     this.units.push(unit);
     return unit;

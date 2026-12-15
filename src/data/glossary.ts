@@ -80,6 +80,10 @@ const FIXED_TERMS: GlossaryTerm[] = [
     text: 'Quem cai em batalha se recupera e volta na fase seguinte. Se Aren cair, a fase é perdida.',
   },
   {
+    id: 'difficulty', topic: 'modes', term: 'Dificuldade',
+    text: 'Escolhida ao começar a campanha. No Difícil, os inimigos comuns vêm com +2 níveis e saem da guarda para caçar o time; os chefes, com +1 nível. Arqueiros de posto continuam parados.',
+  },
+  {
     id: 'suspend', topic: 'modes', term: 'Suspender batalha',
     text: 'Fechar o jogo no meio de uma fase guarda a batalha; "Continuar" no título volta ao mesmo turno.',
   },

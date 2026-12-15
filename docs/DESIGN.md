@@ -8,6 +8,20 @@ RPG tático por turnos em **grade quadrada** (4 direções), no estilo Fire Embl
 - **Casual** — as unidades caídas voltam ao fim da fase.
 - Nos dois modos, se **Aren** cair, é game over.
 
+### Dificuldade
+
+Escolhida no título, logo depois do modo (e do capítulo, em "Começar num capítulo"). Vale para a campanha toda e para as escaramuças, e fica no save (`SaveData.difficulty`; saves antigos jogam no Normal).
+
+- **Normal** — as fases como foram desenhadas.
+- **Difícil** — só os inimigos mudam (`src/core/difficulty.ts`):
+  - comuns: **+2 níveis**; os genéricos ganham os atributos do nível novo, os nomeados o crescimento médio;
+  - comuns em `guard` passam a `aggressive` e vão atrás do time;
+  - chefes: **+1 nível**, com a IA da fase (a sala do chefe continua de pé);
+  - `stationary` continua parado (arqueiros de posto, defesas);
+  - reforços que surgem no meio da fase seguem a mesma regra.
+
+O "Continuar" do título mostra "Difícil" ao lado do modo. Relatório da simulação (8 sementes, fases vencidas e turnos médios): `SIM_REPORT=1 npx vitest run tests/sim-report.test.ts --silent=false -t Normal`.
+
 ## Classes
 
 | Classe | Mov | Arma | Papel |
@@ -351,6 +365,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C19 | Capítulo 3, parte 2: Torre dos Sinos (Madre Cassia) e Catedral Solar (Grão-Hierofante), trilha do chefe final e tela de encerramento do arco | ✅ |
 | C21 | Estatísticas dos heróis: abates, dano, cura, quedas e destaque da fase, na tela de resultado e na aba Heróis da consulta | ✅ |
 | C22 | Registro de apoios: aba Apoios na consulta, para reler as conversas de laço já vistas | ✅ |
+| C23 | Dificuldade Difícil: inimigos comuns +2 níveis e caçando o time, chefes +1, escolhida no título | ✅ |
 
 ### Desvios do plano original
 
