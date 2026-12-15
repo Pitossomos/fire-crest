@@ -1,6 +1,7 @@
 import type { GameDatabase } from '../data';
 import type { Difficulty, SaveData, Stats, UnitPlacement } from '../data/types';
 import { STAT_KEYS } from './leveling';
+import { scaledLevel } from './roster';
 import { createUnit } from './unit-factory';
 import type { Unit } from './unit';
 
@@ -25,19 +26,23 @@ function grown(stats: Stats, growths: Stats, levels: number): Stats {
 }
 
 /**
- * Cria a unidade de uma fase na dificuldade escolhida. No normal é igual a
- * `createUnit`. No Difícil, só os inimigos mudam:
- * - comuns: +2 níveis, e `guard` vira `aggressive` (vão atrás do time);
- * - chefes: +1 nível, com a IA da fase (a sala do chefe continua de pé);
- * - `stationary` continua parado (arqueiros de posto, defesas).
+ * Cria a unidade de uma fase na dificuldade escolhida. No normal e sem piso é
+ * igual a `createUnit`. Só os inimigos mudam:
+ * - `floor` (Novo Jogo+): sobem até esse nível efetivo, nunca descem;
+ * - Difícil, por cima do piso: comuns +2 níveis, e `guard` vira `aggressive`
+ *   (vão atrás do time); chefes +1 nível, com a IA da fase (a sala do chefe
+ *   continua de pé); `stationary` continua parado (arqueiros de posto, defesas).
  * Genéricos ganham os atributos do nível novo; nomeados, o crescimento médio.
  */
-export function createUnitFor(p: UnitPlacement, db: GameDatabase, index: number, difficulty: Difficulty): Unit {
-  if (difficulty === 'normal' || p.faction !== 'enemy') return createUnit(p, db, index);
-  const levels = p.boss ? HARD_BOSS_LEVELS : HARD_LEVELS;
-  const ai = !p.boss && p.ai === 'guard' ? 'aggressive' : p.ai;
-  if (!p.characterId) return createUnit({ ...p, ai, level: (p.level ?? 1) + levels }, db, index);
+export function createUnitFor(p: UnitPlacement, db: GameDatabase, index: number, difficulty: Difficulty, floor = 0): Unit {
+  if (p.faction !== 'enemy' || (difficulty === 'normal' && floor <= 0)) return createUnit(p, db, index);
+  const hard = difficulty === 'hard';
+  const ai = hard && !p.boss && p.ai === 'guard' ? 'aggressive' : p.ai;
   const unit = createUnit({ ...p, ai }, db, index);
+  const levels = Math.max(0, floor - scaledLevel(unit.level, unit.classDef))
+    + (hard ? (p.boss ? HARD_BOSS_LEVELS : HARD_LEVELS) : 0);
+  if (levels === 0) return unit;
+  if (!p.characterId) return createUnit({ ...p, ai, level: unit.level + levels }, db, index);
   unit.level += levels;
   unit.stats = grown(unit.stats, unit.growths, levels);
   unit.hp = unit.maxHp;

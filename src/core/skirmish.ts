@@ -2,7 +2,10 @@ import type { GameDatabase } from '../data';
 import { DEFAULT_LEGEND } from '../data/terrain';
 import type { ClassDef, SaveData, StageDef, UnitPlacement, WeaponDef } from '../data/types';
 import type { BattleState } from './battle-state';
-import { PROMOTION_LEVEL, applyVictory, rosterClassId } from './campaign';
+import { applyVictory } from './campaign';
+import { rosterClassId, scaledLevel } from './roster';
+
+export { scaledLevel };
 import { Rng } from './rng';
 
 /** Id das fases de treino (não fazem parte de nenhum capítulo). */
@@ -21,15 +24,6 @@ const WATER_MIN_X = 3;
 const WATER_MAX_X = 11;
 const PLAYER_MAX_X = 2;
 const ENEMY_MIN_X = 12;
-
-/**
- * Nível de um herói para a escala dos inimigos (não confundir com o
- * `effectiveLevel` da EXP, que soma 10 por tier): cada promoção
- * volta ao nível 1, então soma o nível em que ela acontece.
- */
-export function scaledLevel(level: number, classDef: ClassDef): number {
-  return level + ((classDef.tier ?? 1) - 1) * PROMOTION_LEVEL;
-}
 
 /** Média dos níveis efetivos dos heróis escalados (arredondada). */
 export function teamLevel(save: SaveData, heroIds: string[], db: GameDatabase): number {

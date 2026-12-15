@@ -1,6 +1,7 @@
 import { createUnitFor } from './difficulty';
+import { heroUnit } from './hero-unit';
 import { BattleTally } from './records';
-import type { BondState, CacheDef, Difficulty, Faction, InventorySlot, StageDef, UnitPlacement } from '../data/types';
+import type { BondState, CacheDef, Difficulty, Faction, InventorySlot, RosterEntry, StageDef, UnitPlacement } from '../data/types';
 import { lookup } from '../data';
 import { MAX_ITEMS } from './party';
 import type { GameDatabase } from '../data';
@@ -26,6 +27,10 @@ export interface BattleOptions {
   spawnIndex?: number;
   /** Dificuldade do save: vale para os reforços que surgem no meio da batalha. */
   difficulty?: Difficulty;
+  /** Roster do save: quem já está no time chega por evento com os dados salvos (Novo Jogo+). */
+  roster?: readonly RosterEntry[];
+  /** Piso de nível efetivo dos inimigos (Novo Jogo+), também para os reforços. */
+  enemyFloor?: number;
 }
 
 /** EXP ganha por uma unidade numa ação. */
@@ -114,6 +119,8 @@ export class BattleState {
   /** Abates, dano e cura de cada herói nesta batalha (estatísticas e destaque). */
   readonly tally = new BattleTally();
   readonly difficulty: Difficulty;
+  readonly roster: readonly RosterEntry[];
+  readonly enemyFloor: number;
   /** Pontos de laço ganhos nesta fase. */
   readonly bonds: BondTracker;
   /** Bônus de apoio usado na previsão e no combate. */
@@ -127,7 +134,9 @@ export class BattleState {
     this.rng = new Rng(opts.seed ?? Date.now());
     this.map = new BattleMap(stage.map, db.terrain);
     this.difficulty = opts.difficulty ?? 'normal';
-    this.units = opts.units ?? stage.units.map((p, i) => createUnitFor(p, db, i, this.difficulty));
+    this.roster = opts.roster ?? [];
+    this.enemyFloor = opts.enemyFloor ?? 0;
+    this.units = opts.units ?? stage.units.map((p, i) => createUnitFor(p, db, i, this.difficulty, this.enemyFloor));
     this.nextIndex = opts.spawnIndex ?? this.units.length;
     this.bonds = new BondTracker(db, opts.bonds ?? {});
     this.support = (u, at) => bondBonus(u, at, this.livingUnits, this.bonds.saved, db);
@@ -180,8 +189,16 @@ export class BattleState {
    * Cria uma unidade no meio da batalha (reforço/recruta). Se o tile pedido
    * estiver ocupado, usa o tile livre e transponível mais próximo.
    */
+  /** Um herói do roster caído no Clássico não volta por evento. */
+  canSpawn(p: UnitPlacement): boolean {
+    return !p.characterId || this.roster.find((r) => r.characterId === p.characterId)?.alive !== false;
+  }
+
   spawnUnit(p: UnitPlacement): Unit {
-    const unit = createUnitFor(p, this.db, this.nextIndex++, this.difficulty);
+    const entry = p.characterId ? this.roster.find((r) => r.characterId === p.characterId && r.alive) : undefined;
+    const unit = entry
+      ? heroUnit(p, entry, this.db, this.nextIndex++)
+      : createUnitFor(p, this.db, this.nextIndex++, this.difficulty, this.enemyFloor);
     unit.moveTo(this.nearestFree(unit.position));
     this.units.push(unit);
     return unit;

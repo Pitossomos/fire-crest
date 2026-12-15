@@ -106,6 +106,9 @@ classDiagram
     class EventEffects {
       <<interface>>
     }
+    class mod_core_events["events.ts"] {
+      <<module>>
+    }
     class mod_core_faction["faction.ts"] {
       <<module>>
     }
@@ -115,10 +118,16 @@ classDiagram
     class mod_core_grid["grid.ts"] {
       <<module>>
     }
+    class mod_core_hero_unit["hero-unit.ts"] {
+      <<module>>
+    }
     class LevelUp {
       <<interface>>
     }
     class mod_core_leveling["leveling.ts"] {
+      <<module>>
+    }
+    class mod_core_ngplus["ngplus.ts"] {
       <<module>>
     }
     class mod_core_objectives["objectives.ts"] {
@@ -506,6 +515,7 @@ classDiagram
   BattleData --> SuspendData : resume
   BattleMap "1" *-- "*" TerrainDef : tiles
   BattleOptions "1" *-- "*" BondState : bonds
+  BattleOptions "1" *-- "*" RosterEntry : roster
   BattleOptions "1" *-- "*" Unit : units
   BattleQuotes --> CharacterDef : characterId
   BattleScene "1" *-- "*" UnitSprite : sprites
@@ -521,6 +531,7 @@ classDiagram
   BattleScene --> Selection : selection
   BattleScene --> SidePanel : panel
   BattleScene --> Targeting : targeting
+  BattleState "1" *-- "*" RosterEntry : roster
   BattleState "1" *-- "*" TerrainHeal : phaseHeals
   BattleState "1" *-- "*" Unit : units
   BattleState --> BattleMap : map
@@ -770,6 +781,8 @@ classDiagram
       +found: FoundLoot
       +tally: BattleTally
       +difficulty: Difficulty
+      +roster: readonly RosterEntry[]
+      +enemyFloor: number
       +bonds: BondTracker
       +support: SupportFn
       +bondsReadyAtPhaseEnd: string[]
@@ -779,6 +792,7 @@ classDiagram
       +unitsOf(faction: Faction) Unit[]
       +rangeFor(unit: Unit) RangeInfo
       +moveUnit(unit: Unit, to: Point) Point[]
+      +canSpawn(p: UnitPlacement) boolean
       +spawnUnit(p: UnitPlacement) Unit
       -nearestFree(start: Point) Point
       +targetsInRange(unit: Unit) Unit[]
@@ -802,6 +816,8 @@ classDiagram
       +bonds?: Record~string, BondState~
       +spawnIndex?: number
       +difficulty?: Difficulty
+      +roster?: readonly RosterEntry[]
+      +enemyFloor?: number
     }
     class ExpGain {
       <<interface>>
@@ -913,6 +929,8 @@ classDiagram
       +isChapterDone(save: SaveData, db: GameDatabase) boolean
       +startNextChapter(save: SaveData, db: GameDatabase) SaveData | undefined
       +buildStageUnits(stage: StageDef, save: SaveData, db: GameDatabase) Unit[]
+      +canNewGamePlus(save: SaveData, db: GameDatabase) boolean
+      +newGamePlus(save: SaveData, db: GameDatabase) SaveData
       +applyVictory(save: SaveData, state: BattleState) SaveData
       +promotionOptions(entry: RosterEntry, db: GameDatabase) string[]
       +canPromote(entry: RosterEntry, db: GameDatabase) boolean
@@ -991,7 +1009,7 @@ classDiagram
       <<module>>
       +difficultyOf(save: SaveData | undefined) Difficulty
       +difficultyLabel(d: Difficulty) string
-      +createUnitFor(p: UnitPlacement, db: GameDatabase, index: number, difficulty: Difficulty) Unit
+      +createUnitFor(p: UnitPlacement, db: GameDatabase, index: number, difficulty: Difficulty, floor: any) Unit
     }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
@@ -1019,6 +1037,10 @@ classDiagram
       +spawned: Unit[]
       +recruited: Unit[]
     }
+    class mod_core_events["events.ts"] {
+      <<module>>
+      +activeEvents(events: readonly EventTrigger[], roster: readonly RosterEntry[]) EventTrigger[]
+    }
     class mod_core_faction["faction.ts"] {
       <<module>>
       +areHostile(a: Faction, b: Faction) boolean
@@ -1037,6 +1059,10 @@ classDiagram
       +neighbors(p: Point) Point[]
       +tilesInRange(p: Point, min: number, max: number) Point[]
     }
+    class mod_core_hero_unit["hero-unit.ts"] {
+      <<module>>
+      +heroUnit(p: UnitPlacement, entry: RosterEntry, db: GameDatabase, index: number) Unit
+    }
     class LevelUp {
       <<interface>>
       +level: number
@@ -1047,6 +1073,11 @@ classDiagram
       +effectiveLevel(u: Unit) number
       +combatExp(unit: Unit, enemy: Unit, dealtDamage: boolean, killed: boolean) number
       +gainExp(unit: Unit, amount: number, rng: Rng) LevelUp[]
+    }
+    class mod_core_ngplus["ngplus.ts"] {
+      <<module>>
+      +cycleOf(save: SaveData | undefined) number
+      +enemyFloor(heroes: readonly Unit[], save: SaveData) number
     }
     class mod_core_objectives["objectives.ts"] {
       <<module>>
@@ -1122,10 +1153,10 @@ classDiagram
     class mod_core_roster["roster.ts"] {
       <<module>>
       +rosterClassId(entry: RosterEntry, db: GameDatabase) string
+      +scaledLevel(level: number, classDef: ClassDef) number
     }
     class mod_core_skirmish["skirmish.ts"] {
       <<module>>
-      +scaledLevel(level: number, classDef: ClassDef) number
       +teamLevel(save: SaveData, heroIds: string[], db: GameDatabase) number
       +skirmishHeroes(save: SaveData, db: GameDatabase) string[]
       +skirmishClasses(save: SaveData, db: GameDatabase) string[]
@@ -1538,6 +1569,7 @@ classDiagram
       +seen?: SeenRecord
       +records?: Record~string, HeroRecord~
       +difficulty?: Difficulty
+      +cycle?: number
     }
     class HeroTally {
       <<interface>>
@@ -1603,6 +1635,7 @@ classDiagram
       +found: Convoy
       +bondsGained: Record~string, number~
       +tally?: Record~string, HeroTally~
+      +enemyFloor?: number
     }
   }
   BattleQuotes --> CharacterDef : characterId
@@ -2424,7 +2457,7 @@ classDiagram
       +relayout() void
       +create(data: ResultData) void
       -go(target: Function) void
-      -mainMenu(data: ResultData, chapterDone: boolean) void
+      -mainMenu(data: ResultData, chapterDone: boolean) number
       -drawRoster(save: SaveData) void
     }
     class ResultData {

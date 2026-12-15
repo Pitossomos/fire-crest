@@ -1,4 +1,4 @@
-import type { DialogueLine, EventTrigger } from '../data/types';
+import type { DialogueLine, EventTrigger, RosterEntry } from '../data/types';
 import type { BattleState } from './battle-state';
 import { manhattan } from './grid';
 import type { Unit } from './unit';
@@ -9,6 +9,15 @@ export interface EventEffects {
   dialogue: DialogueLine[];
   spawned: Unit[];
   recruited: Unit[];
+}
+
+/**
+ * Eventos que valem nesta volta: some o recrutamento de quem já está no time
+ * (Novo Jogo+), mesmo que tenha caído no Clássico.
+ */
+export function activeEvents(events: readonly EventTrigger[], roster: readonly RosterEntry[]): EventTrigger[] {
+  const members = new Set(roster.map((r) => r.characterId));
+  return events.filter((e) => !e.recruitId || !members.has(e.recruitId));
 }
 
 /**
@@ -38,7 +47,7 @@ export class EventEngine {
   }
 
   private pending(kind: EventTrigger['on']): EventTrigger[] {
-    return this.state.stage.events.filter((e) => e.on === kind && !this.fired.has(e.id));
+    return activeEvents(this.state.stage.events, this.state.roster).filter((e) => e.on === kind && !this.fired.has(e.id));
   }
 
   turnStart(): EventEffects[] {
@@ -77,7 +86,7 @@ export class EventEngine {
 
   private fire(event: EventTrigger): EventEffects {
     this.fired.add(event.id);
-    const spawned = event.spawns.map((p) => this.state.spawnUnit(p));
+    const spawned = event.spawns.filter((p) => this.state.canSpawn(p)).map((p) => this.state.spawnUnit(p));
     const recruited: Unit[] = [];
     if (event.recruitId) {
       const unit = this.state.livingUnits.find((u) => u.characterId === event.recruitId);

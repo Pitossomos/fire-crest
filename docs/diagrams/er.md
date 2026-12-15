@@ -200,6 +200,7 @@ erDiagram
     SeenRecord seen "opcional"
     map records "opcional; Record<string, HeroRecord>"
     Difficulty difficulty "opcional"
+    number cycle "opcional"
   }
   SeenRecord {
     list classes FK "-> ClassDef"
@@ -238,6 +239,7 @@ erDiagram
     Convoy found
     map bondsGained "Record<string, number>"
     map tally "opcional; Record<string, HeroTally>"
+    number enemyFloor "opcional"
   }
   SuspendedUnit {
     string id PK

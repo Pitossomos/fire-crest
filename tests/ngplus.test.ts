@@ -147,7 +147,7 @@ describe('escala dos inimigos no NG+', () => {
     expect(enemyFloor(players(buildStageUnits(STAGE_1, save, DB)), save)).toBe(0);
   });
 
-  it('o piso é o nível efetivo médio do time escalado menos um', () => {
+  it('o piso é o nível efetivo médio do time escalado menos NG_PLUS_GAP', () => {
     const ng = newGamePlus({ ...arcDone(), difficulty: undefined }, DB);
     const team = players(buildStageUnits(STAGE_1, ng, DB));
     const avg = Math.round(team.reduce((a, u) => a + scaledLevel(u.level, u.classDef), 0) / team.length);
@@ -187,5 +187,13 @@ describe('escala dos inimigos no NG+', () => {
     const { state: restored } = restoreBattle(snap, ng, DB);
     expect(restored.enemyFloor).toBe(floor);
     expect(restored.spawnUnit(monk).level).toBe(floor);
+  });
+});
+
+describe('consulta', () => {
+  it('explica o Novo Jogo+ com a diferença de nível usada no código', async () => {
+    const { termEntries } = await import('../src/core/codex');
+    const term = termEntries(DB).find((t) => t.id === 'ngplus');
+    expect(term?.lines.join(' ')).toContain(`menos ${NG_PLUS_GAP}`);
   });
 });

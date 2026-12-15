@@ -84,6 +84,10 @@ const FIXED_TERMS: GlossaryTerm[] = [
     text: 'Escolhida ao começar a campanha. No Difícil, os inimigos comuns vêm com +2 níveis e saem da guarda para caçar o time; os chefes, com +1 nível. Arqueiros de posto continuam parados.',
   },
   {
+    id: 'ngplus', topic: 'modes', term: 'Novo Jogo+',
+    text: 'No fim do arco, a jornada recomeça no Cap. 1 com o time de agora: níveis, classes, armas, baú, laços e estatísticas. Quem já está no time entra como herói em vez de NPC, e os inimigos sobem até o nível médio do time menos 2. No Clássico, os caídos continuam caídos.',
+  },
+  {
     id: 'suspend', topic: 'modes', term: 'Suspender batalha',
     text: 'Fechar o jogo no meio de uma fase guarda a batalha; "Continuar" no título volta ao mesmo turno.',
   },

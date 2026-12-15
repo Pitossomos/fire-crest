@@ -782,6 +782,35 @@ if (!endTexts.some((t) => /obrigado por jogar/i.test(t))) fail('a tela de fim de
 const endIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').menu.options.map((o) => o.id));
 if (endIds.includes('next') || endIds.includes('chapter')) fail(`sem próximo capítulo, o fim não deveria seguir viagem: ${endIds}`);
 await shot('24o-c3-ending');
+// --- Novo Jogo+ (C24): do fim do arco, o time volta ao Cap. 1 e os inimigos sobem ---
+if (!endIds.includes('ngplus')) fail(`o fim do arco deveria oferecer o Novo Jogo+: ${endIds}`);
+await pickIn('Result', 'ngplus');
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 8000 }).catch(() => fail('o Novo Jogo+ deveria abrir a jornada'));
+const ngSave = await page.evaluate(() => JSON.parse(localStorage.getItem('fire-crest-save-v1') ?? '{}'));
+if (ngSave.cycle !== 1 || ngSave.chapterId !== 'c1' || ngSave.nextStageIndex !== 0 || (ngSave.roster ?? []).length < 10) {
+  fail(`save do NG+ inesperado: ${JSON.stringify({ cycle: ngSave.cycle, chapterId: ngSave.chapterId, next: ngSave.nextStageIndex, roster: ngSave.roster?.length })}`);
+}
+await page.waitForTimeout(1200);
+await page.keyboard.press('Enter');
+await until(idle, null, 25000, 'NG+, Fase 1 pronta');
+const ng1 = await page.evaluate(() => {
+  const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
+  const scaled = (u) => u.level + ((u.classDef.tier ?? 1) - 1) * 5;
+  return {
+    stage: b.stage.id, floor: b.enemyFloor,
+    arenTier: b.units.find((u) => u.characterId === 'aren').classDef.tier ?? 1,
+    weakest: Math.min(...b.units.filter((u) => u.faction === 'enemy').map(scaled)),
+  };
+});
+if (ng1.stage !== 'c1s1' || ng1.floor <= 0 || ng1.arenTier < 2 || ng1.weakest < ng1.floor) fail(`NG+ na Fase 1 inesperado: ${JSON.stringify(ng1)}`);
+await shot('24p-ngplus-c1s1');
+await page.evaluate(() => localStorage.removeItem('fire-crest-suspend-v1'));
+await page.goto(url);
+await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
+await page.waitForTimeout(500);
+const ngLabel = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').menu.options[0].label);
+if (!/^Continuar \(Cap\. 1, Fase 1 · .*NG\+1\)$/.test(ngLabel)) fail(`"Continuar" deveria mostrar o NG+1: ${ngLabel}`);
+await shot('24q-title-ngplus');
 
 // --- Regressão: clique na ponta da linha do menu de ações com a câmera rolada (Cap. 2) ---
 await page.goto(`${url}/?stage=c2s4&seed=5`);

@@ -20,7 +20,19 @@ Escolhida no título, logo depois do modo (e do capítulo, em "Começar num cap�
   - `stationary` continua parado (arqueiros de posto, defesas);
   - reforços que surgem no meio da fase seguem a mesma regra.
 
-O "Continuar" do título mostra "Difícil" ao lado do modo. Relatório da simulação (8 sementes, fases vencidas e turnos médios): `SIM_REPORT=1 npx vitest run tests/sim-report.test.ts --silent=false -t Normal`.
+Relatório da simulação (8 sementes, fases vencidas e turnos médios): `SIM_REPORT=1 npx vitest run tests/sim-report.test.ts --silent=false -t Normal`.
+
+### Novo Jogo+
+
+No fim do arco (último capítulo vencido), a tela de encerramento e o título oferecem o **Novo Jogo+** (`newGamePlus` em `src/core/campaign.ts`):
+
+- a jornada recomeça no Cap. 1, Fase 1, e `SaveData.cycle` sobe (1 no NG+1, 2 no NG+2...; saves antigos são a primeira volta);
+- ficam o time (níveis, classes, armas, armaduras, itens), o baú, os laços, o bestiário, as estatísticas, o modo e a dificuldade; no Clássico, os caídos continuam caídos;
+- quem a fase traria como NPC ou recruta e já está no time entra como herói do jogador naquela posição, e a conversa de recrutamento some (`activeEvents` em `src/core/events.ts`); quem chega por evento (Corvin) volta com os dados do roster; os caídos não aparecem;
+- só é escalado quem tem lugar na fase, como na primeira volta;
+- os inimigos sobem até o **piso** (`enemyFloor` em `src/core/ngplus.ts`): o nível efetivo médio dos heróis escalados (cada promoção conta 5 níveis) **menos 2**, nunca abaixo do nível da fase. Vale para os reforços e para a batalha suspensa, e o Difícil soma por cima. As escaramuças já escalam pelo time e não usam o piso.
+
+O "Continuar" do título mostra "Difícil" e "NG+N" ao lado do modo. Relatório de uma volta de NG+ no Cap. 1 com o time do Cap. 3: `-t NG` no mesmo comando.
 
 ## Classes
 
@@ -366,6 +378,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C21 | Estatísticas dos heróis: abates, dano, cura, quedas e destaque da fase, na tela de resultado e na aba Heróis da consulta | ✅ |
 | C22 | Registro de apoios: aba Apoios na consulta, para reler as conversas de laço já vistas | ✅ |
 | C23 | Dificuldade Difícil: inimigos comuns +2 níveis e caçando o time, chefes +1, escolhida no título | ✅ |
+| C24 | Novo Jogo+: o time recomeça o Cap. 1, recrutas já no time entram como heróis, inimigos no nível do time − 2 | ✅ |
 
 ### Desvios do plano original
 
@@ -375,4 +388,5 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 - **Sons e música:** sintetizados com WebAudio (`src/render/sfx.ts`, `src/render/music.ts`), sem arquivos externos. A tecla M liga e desliga o som.
 - **Tela de preparação:** cortada (era opcional). Os itens iniciais vêm dos personagens e o roster passa de fase em fase.
 - **UIScene:** dividida em componentes de `render/` (painel, menus, previsão, efeitos) usados pela `BattleScene`.
+- **Novo Jogo+:** o plano previa inimigos no nível do time − 1. A simulação (`-t NG`) mostrou o Aren caindo no 1º turno da Fase 4 em metade das sementes, porque o piso nivela os capangas fracos da fase com os líderes. Com − 2, o NG+ fecha o Cap. 1 no Normal em 8 de 8 sementes e no Difícil em 6 de 8.
 - **Ordem:** o motor de eventos foi antecipado para o M4 (dicas de tutorial), e a campanha/save para o M6 (simulação de balanceamento).
