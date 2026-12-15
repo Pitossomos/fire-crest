@@ -2025,6 +2025,7 @@ classDiagram
       -index: number
       -onPick: Function
       -done: boolean
+      -armedAt: number
       +selectedId: string
       +destroy() void
       -detach() void

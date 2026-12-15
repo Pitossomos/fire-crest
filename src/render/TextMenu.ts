@@ -9,6 +9,12 @@ export interface TextMenuOption {
   enabled?: boolean;
 }
 
+/**
+ * Depois de o menu aparecer (ou ser reativado), Enter e Esc ficam ignorados por
+ * este tempo. As setas e o ponteiro respondem na hora.
+ */
+export const INPUT_GRACE_MS = 250;
+
 export interface TextMenuStyle {
   /** 'center': x é o centro das linhas; 'left': x é a borda esquerda. */
   align?: 'center' | 'left';
@@ -37,6 +43,8 @@ export class TextMenu {
   private index: number;
   private readonly onPick: (id: string) => void;
   private done = false;
+  /** Até quando (relógio real) Enter e Esc são ignorados: veja `INPUT_GRACE_MS`. */
+  private armedAt = 0;
 
   constructor(
     scene: Phaser.Scene, x: number, y: number, options: TextMenuOption[], onPick: (id: string) => void,
@@ -66,6 +74,7 @@ export class TextMenu {
     scene.input.on('pointermove', this.onPointerMove, this);
     scene.input.on('pointerdown', this.onPointerDown, this);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.detach());
+    this.armedAt = performance.now() + INPUT_GRACE_MS;
     this.select(this.index, true);
   }
 
@@ -89,10 +98,15 @@ export class TextMenu {
 
   private onKey(ev: KeyboardEvent): void {
     if (this.done) return;
+    const confirmKey = ['Enter', 'KeyZ', 'Space'].includes(ev.code);
+    const cancelKey = ['Escape', 'KeyX', 'Backspace'].includes(ev.code);
+    // Quem aperta Enter/Esc para pular diálogos ou banners não escolhe sem querer
+    // a primeira opção do menu que acabou de aparecer (nem a tecla repetida).
+    if ((confirmKey || cancelKey) && (ev.repeat || performance.now() < this.armedAt)) return;
     if (ev.code === 'ArrowUp' || ev.code === 'KeyW') this.move(-1);
     else if (ev.code === 'ArrowDown' || ev.code === 'KeyS') this.move(1);
-    else if (['Enter', 'KeyZ', 'Space'].includes(ev.code)) this.confirm();
-    else if (['Escape', 'KeyX', 'Backspace'].includes(ev.code) && this.style.onCancel) {
+    else if (confirmKey) this.confirm();
+    else if (cancelKey && this.style.onCancel) {
       this.done = true;
       playSfx(this.scene, 'cancel');
       this.style.onCancel();
@@ -139,6 +153,7 @@ export class TextMenu {
   /** Volta a aceitar escolhas (para opções que não trocam de tela). */
   rearm(): void {
     this.done = false;
+    this.armedAt = performance.now() + INPUT_GRACE_MS;
   }
 
   private confirm(): void {

@@ -363,6 +363,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C17 | Escaramuças: treino no acampamento, em mapa 15×10 gerado pela semente, contra classes já vistas no nível do time | ✅ |
 | C18 | Capítulo 3, parte 1: Portões da Capital, Mercado em Cinzas e Aquedutos; Ysolde, Ancel e Oswin; acampamento c3a/c3b; jornada a oeste; time pré-montado promovido e menu "Começar num capítulo" | ✅ |
 | C19 | Capítulo 3, parte 2: Torre dos Sinos (Madre Cassia) e Catedral Solar (Grão-Hierofante), trilha do chefe final e tela de encerramento do arco | ✅ |
+| C20 | e2e na CI: o smoke test com Playwright roda em todo PR, com as capturas como artefato | ✅ |
 | C21 | Estatísticas dos heróis: abates, dano, cura, quedas e destaque da fase, na tela de resultado e na aba Heróis da consulta | ✅ |
 | C22 | Registro de apoios: aba Apoios na consulta, para reler as conversas de laço já vistas | ✅ |
 | C23 | Dificuldade Difícil: inimigos comuns +2 níveis e caçando o time, chefes +1, escolhida no título | ✅ |
