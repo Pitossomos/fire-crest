@@ -9,6 +9,8 @@ export interface ResultData {
   save: SaveData;
   /** Mensagem de destaque. */
   message?: string;
+  /** Destaque da fase (herói com mais abates), mostrado quando não há mensagem. */
+  highlight?: string;
   /** Voltando da tela de gerenciar o time (não repete a fanfarra). */
   fromParty?: boolean;
   /** Escaramuça de treino: volta ao acampamento, sem avançar a fase. */

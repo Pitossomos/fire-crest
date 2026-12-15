@@ -20,6 +20,7 @@ import type { ResultData } from './ResultScene';
 import type { BattleData } from './scene-data';
 import { applyVictory, buildStageUnits, currentStageId, devSaveForStage } from '../core/campaign';
 import { applySkirmish, generateSkirmish } from '../core/skirmish';
+import { battleHeroes, highlightText, stageMvp } from '../core/records';
 import { battleTrack } from '../core/battle-music';
 import type { SaveData } from '../data/types';
 import { loadSave, writeSave } from '../save/save';
@@ -784,7 +785,10 @@ export class BattleScene extends Phaser.Scene {
     await this.wait(600);
     await this.waitForConfirm();
     let save = this.save;
+    let highlight: string | undefined;
     if (result === 'victory') {
+      const mvp = stageMvp(this.state.tally, battleHeroes(this.state.units));
+      if (mvp) highlight = highlightText(DB.characters[mvp]?.name ?? mvp, this.state.tally.row(mvp));
       await this.dialogue(this.state.stage.postDialogue);
       save = this.skirmish !== undefined ? applySkirmish(this.save, this.state) : applyVictory(this.save, this.state);
       writeSave(save);
@@ -792,7 +796,7 @@ export class BattleScene extends Phaser.Scene {
     this.cameras.main.fadeOut(300);
     await this.wait(320);
     this.scene.start('Result', {
-      result, stageName: this.state.stage.name, save, skirmish: this.skirmish !== undefined || undefined,
+      result, stageName: this.state.stage.name, save, skirmish: this.skirmish !== undefined || undefined, highlight,
     } satisfies ResultData);
   }
 

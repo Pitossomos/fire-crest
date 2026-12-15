@@ -1,3 +1,5 @@
+import { rosterClassId } from './roster';
+import { mergeRecords } from './records';
 import type { GameDatabase } from '../data';
 import { lookup } from '../data';
 import type { ChapterDef, GameMode, RosterEntry, SaveData, StageDef, StatKey } from '../data/types';
@@ -160,7 +162,7 @@ function toEntry(u: Unit, alive: boolean): RosterEntry {
  * Atualiza o save após vencer a fase: grava o estado dos heróis (no Casual,
  * os caídos voltam), adiciona recrutas e NPCs de `recruitOnClear` vivos,
  * guarda os achados das investigações no baú, anota os inimigos enfrentados
- * no bestiário e avança para a próxima.
+ * no bestiário, soma as estatísticas dos heróis e avança para a próxima.
  */
 export function applyVictory(save: SaveData, state: BattleState): SaveData {
   const roster = new Map(save.roster.map((r) => [r.characterId, r]));
@@ -178,6 +180,7 @@ export function applyVictory(save: SaveData, state: BattleState): SaveData {
     nextStageIndex: save.nextStageIndex + 1,
     bonds: state.bonds.merged(),
     seen: recordSeen(save.seen, state.units),
+    records: mergeRecords(save.records, state),
     convoy: {
       items: [...save.convoy.items, ...state.found.items],
       weapons: [...save.convoy.weapons, ...state.found.weapons],
@@ -186,10 +189,7 @@ export function applyVictory(save: SaveData, state: BattleState): SaveData {
   };
 }
 
-/** Classe atual de um membro do roster. */
-export function rosterClassId(entry: RosterEntry, db: GameDatabase): string {
-  return entry.classId ?? lookup(db.characters, entry.characterId, 'Personagem').classId;
-}
+export { rosterClassId } from './roster';
 
 /** Classes para as quais o herói pode promover (uma, ou dois caminhos no tier 3). */
 export function promotionOptions(entry: RosterEntry, db: GameDatabase): string[] {
