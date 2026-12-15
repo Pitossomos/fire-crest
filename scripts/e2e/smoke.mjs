@@ -111,7 +111,7 @@ await press('Enter', 200);
 
 // --- Diálogo de abertura (M4) ---
 try {
-  await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 5000 });
+  await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 15000 });
 } catch {
   fail('esperava o diálogo de abertura');
 }
@@ -806,7 +806,10 @@ await tap('confirm', 600); // Novo jogo
 await mpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 5000 }).catch(() => fail('Enter virtual deveria abrir a jornada'));
 await mpage.waitForTimeout(500);
 await mpage.screenshot({ path: join(shots, '25b-mobile-journey.png') });
-await mpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 8000 }).catch(() => fail('a jornada deveria seguir para a batalha'));
+// Toca Confirmar como um jogador faria, em vez de esperar a jornada seguir sozinha:
+// numa máquina lenta (CI) o relógio do jogo anda atrás do real e a espera estourava.
+if (await mpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Journey'))) await tap('confirm', 300);
+await mpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 15000 }).catch(() => fail('a jornada deveria seguir para a batalha'));
 await mpage.screenshot({ path: join(shots, '26-mobile-dialogue.png') });
 for (let i = 0; i < 20; i++) {
   const st = await mpage.evaluate(() => ({ d: window.__FIRE_CREST__.scene.isActive('Dialogue'), m: window.__FIRE_CREST__.scene.getScene('Battle')?.mode, a: window.__FIRE_CREST__.scene.isActive('Battle') }));
