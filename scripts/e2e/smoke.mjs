@@ -29,7 +29,35 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push(String(e)));
 
 const fail = (msg) => { console.error('FALHOU:', msg); process.exitCode = 1; };
-const shot = (name) => page.screenshot({ path: join(shots, `${name}.png`) });
+/**
+ * Textos que saem da área visível nas cenas ativas (menos a batalha, cujo mapa
+ * rola de propósito). Roda a cada captura, em paisagem e retrato.
+ */
+const overflowing = (pg) => pg.evaluate(() => {
+  const out = [];
+  for (const sc of window.__FIRE_CREST__.scene.getScenes(true)) {
+    if (sc.scene.key === 'Battle' || sc.scene.key === 'Boot') continue;
+    const view = sc.cameras.main.worldView;
+    const walk = (list) => {
+      for (const o of list) {
+        if (!o.visible || o.alpha === 0) continue;
+        if (o.list) { walk(o.list); continue; }
+        if (o.type !== 'Text' || !o.text.trim()) continue;
+        const b = o.getBounds();
+        if (b.left < view.left - 1 || b.right > view.right + 1 || b.top < view.top - 1 || b.bottom > view.bottom + 1) {
+          out.push(`${sc.scene.key}: "${o.text.trim().slice(0, 48)}" [${Math.round(b.left)},${Math.round(b.top)} – ${Math.round(b.right)},${Math.round(b.bottom)}] fora de ${view.width}×${view.height}`);
+        }
+      }
+    };
+    walk(sc.children.list);
+  }
+  return out;
+});
+const checkOverflow = async (pg, name) => {
+  const out = await overflowing(pg);
+  if (out.length) fail(`texto vazando da tela em ${name}:\n  ${out.join('\n  ')}`);
+};
+const shot = async (name) => { await page.screenshot({ path: join(shots, `${name}.png`) }); await checkOverflow(page, name); };
 const press = async (key, wait = 120) => { await page.keyboard.press(key); await page.waitForTimeout(wait); };
 const dialogueOpen = () => page.evaluate(() => window.__FIRE_CREST__.scene.isActive('Dialogue'));
 
@@ -850,6 +878,7 @@ const desktopHasPad = await page.evaluate(() => !!document.getElementById('touch
 if (desktopHasPad) fail('os botões virtuais não deveriam aparecer no desktop');
 const phone = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
 const mpage = await phone.newPage();
+const mshot = async (name) => { await mpage.screenshot({ path: join(shots, `${name}.png`) }); await checkOverflow(mpage, name); };
 mpage.on('console', (m) => { if (m.type() === 'error') errors.push(`[celular] ${m.text()}`); });
 mpage.on('pageerror', (e) => errors.push(`[celular] ${String(e)}`));
 const tap = async (button, wait = 180) => { await mpage.locator(`#touch-controls [data-key="${button}"]`).tap(); await mpage.waitForTimeout(wait); };
@@ -858,17 +887,17 @@ await mpage.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title')
 await mpage.waitForTimeout(500);
 const padVisible = await mpage.locator('#touch-controls [data-key="confirm"]').isVisible();
 if (!padVisible) fail('os botões virtuais deveriam aparecer no celular');
-await mpage.screenshot({ path: join(shots, '25-mobile-title.png') });
+await mshot('25-mobile-title');
 await tap('confirm', 600); // Novo jogo
 await tap('confirm', 600); // Normal
 await mpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 5000 }).catch(() => fail('Enter virtual deveria abrir a jornada'));
 await mpage.waitForTimeout(500);
-await mpage.screenshot({ path: join(shots, '25b-mobile-journey.png') });
+await mshot('25b-mobile-journey');
 // Toca Confirmar como um jogador faria, em vez de esperar a jornada seguir sozinha:
 // numa máquina lenta (CI) o relógio do jogo anda atrás do real e a espera estourava.
 if (await mpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Journey'))) await tap('confirm', 300);
 await mpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Dialogue'), null, { timeout: 15000 }).catch(() => fail('a jornada deveria seguir para a batalha'));
-await mpage.screenshot({ path: join(shots, '26-mobile-dialogue.png') });
+await mshot('26-mobile-dialogue');
 for (let i = 0; i < 20; i++) {
   const st = await mpage.evaluate(() => ({ d: window.__FIRE_CREST__.scene.isActive('Dialogue'), m: window.__FIRE_CREST__.scene.getScene('Battle')?.mode, a: window.__FIRE_CREST__.scene.isActive('Battle') }));
   if (st.d) await tap('cancel', 300); // Esc pula o diálogo
@@ -885,7 +914,7 @@ await tap('left'); await tap('left'); await tap('down'); // volta para o Aren
 await tap('confirm');
 const selMode = await mpage.evaluate(() => window.__FIRE_CREST__.scene.getScene('Battle').mode);
 if (selMode !== 'selected') fail(`Enter virtual deveria selecionar o Aren (modo ${selMode})`);
-await mpage.screenshot({ path: join(shots, '27-mobile-selected.png') });
+await mshot('27-mobile-selected');
 await tap('cancel');
 const backMode = await mpage.evaluate(() => window.__FIRE_CREST__.scene.getScene('Battle').mode);
 if (backMode !== 'idle') fail(`Voltar virtual deveria cancelar a seleção (modo ${backMode})`);
@@ -897,7 +926,7 @@ await mpage.waitForTimeout(500);
 await tap('confirm', 600);
 await campReady(mpage).catch(() => fail('[celular] Continuar deveria abrir o acampamento'));
 await mpage.waitForTimeout(500);
-await mpage.screenshot({ path: join(shots, '27b-mobile-camp.png') });
+await mshot('27b-mobile-camp');
 await phone.close();
 
 // --- Celular em pé: resolução em retrato, toque no mapa, girar, zoom e preferência fixa ---
@@ -905,7 +934,7 @@ const tall = await browser.newContext({ viewport: { width: 390, height: 844 }, i
 const tpage = await tall.newPage();
 tpage.on('console', (m) => { if (m.type() === 'error') errors.push(`[retrato] ${m.text()}`); });
 tpage.on('pageerror', (e) => errors.push(`[retrato] ${String(e)}`));
-const tshot = (name) => tpage.screenshot({ path: join(shots, `${name}.png`) });
+const tshot = async (name) => { await tpage.screenshot({ path: join(shots, `${name}.png`) }); await checkOverflow(tpage, name); };
 const tIdle = async (label) => {
   for (let i = 0; i < 60; i++) {
     const st = await tpage.evaluate(() => ({
@@ -1025,6 +1054,23 @@ await tIdle('recarregar com retrato fixo');
 v = await view();
 if (v.mode !== 'portrait' || v.tile !== 64) fail(`as preferências de tela deveriam ser lembradas: ${JSON.stringify(v)}`);
 await tshot('33-portrait-fixed');
+// Tela de fim do arco no retrato: subtítulo, encerramento e menu sem cortar.
+await tpage.setViewportSize({ width: 390, height: 844 });
+await tpage.goto(`${url}/?stage=c3s5&seed=3`);
+await tpage.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Battle'));
+await tIdle('Catedral Solar no retrato');
+await tpage.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  sc.battle.units.find((u) => u.characterId === 'hierophant').hp = 0;
+  sc.checkOutcome();
+});
+for (let i = 0; i < 60 && !(await tpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Result'))); i++) {
+  await tpage.keyboard.press((await tpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Dialogue'))) ? 'Escape' : 'Enter');
+  await tpage.waitForTimeout(400);
+}
+if (!(await tpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Result')))) fail('[retrato] esperava a tela de fim do Cap. 3');
+await tpage.waitForTimeout(600);
+await tshot('34-portrait-ending');
 await tall.close();
 
 if (errors.length) fail(`erros no console:\n${errors.join('\n')}`);
