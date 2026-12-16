@@ -5,6 +5,7 @@ import { DB } from '../src/data';
 import { CHAPTER_1_STAGES } from '../src/data/chapter1';
 import { CHAPTER_2_STAGES } from '../src/data/chapter2';
 import { CHAPTER_3_STAGES } from '../src/data/chapter3';
+import { CHAPTER_4_STAGES } from '../src/data/chapter4';
 import type { SaveData, StageDef } from '../src/data/types';
 import { campStep, simulate, type SimResult } from './simulate';
 
@@ -35,6 +36,7 @@ const CHAPTERS: Array<[string, StageDef[], () => SaveData, number]> = [
   ['Capítulo 1', CHAPTER_1_STAGES, () => newCampaign('casual'), 6],
   ['Capítulo 2 (time pré-montado)', CHAPTER_2_STAGES, () => newCampaignAt('casual', 'c2', DB), 6],
   ['Capítulo 3 (time pré-montado)', CHAPTER_3_STAGES, () => newCampaignAt('casual', 'c3', DB), 5],
+  ['Capítulo 4 (time pré-montado)', CHAPTER_4_STAGES, () => newCampaignAt('casual', 'c4', DB), 5],
 ];
 
 for (const [label, stages, fresh, minWins] of CHAPTERS) {

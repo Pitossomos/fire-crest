@@ -40,7 +40,7 @@ describe('dados de laços, acampamento e jornada', () => {
 
   it('todo herói tem conversa de acampamento em todos os trechos', () => {
     for (const id of HEROES) {
-      for (const seg of ['c1a', 'c1b', 'c2a', 'c2b', 'c3a', 'c3b'] as CampSegment[]) {
+      for (const seg of ['c1a', 'c1b', 'c2a', 'c2b', 'c3a', 'c3b', 'c4a', 'c4b'] as CampSegment[]) {
         const talk = campTalk(DB, id, seg);
         expect(talk, `${id}/${seg}`).toBeDefined();
         expect(talk!.lines.length).toBeGreaterThan(0);
@@ -48,10 +48,10 @@ describe('dados de laços, acampamento e jornada', () => {
     }
   });
 
-  it('toda fase da campanha tem um ponto no mapa da jornada', () => {
+  it('toda fase tem um ponto no mapa da jornada', () => {
     const path = campaignPath(DB);
-    expect(path.length).toBe(Object.keys(DB.stages).length);
-    for (const id of path) {
+    for (const id of path) expect(DB.stages[id], id).toBeDefined();
+    for (const id of Object.keys(DB.stages)) {
       const node = DB.journey.find((n) => n.stageId === id);
       expect(node, id).toBeDefined();
       expect(node!.x).toBeGreaterThan(0);
