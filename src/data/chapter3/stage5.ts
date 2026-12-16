@@ -15,7 +15,7 @@ export const C3_STAGE_5: StageDef = {
   order: 5,
   name: 'A Catedral Solar',
   timeOfDay: 'night',
-  finalBoss: true,
+  bossTheme: 'final',
   objective: { kind: 'boss', description: 'Derrote o Grão-Hierofante Ozren antes que ele funda as brasas', targetId: 'hierophant' },
   map: {
     rows: [

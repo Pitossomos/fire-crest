@@ -827,7 +827,7 @@ export class BattleScene extends Phaser.Scene {
 
   /** Marcha na fase do jogador; tensão (ou tema do chefe, se houver um vivo) nas outras. */
   private playPhaseMusic(): void {
-    music.play(battleTrack(this.state.phase, this.state.stage.finalBoss === true, this.state.units.some((u) => u.boss && u.isAlive())));
+    music.play(battleTrack(this.state.phase, this.state.stage.bossTheme, this.state.units.some((u) => u.boss && u.isAlive())));
   }
 
   private async announcePhase(): Promise<void> {

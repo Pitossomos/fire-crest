@@ -159,6 +159,13 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     bio: 'Pescador de Salgema que entregou o porto à frota da Ordem em troca de um chapéu de capitão. Cobra pedágio até das gaivotas.',
     look: { hairStyle: 'spiky', hairColor: '#6a3a1a', skin: '#b07a50', eyes: '#3a2a1a', outfit: '#3a2430', trim: '#c9a040', beardColor: '#6a3a1a', accessories: ['beard', 'scar', 'bandana'] },
   },
+  teodora: {
+    id: 'teodora', villain: true, name: 'Almirante Teodora Vass', title: 'Senhora da Frota do Ocaso', classId: 'admiral', level: 16,
+    stats: stats(56, 18, 4, 15, 13, 8, 14, 9), growths: stats(80, 50, 10, 45, 40, 30, 35, 25),
+    weaponId: 'tide_saber',
+    bio: 'Comandou a frota real de Solmarch no tempo do avô de Aren. Cansada de ver os navios apodrecerem, vendeu a esquadra à Ordem do Ocaso e tomou para si a costa de Salgema.',
+    look: { hairStyle: 'bun', hairColor: '#d8d8e0', skin: '#c89a78', eyes: '#2a4a6a', outfit: '#1a2438', trim: '#d4a840', accessories: ['scar', 'feather'] },
+  },
   cassia: {
     id: 'cassia', villain: true, name: 'Madre Cassia', title: 'A Voz dos Sinos', classId: 'inquisitor', level: 11,
     stats: stats(40, 5, 13, 11, 9, 6, 8, 12), growths: stats(70, 20, 60, 50, 45, 40, 30, 50),

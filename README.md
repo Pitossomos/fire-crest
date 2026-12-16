@@ -35,7 +35,7 @@ Abra http://localhost:5173.
 
 ## Estado atual
 
-Os **Capítulos 1 (Brasas no Vale), 2 (O Caminho dos Faróis) e 3 (A Capital de Solmarch)** estão completos e jogáveis do início ao fim. A primeira parte do **Capítulo 4 (A Costa das Marés)**, com três fases e a arpoadora Iara, abre em "Começar num capítulo":
+Os **Capítulos 1 (Brasas no Vale), 2 (O Caminho dos Faróis), 3 (A Capital de Solmarch) e 4 (A Costa das Marés)** estão completos e jogáveis do início ao fim. O primeiro arco termina com quatro dos Sete Faróis acesos e o Novo Jogo+:
 
 - 5 fases com objetivos diferentes: derrotar todos, tomar o portão, sobreviver, derrotar o chefe;
 - 10 personagens jogáveis (cada um com uma cor de cabelo), com recrutamento por conversa, por evento e por sobrevivência;

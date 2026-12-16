@@ -288,4 +288,32 @@ export const BOSS_TALKS: BossTalk[] = [
       { speakerId: 'sorrel', side: 'left', text: 'Devo para a tia da Iara. Para você eu só devo isto aqui.', mood: 'happy' },
     ],
   },
+  // --- Teodora Vass (Capítulo 4, Fase 5) ---
+  {
+    bossId: 'teodora',
+    lines: [
+      { speakerId: 'teodora', side: 'right', text: 'No meu convés, quem manda é a maré. E a maré sou eu.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'teodora', heroId: 'iara',
+    lines: [
+      { speakerId: 'teodora', side: 'right', text: 'A neta do velho Salmar. Ele também achava que um arpão vencia uma frota.', mood: 'happy' },
+      { speakerId: 'iara', side: 'left', text: 'Um arpão não. Uma vila inteira, sim. Olha pra trás, Almirante: os barcos são nossos agora.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'teodora', heroId: 'hadric',
+    lines: [
+      { speakerId: 'teodora', side: 'right', text: 'Hadric Moor. Bebemos juntos no porto real, lembra? Antes de tudo apodrecer.', mood: 'neutral' },
+      { speakerId: 'hadric', side: 'left', text: 'Lembro. Você jurava que ia morrer pela coroa. Não imaginei que ia vender a frota dela.', mood: 'sad' },
+    ],
+  },
+  {
+    bossId: 'teodora', heroId: 'aren',
+    lines: [
+      { speakerId: 'teodora', side: 'right', text: 'Seu avô me deu este sabre. Vou devolver o favor, Valdris.', mood: 'angry' },
+      { speakerId: 'aren', side: 'left', text: 'Ele te deu uma frota pra proteger a costa. Eu vim cobrar.', mood: 'angry' },
+    ],
+  },
 ];

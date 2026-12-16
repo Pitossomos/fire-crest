@@ -17,7 +17,7 @@ export interface TrackDef {
   waves?: Partial<Record<Exclude<Voice, 'drums'>, OscillatorType>>;
 }
 
-export type TrackId = 'title' | 'player' | 'enemy' | 'boss' | 'final' | 'camp' | 'journey' | 'victory' | 'defeat';
+export type TrackId = 'title' | 'player' | 'enemy' | 'boss' | 'final' | 'tide' | 'camp' | 'journey' | 'victory' | 'defeat';
 
 export const TRACKS: Record<TrackId, TrackDef> = {
   // Ré menor, lento e épico: arpejos sob uma melodia que sobe.
@@ -80,6 +80,19 @@ export const TRACKS: Record<TrackId, TrackDef> = {
       harmony: '[ G3:8 Ab3:8 Eb4:8 D4:8 ]*2',
       bass: '[ [C2 C3]*4 [Ab1 Ab2]*4 [Eb2 Eb3]*4 [G1 G2]*4 ]*2',
       drums: '[ k h s h k s s k ]*8',
+    },
+  },
+  // Ré menor, canção de marujo em ritmo de vaga: a Almirante (Farol das Marés).
+  tide: {
+    bpm: 140,
+    loop: true,
+    waves: { lead: 'square', harmony: 'triangle', bass: 'triangle' },
+    channels: {
+      lead: 'D5:2 A4 D5 F5:2 E5 D5 | C5:2 A4:2 F4:4 | D5:2 F5 G5 A5:2 G5 F5 | E5:2 C5:2 A4:4 |'
+        + ' Bb4:2 D5 F5 A5:2 G5 F5 | G5:2 E5:2 C5:4 | D5 E5 F5 G5 A5:2 C#5:2 | D5:6 A4:2',
+      harmony: '[ F3:8 C4:8 ]*2 Bb3:8 C4:8 A3:8 A3:8',
+      bass: '[ [D2 A2]*4 [F2 C3]*4 ]*2 [Bb1 F2]*4 [C2 G2]*4 [A1 E2]*4 [D2 A2]*4',
+      drums: '[ k h h s h h k s ]*8',
     },
   },
   // Fá maior, calmo: flauta e violão à beira da fogueira.

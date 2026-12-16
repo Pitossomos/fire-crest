@@ -71,6 +71,10 @@ export const CLASSES: Record<string, ClassDef> = {
     id: 'corsair', name: 'Corsário', move: 5, weaponTypes: ['axe'], sprite: 'unit_corsair',
     baseStats: stats(24, 6, 0, 4, 6, 2, 4, 1), growths: stats(80, 50, 0, 30, 40, 20, 25, 10),
   },
+  admiral: {
+    id: 'admiral', name: 'Almirante', move: 5, weaponTypes: ['sword', 'axe'], sprite: 'unit_admiral',
+    baseStats: stats(30, 9, 2, 10, 9, 5, 8, 5), growths: stats(80, 50, 10, 45, 40, 30, 35, 25),
+  },
   ash_sentinel: {
     id: 'ash_sentinel', name: 'Sentinela Cinzenta', move: 4, weaponTypes: ['axe'], sprite: 'unit_ash_sentinel', movement: 'armored',
     baseStats: stats(30, 8, 0, 3, 1, 0, 12, 0), growths: stats(85, 50, 0, 25, 10, 5, 45, 5),

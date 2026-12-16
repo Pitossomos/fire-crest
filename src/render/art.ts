@@ -224,6 +224,19 @@ const LAYERS: Record<string, readonly string[]> = {
     '....odbcbcdo....',
     '....odcbcbdo....',
   ],
+  // Almirante: bicorne preto com debrum de ouro, casaca e dragonas.
+  admiral: [
+    '................',
+    '....kkkkkkkk....',
+    '...kyyyyyyyyk...',
+    '......oooo......',
+    '.....osssso.....',
+    '.....osssso.....',
+    '......osso......',
+    '................',
+    '...yodccccdoy...',
+    '....odcyycdo....',
+  ],
   // Esvaído: olhos vazios, roupa em farrapos.
   hollow: [
     '................',

@@ -220,7 +220,7 @@ erDiagram
     list recruitOnClear FK "-> CharacterDef; opcional"
     list caches "opcional; CacheDef[]"
     TimeOfDay timeOfDay "opcional"
-    boolean finalBoss "opcional"
+    TrackId bossTheme "opcional"
   }
   SuspendData {
     object version "1"

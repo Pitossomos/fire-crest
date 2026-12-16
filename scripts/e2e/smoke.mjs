@@ -842,10 +842,40 @@ if (!(await sceneActive('Result'))) fail('esperava a tela de fim do Cap. 3');
 await page.waitForTimeout(500);
 const endTexts = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').children.list.filter((o) => o.type === 'Text').map((o) => o.text));
 if (!endTexts.some((t) => t === 'Fim do Capítulo 3')) fail(`esperava "Fim do Capítulo 3": ${endTexts.slice(0, 3)}`);
-if (!endTexts.some((t) => /obrigado por jogar/i.test(t))) fail('a tela de fim deveria ter o encerramento do arco');
+if (endTexts.some((t) => /obrigado por jogar/i.test(t))) fail('o fim do Cap. 3 não fecha mais o arco');
+const c3EndIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').menu.options.map((o) => o.id));
+if (!c3EndIds.includes('chapter') || c3EndIds.includes('ngplus')) fail(`o fim do Cap. 3 deveria seguir para o Cap. 4: ${c3EndIds}`);
+await shot('24o-c3-ending');
+// --- Cap. 3 → Cap. 4 (#37): o fim do Cap. 3 segue viagem até a costa de Salgema ---
+await pickIn('Result', 'chapter');
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Camp'), null, { timeout: 8000 }).catch(() => fail('o fim do Cap. 3 deveria levar ao acampamento do Cap. 4'));
+const c4Save = await page.evaluate(() => JSON.parse(localStorage.getItem('fire-crest-save-v1') ?? '{}'));
+if (c4Save.chapterId !== 'c4' || c4Save.nextStageIndex !== 0) fail(`save do Cap. 4 inesperado: ${JSON.stringify({ chapterId: c4Save.chapterId, next: c4Save.nextStageIndex })}`);
+await page.waitForTimeout(800);
+await shot('24o2-c4-camp');
+
+// --- Capítulo 4, Farol das Marés (#37): trilha da Almirante e fim do arco ---
+await page.evaluate(() => { localStorage.removeItem('fire-crest-save-v1'); localStorage.removeItem('fire-crest-suspend-v1'); });
+await page.goto(`${url}/?stage=c4s5&seed=3`);
+await until(idle, null, 25000, 'Farol das Marés pronto');
+if (await musicNow() !== 'tide') fail(`esperava a trilha da Almirante, veio ${await musicNow()}`);
+await shot('24n2-c4s5');
+const tideEnd = await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  sc.battle.units.find((u) => u.characterId === 'teodora').hp = 0;
+  sc.checkOutcome();
+  return sc.outcome;
+});
+if (tideEnd !== 'victory') fail(`derrotar a Almirante deveria vencer a fase: ${tideEnd}`);
+for (let i = 0; i < 60 && !(await sceneActive('Result')); i++) await press((await dialogueOpen()) ? 'Escape' : 'Enter', 400);
+if (!(await sceneActive('Result'))) fail('esperava a tela de fim do Cap. 4');
+await page.waitForTimeout(500);
+const arcTexts = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').children.list.filter((o) => o.type === 'Text').map((o) => o.text));
+if (!arcTexts.some((t) => t === 'Fim do Capítulo 4')) fail(`esperava "Fim do Capítulo 4": ${arcTexts.slice(0, 3)}`);
+if (!arcTexts.some((t) => /obrigado por jogar/i.test(t))) fail('a tela de fim do Cap. 4 deveria ter o encerramento do arco');
 const endIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').menu.options.map((o) => o.id));
 if (endIds.includes('next') || endIds.includes('chapter')) fail(`sem próximo capítulo, o fim não deveria seguir viagem: ${endIds}`);
-await shot('24o-c3-ending');
+await shot('24o3-c4-ending');
 // --- Novo Jogo+ (C24): do fim do arco, o time volta ao Cap. 1 e os inimigos sobem ---
 if (!endIds.includes('ngplus')) fail(`o fim do arco deveria oferecer o Novo Jogo+: ${endIds}`);
 await pickIn('Result', 'ngplus');
@@ -1161,19 +1191,19 @@ if (v.mode !== 'portrait' || v.tile !== 64) fail(`as preferências de tela dever
 await tshot('33-portrait-fixed');
 // Tela de fim do arco no retrato: subtítulo, encerramento e menu sem cortar.
 await tpage.setViewportSize({ width: 390, height: 844 });
-await tpage.goto(`${url}/?stage=c3s5&seed=3`);
+await tpage.goto(`${url}/?stage=c4s5&seed=3`);
 await tpage.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Battle'));
-await tIdle('Catedral Solar no retrato');
+await tIdle('Farol das Marés no retrato');
 await tpage.evaluate(() => {
   const sc = window.__FIRE_CREST__.scene.getScene('Battle');
-  sc.battle.units.find((u) => u.characterId === 'hierophant').hp = 0;
+  sc.battle.units.find((u) => u.characterId === 'teodora').hp = 0;
   sc.checkOutcome();
 });
 for (let i = 0; i < 60 && !(await tpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Result'))); i++) {
   await tpage.keyboard.press((await tpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Dialogue'))) ? 'Escape' : 'Enter');
   await tpage.waitForTimeout(400);
 }
-if (!(await tpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Result')))) fail('[retrato] esperava a tela de fim do Cap. 3');
+if (!(await tpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Result')))) fail('[retrato] esperava a tela de fim do Cap. 4');
 await tpage.waitForTimeout(600);
 await tshot('34-portrait-ending');
 await tall.close();

@@ -25,6 +25,8 @@ export const JOURNEY: JourneyNode[] = [
   { stageId: 'c4s1', x: 0.12, y: 0.2, place: 'Estrada do Sal' },
   { stageId: 'c4s2', x: 0.08, y: 0.12, place: 'Porto de Salgema' },
   { stageId: 'c4s3', x: 0.15, y: 0.06, place: 'Dique da Maré Baixa' },
+  { stageId: 'c4s4', x: 0.11, y: 0.03, place: 'Ilha do Farol' },
+  { stageId: 'c4s5', x: 0.05, y: 0.04, place: 'Farol das Marés' },
 ];
 
 /** Destino ainda não visitado, mostrado no mapa como mistério. */

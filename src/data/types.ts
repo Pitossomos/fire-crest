@@ -9,6 +9,8 @@
  *   - `X`        → objeto embutido (1:1)
  */
 
+import type { TrackId } from './music';
+
 /** Referência por id a outra entidade (chave estrangeira). */
 export type Ref<T> = string & { readonly __entity?: T };
 
@@ -276,8 +278,8 @@ export interface StageDef {
   caches?: CacheDef[];
   /** Hora do dia (cor do mapa, luzes e partículas); padrão: dia. */
   timeOfDay?: TimeOfDay;
-  /** Batalha contra o chefe final do arco: toca a trilha do chefe final enquanto ele vive. */
-  finalBoss?: boolean;
+  /** Trilha própria do chefe: toca nas duas vezes (jogador e inimigos) enquanto ele vive. */
+  bossTheme?: TrackId;
 }
 
 /** @entity Herói de um time pré-montado (começar um capítulo sem save anterior). */
