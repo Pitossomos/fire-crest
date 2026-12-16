@@ -142,6 +142,13 @@ Menu da unidade: Mover → Atacar / Curar / Conversar / Item / Esperar. Antes de
 - Um snapshot que não pode mais ser reconstruído (`canRestore`: por exemplo, a fase mudou numa atualização do jogo) é descartado no título, que volta ao "Continuar" normal.
 - **Limitação conhecida:** o snapshot é gravado quando a cena volta a ficar ociosa, depois das animações. Quem fecha o jogo durante a animação de um ataque volta para antes dele. Repetir a ação dá o mesmo resultado (o RNG é o mesmo), mas dá para escolher outra.
 
+**Slots de save** (`src/save/save.ts`, `src/save/slots.ts`):
+- **3 slots.** O slot 1 usa as chaves de antes (`fire-crest-save-v1` e `fire-crest-suspend-v1`), então o save de quem já jogava aparece nele, sem migração. Os slots 2 e 3 acrescentam `-2` e `-3` às mesmas chaves. Cada slot tem a sua batalha suspensa.
+- `fire-crest-slot` guarda o último slot jogado. `loadSave`, `writeSave` e as funções da suspensão recebem o slot e, sem ele, usam o último jogado: o acampamento, a batalha e o resultado gravam no slot certo sem saber dele. "Continuar" usa esse slot.
+- **Resumo** (`saveSummary` em `src/core/save-summary.ts`): "Cap. 2, Fase 3 · Clássico · Difícil · NG+1". Capítulo vencido mostra o início do próximo, e o arco vencido, "Arco concluído". O "Continuar" do título usa o mesmo texto.
+- **Título → "Saves":** a lista dos 3 slots com o resumo. Num slot: Carregar (vira o último slot e continua), Exportar, Importar e Apagar (com confirmação, que começa no "Não"). O novo jogo pergunta o slot depois da dificuldade e confirma antes de sobrescrever um slot ocupado.
+- **Exportar** baixa `fire-crest-slot-N.json` (o próprio save). **Importar** abre o seletor de arquivo e lê com `parseSave`, a mesma função do `loadSave`: aplica a migração v1–v3 → v4 e recusa JSON quebrado, versão futura e campos faltando. Um arquivo inválido mostra um aviso e não grava nada; importar num slot ocupado pede confirmação.
+
 ## IA inimiga (marco M3)
 
 - `aggressive` — vai atrás do alvo mais vantajoso que consegue alcançar.
@@ -399,6 +406,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C24 | Novo Jogo+: o time recomeça o Cap. 1, recrutas já no time entram como heróis, inimigos no nível do time − 2 | ✅ |
 | C25 | Acabamento: o e2e reprova texto que vaza da tela em qualquer captura (paisagem, celular e retrato); subtítulo da tela de resultado quebra a linha no retrato; PRs com "Closes #n" | ✅ |
 | C26 | Balanceamento dos Caps. 1 a 3: jogador simulado com acampamento, esconderijos e ataque seguro; Seraphine atrás do portão na c1s5; metas de cada fase em `tests/balance.test.ts` | ✅ |
+| C27 | Slots de save: 3 slots (o 1 lê o save antigo), suspensão por slot, último slot lembrado, resumo de cada slot, exportar e importar arquivo | ✅ |
 
 ### Desvios do plano original
 

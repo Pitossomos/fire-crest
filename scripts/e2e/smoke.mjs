@@ -3,7 +3,7 @@
 // Uso: `npm run dev` (em outro terminal) e depois `npm run e2e`.
 // Variáveis: GAME_URL (padrão http://localhost:5173), SHOTS_DIR (padrão e2e-shots).
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const url = process.env.GAME_URL ?? 'http://localhost:5173';
@@ -133,6 +133,14 @@ await press('Enter', 400);
 const diffIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').menu.options.map((o) => o.id));
 if (diffIds.join() !== 'diff:normal,diff:hard,diff:back') fail(`esperava o menu de dificuldade, veio ${diffIds}`);
 await shot('01a-difficulty');
+await press('Enter', 200);
+// --- Slots (#35): o novo jogo pergunta o slot; num navegador limpo, o 1 vem destacado e vazio ---
+const slotPick = await page.evaluate(() => {
+  const m = window.__FIRE_CREST__.scene.getScene('Title').menu;
+  return { ids: m.options.map((o) => o.id), selected: m.selectedId };
+});
+if (slotPick.ids.join() !== 'head,new:1,new:2,new:3,new:back' || slotPick.selected !== 'new:1') fail(`esperava a escolha do slot, veio ${JSON.stringify(slotPick)}`);
+await shot('01a2-slot');
 await press('Enter', 200);
 
 // --- Mapa da jornada antes da primeira fase ---
@@ -770,6 +778,7 @@ if (!chapterIds.includes('ch:c3:casual')) fail(`o título deveria oferecer o Cap
 await shot('24k-title-chapters');
 await pickIn('Title', 'ch:c3:casual');
 await pickIn('Title', 'diff:hard');
+await pickIn('Title', 'new:1');
 await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 8000 }).catch(() => fail('o Cap. 3 deveria abrir a jornada'));
 await page.waitForTimeout(1500);
 await shot('24l-c3-journey');
@@ -873,6 +882,74 @@ const afterClick = await page.evaluate(() => {
 if (!afterClick.acted || afterClick.x !== 14 || afterClick.y !== 9) fail(`clique na ponta de "Esperar" deveria executar a ação: ${JSON.stringify(afterClick)}`);
 await shot('24b-c2-menu-click');
 
+// --- Slots de save (#35): resumos, exportar, importar, apagar e carregar ---
+const blankSave = (extra) => ({ version: 4, mode: 'casual', chapterId: 'c1', nextStageIndex: 0, roster: [], convoy: { items: [], weapons: [], armors: [] }, ...extra });
+const slot2 = blankSave({ mode: 'classic' });
+await page.evaluate(({ a, b }) => {
+  localStorage.clear();
+  localStorage.setItem('fire-crest-view', JSON.stringify({ speed: 'fast' }));
+  // Slot 1 na chave de antes dos slots: o save de quem já joga aparece nele.
+  localStorage.setItem('fire-crest-save-v1', JSON.stringify(a));
+  localStorage.setItem('fire-crest-save-v1-2', JSON.stringify(b));
+}, { a: blankSave({ chapterId: 'c2', nextStageIndex: 1, difficulty: 'hard' }), b: slot2 });
+await page.goto(url);
+await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
+await page.waitForTimeout(500);
+const titleLabels = () => page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').menu.options.map((o) => o.label));
+const cont = (await titleLabels()).find((l) => l.startsWith('Continuar'));
+if (cont !== 'Continuar (Cap. 2, Fase 2 · Casual · Difícil)') fail(`"Continuar" deveria resumir o slot 1: ${cont}`);
+await pickIn('Title', 'slots');
+let labels = await titleLabels();
+const expected = ['Slot 1 — Cap. 2, Fase 2 · Casual · Difícil', 'Slot 2 — Cap. 1, Fase 1 · Clássico', 'Slot 3 — vazio', 'Voltar'];
+if (labels.join('|') !== expected.join('|')) fail(`lista de slots inesperada: ${JSON.stringify(labels)}`);
+await shot('35-slots');
+// Exportar o slot 2: baixa o próprio save.
+await pickIn('Title', 'slot:2');
+await shot('35a-slot-actions');
+const [download] = await Promise.all([page.waitForEvent('download', { timeout: 5000 }), pickIn('Title', 'export:2')]);
+if (download.suggestedFilename() !== 'fire-crest-slot-2.json') fail(`nome do export: ${download.suggestedFilename()}`);
+const exported = JSON.parse(readFileSync(await download.path(), 'utf8'));
+if (JSON.stringify(exported) !== JSON.stringify(slot2)) fail(`o export deveria ser o save do slot 2: ${JSON.stringify(exported)}`);
+// Importar no slot 3 (vazio): grava sem perguntar.
+await pickIn('Title', 'slots');
+await pickIn('Title', 'slot:3');
+const importFile = async (optionId, text) => {
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), pickIn('Title', optionId)]);
+  await chooser.setFiles({ name: 'save.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+  await page.waitForTimeout(500);
+};
+const imported = blankSave({ nextStageIndex: 2, cycle: 1 });
+await importFile('import:3', JSON.stringify(imported));
+const slot3 = await page.evaluate(() => JSON.parse(localStorage.getItem('fire-crest-save-v1-3') ?? 'null'));
+if (JSON.stringify(slot3) !== JSON.stringify(imported)) fail(`a importação deveria gravar no slot 3: ${JSON.stringify(slot3)}`);
+labels = await titleLabels();
+if (labels[0] !== 'Slot 3 — Cap. 1, Fase 3 · Casual · NG+1') fail(`o slot 3 deveria mostrar o save importado: ${labels[0]}`);
+// Arquivo inválido: aviso, e o slot continua como estava.
+await importFile('import:3', '{quebrado');
+const titleTexts = () => page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').children.list.filter((o) => o.type === 'Text').map((o) => o.text));
+if (!(await titleTexts()).some((t) => t.includes('Arquivo inválido'))) fail('um arquivo inválido deveria mostrar um aviso');
+const slot3After = await page.evaluate(() => localStorage.getItem('fire-crest-save-v1-3'));
+if (JSON.stringify(JSON.parse(slot3After)) !== JSON.stringify(imported)) fail('um arquivo inválido não deveria mudar o slot');
+await shot('35b-import-invalid');
+// Apagar o slot 2, com confirmação.
+await pickIn('Title', 'slots');
+await pickIn('Title', 'slot:2');
+await pickIn('Title', 'delete:2');
+const ask = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').menu.selectedId);
+if (ask !== 'no') fail(`a confirmação de apagar deveria começar no "Não": ${ask}`);
+await shot('35c-delete-confirm');
+await pickIn('Title', 'yes');
+if (await page.evaluate(() => localStorage.getItem('fire-crest-save-v1-2')) !== null) fail('apagar deveria remover o slot 2');
+labels = await titleLabels();
+if (labels[1] !== 'Slot 2 — vazio') fail(`depois de apagar, o slot 2 deveria aparecer vazio: ${labels[1]}`);
+// Carregar o slot 3: vira o último slot e o jogo continua nele.
+await pickIn('Title', 'slot:3');
+await pickIn('Title', 'load:3');
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 8000 }).catch(() => fail('carregar o slot 3 deveria continuar a campanha dele'));
+if (await page.evaluate(() => localStorage.getItem('fire-crest-slot')) !== '3') fail('carregar deveria lembrar o slot 3');
+await page.waitForTimeout(500);
+await page.evaluate(() => localStorage.clear());
+
 // --- Celular: botões virtuais (W/A/S/D, Enter, Esc) ---
 const desktopHasPad = await page.evaluate(() => !!document.getElementById('touch-controls'));
 if (desktopHasPad) fail('os botões virtuais não deveriam aparecer no desktop');
@@ -890,6 +967,7 @@ if (!padVisible) fail('os botões virtuais deveriam aparecer no celular');
 await mshot('25-mobile-title');
 await tap('confirm', 600); // Novo jogo
 await tap('confirm', 600); // Normal
+await tap('confirm', 600); // Slot 1
 await mpage.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 5000 }).catch(() => fail('Enter virtual deveria abrir a jornada'));
 await mpage.waitForTimeout(500);
 await mshot('25b-mobile-journey');
