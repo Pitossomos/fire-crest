@@ -199,4 +199,52 @@ export const BONDS: BondDef[] = [
       ),
     ],
   },
+  {
+    a: 'iara', b: 'sorrel',
+    talks: [
+      talk(
+        ['iara', 'angry', 'Eu conheço essa cara. Você vendia sal molhado como se fosse sal de primeira no cais de Salgema.'],
+        ['sorrel', 'surprised', 'Molhado? Era "sal com umidade natural do litoral". Tem diferença.'],
+        ['iara', 'angry', 'A diferença foi a peixaria da minha tia apodrecer em uma semana.'],
+        ['sorrel', 'sad', '...Eu devo um barril pra sua tia, né?'],
+      ),
+      talk(
+        ['sorrel', 'neutral', 'Ei, arpoadora. Os corsários escondem a carga nas grutas do dique, não escondem?'],
+        ['iara', 'neutral', 'Nas três grutas da maré baixa. Como você sabe?'],
+        ['sorrel', 'happy', 'Porque é onde eu esconderia. Contrabandista reconhece contrabandista.'],
+        ['iara', 'happy', 'Então hoje você vai contrabandear pro lado certo. Me ajuda a esvaziar as grutas.'],
+      ),
+      talk(
+        ['iara', 'happy', 'Minha tia mandou dizer que a dívida do sal está paga. Você devolveu três barris de pólvora da Ordem pra ela.'],
+        ['sorrel', 'surprised', 'Ela vendeu?'],
+        ['iara', 'happy', 'Explodiu um barco corsário com eles. Disse que foi o melhor negócio da vida dela.'],
+        ['sorrel', 'happy', 'Gosto dessa senhora. Acho que achei uma sócia.'],
+        ['iara', 'neutral', 'Achou uma família, Sorrel. Mas se vender sal molhado de novo, eu te jogo no mar.'],
+      ),
+    ],
+  },
+  {
+    a: 'hadric', b: 'iara',
+    talks: [
+      talk(
+        ['hadric', 'neutral', 'Você segura o arpão como lança de cerco. Quem te ensinou?'],
+        ['iara', 'neutral', 'Meu avô. Ele dizia que tinha servido num farol de pescadores, ao norte, antes da guerra.'],
+        ['hadric', 'surprised', 'Um farol de pescadores... Como era o nome dele?'],
+        ['iara', 'neutral', 'Tobias Salmar. Por quê?'],
+      ),
+      talk(
+        ['hadric', 'sad', 'Tobias Salmar segurou a escada do Farol de Brasalva comigo, na noite em que a Ordem veio pela primeira vez.'],
+        ['iara', 'surprised', 'Então o senhor é o "cavaleiro teimoso" das histórias dele!'],
+        ['hadric', 'happy', 'Teimoso? Ele contava isso?'],
+        ['iara', 'happy', 'Contava que o senhor caiu da escada duas vezes e subiu três.'],
+      ),
+      talk(
+        ['iara', 'sad', 'Meu avô morreu acreditando que os Faróis nunca mais iam acender.'],
+        ['hadric', 'neutral', 'Ele estava errado. Três já brilham. E o quarto é o da casa dele.'],
+        ['iara', 'neutral', 'Então eu subo a escada do Farol das Marés por ele.'],
+        ['hadric', 'happy', 'Suba. E se cair, suba de novo. É o jeito Salmar.'],
+        ['iara', 'happy', 'É o jeito Salmar.'],
+      ),
+    ],
+  },
 ];

@@ -3,7 +3,8 @@ import type { JourneyNode } from './types';
 /**
  * Pontos do mapa da jornada (coordenadas relativas, 0 a 1). O vale de
  * Brasalva fica ao norte, na costa; o caminho desce até Vessaria, ao sul,
- * e sobe a oeste até a Capital de Solmarch.
+ * sobe a oeste até a Capital de Solmarch e segue para a costa de Salgema,
+ * a noroeste.
  */
 export const JOURNEY: JourneyNode[] = [
   { stageId: 'c1s1', x: 0.78, y: 0.13, place: 'Brasalva' },
@@ -21,7 +22,10 @@ export const JOURNEY: JourneyNode[] = [
   { stageId: 'c3s3', x: 0.17, y: 0.46, place: 'Aquedutos da Capital' },
   { stageId: 'c3s4', x: 0.11, y: 0.36, place: 'Torre dos Sinos' },
   { stageId: 'c3s5', x: 0.19, y: 0.27, place: 'Catedral Solar' },
+  { stageId: 'c4s1', x: 0.12, y: 0.2, place: 'Estrada do Sal' },
+  { stageId: 'c4s2', x: 0.08, y: 0.12, place: 'Porto de Salgema' },
+  { stageId: 'c4s3', x: 0.15, y: 0.06, place: 'Dique da Maré Baixa' },
 ];
 
 /** Destino ainda não visitado, mostrado no mapa como mistério. */
-export const JOURNEY_HORIZON = { x: 0.08, y: 0.12, place: 'Os outros Faróis' };
+export const JOURNEY_HORIZON = { x: 0.32, y: 0.06, place: 'Os outros Faróis' };

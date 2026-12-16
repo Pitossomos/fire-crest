@@ -69,8 +69,10 @@ export class TitleScene extends Phaser.Scene {
       fontFamily: FONT_TITLE, fontSize: '26px', color: COLORS.text, fontStyle: 'italic',
     }).setOrigin(0.5);
     const chapters = DB.chapterOrder.map((id) => `Cap. ${DB.chapters[id].order} — ${DB.chapters[id].name}`);
-    this.add.text(cx, dy + 226, narrow ? chapters.join('\n') : chapters.join(' · '), {
-      fontFamily: FONT_UI, fontSize: fs(16), color: COLORS.textDim, align: 'center',
+    // Dois capítulos por linha, para a lista caber entre o subtítulo e o menu.
+    const pairs = chapters.flatMap((_, i) => (i % 2 === 0 ? [chapters.slice(i, i + 2).join(' · ')] : []));
+    this.add.text(cx, dy + 226, pairs.join('\n'), {
+      fontFamily: FONT_UI, fontSize: fs(narrow ? 13 : 16), color: COLORS.textDim, align: 'center',
     }).setOrigin(0.5);
 
     // Atalho de desenvolvimento: ?stage=c1s4 abre a fase direto (roster novo, modo Casual).

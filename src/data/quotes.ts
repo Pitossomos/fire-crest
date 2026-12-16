@@ -92,4 +92,13 @@ export const QUOTES: Record<string, BattleQuotes> = {
     death: ['Diz pra Mira... que a dívida... tá perdoada...'],
     retreat: ['Hora de desaparecer. Sou bom nisso.'],
   },
+  iara: {
+    characterId: 'iara',
+    crit: ['Fisgado!', 'A maré não perdoa. Nem eu.'],
+    bossAttack: ['Você afundou meu porto. Agora afunda você.', 'Segura firme, que o arpão volta.'],
+    levelUp: ['Mais forte que a ressaca de inverno!', 'O mar ensina. Eu aprendo.'],
+    lowHp: ['Tô tomando água...'],
+    death: ['Me levem... de volta... pro mar...'],
+    retreat: ['Volto pra Salgema a nado, se precisar.'],
+  },
 };

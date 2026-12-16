@@ -73,6 +73,13 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     bio: 'Conhece cada trilha seca do Pântano de Vessa. Deve dinheiro a metade do vale — inclusive à Mira, com quem dividiu muitas dívidas e algumas fugas.',
     look: { hairStyle: 'swept', skin: '#b07850', eyes: '#3a2a20', outfit: '#5a4a3a', accent: '#3a8a6a', accessories: ['bandana'] },
   },
+  iara: {
+    id: 'iara', hair: '#2f9c9a', name: 'Iara Salmar', title: 'Arpoadora de Salgema', classId: 'harpooner', level: 6,
+    stats: stats(33, 12, 0, 14, 15, 9, 8, 4), growths: stats(70, 45, 0, 50, 55, 40, 20, 15),
+    weaponId: 'harpoon', items: ['potion'],
+    bio: 'Pescadora de Salgema que caça peixe-espada com arpão desde menina. Conhece as marés do dique de cor. Quando a frota da Ordem tomou o porto, foi para as dunas e começou a afundar barcos à noite.',
+    look: { hairStyle: 'braid', skin: '#a8724a', eyes: '#1f6f6e', outfit: '#2f5a6a', trim: '#e9e2cc', accent: '#d8c08a', accessories: ['bandana', 'scar'] },
+  },
   // --- Antagonistas ---
   grull: {
     id: 'grull', villain: true, name: 'Grull', title: 'o Rasga-Cercas', classId: 'bandit', level: 5,
@@ -144,6 +151,13 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     weaponId: 'claws',
     bio: 'Engenheiro real que construiu os aquedutos da Capital. Desceu às cisternas para fechar as comportas da Ordem, e o Cinzento o encontrou primeiro.',
     look: { hairStyle: 'swept', hairColor: '#b8c0c8', skin: '#a7b0b8', eyes: '#d8f0ff', outfit: '#4a5560', beardColor: '#b8c0c8', accessories: ['beard', 'goggles'], hollow: true },
+  },
+  brann: {
+    id: 'brann', villain: true, name: 'Capitão Brann Mordaz', title: 'O Vira-Casaca do Cais', classId: 'corsair', level: 14,
+    stats: stats(52, 19, 0, 12, 11, 5, 14, 5), growths: stats(80, 50, 0, 30, 40, 20, 25, 10),
+    weaponId: 'silver_axe',
+    bio: 'Pescador de Salgema que entregou o porto à frota da Ordem em troca de um chapéu de capitão. Cobra pedágio até das gaivotas.',
+    look: { hairStyle: 'spiky', hairColor: '#6a3a1a', skin: '#b07a50', eyes: '#3a2a1a', outfit: '#3a2430', trim: '#c9a040', beardColor: '#6a3a1a', accessories: ['beard', 'scar', 'bandana'] },
   },
   cassia: {
     id: 'cassia', villain: true, name: 'Madre Cassia', title: 'A Voz dos Sinos', classId: 'inquisitor', level: 11,

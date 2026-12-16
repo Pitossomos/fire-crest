@@ -27,6 +27,8 @@ const FOREST = 0x6c7f45;
 
 /** Rio que desce das montanhas do norte até o mar (coordenadas relativas). */
 const RIVER: [number, number][] = [[0.3, 0.03], [0.48, 0.09], [0.62, 0.21], [0.64, 0.31], [0.79, 0.36], [0.95, 0.39]];
+/** Costa da Baía de Salgema, no canto noroeste (Capítulo 4), de norte a oeste. */
+const BAY: [number, number][] = [[0.2, 0], [0.17, 0.025], [0.13, 0.035], [0.1, 0.05], [0.07, 0.07], [0.05, 0.1], [0.035, 0.14], [0.02, 0.18], [0, 0.2]];
 const FORESTS: [number, number, number][] = [[0.43, 0.17, 0.07], [0.22, 0.38, 0.06], [0.62, 0.72, 0.05], [0.14, 0.76, 0.05], [0.33, 0.27, 0.04]];
 
 /**
@@ -130,6 +132,10 @@ export class JourneyScene extends Phaser.Scene {
     const ms = Math.max(6, Math.min(w, h) * 0.03);
     for (let i = 0; i < 4; i++) mountain(x + (0.06 + i * 0.07 + rand() * 0.02) * w, y + (0.08 + rand() * 0.03) * h, ms);
     for (let i = 0; i < 6; i++) mountain(x + (0.05 + rand() * 0.03) * w, y + (0.2 + i * 0.12) * h, ms * 0.9);
+    // Baía de Salgema, a noroeste (por cima das montanhas da costa).
+    const bay = BAY.map(([bx, by]) => new Phaser.Math.Vector2(x + bx * w, y + by * h));
+    g.fillStyle(SEA, 1).fillPoints([new Phaser.Math.Vector2(x, y), ...bay], true);
+    g.lineStyle(2, INK, 0.7).strokePoints(bay, false);
     // Rio.
     const river = RIVER.map(([rx, ry]) => new Phaser.Math.Vector2(x + rx * w, y + ry * h));
     const curve = new Phaser.Curves.Spline(river);
