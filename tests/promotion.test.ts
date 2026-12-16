@@ -96,7 +96,10 @@ describe('promoção', () => {
       if (cls.tier === 2) expect(cls.promotesTo, cls.id).toHaveLength(2);
       if (cls.tier === 3) expect(cls.promotesTo).toBeUndefined();
     }
-    expect(tier3).toBe(20);
+    // Cada classe tier 2 leva a duas tier 3 (a Arpoadora reaproveita classes mestras existentes).
+    const tier2 = Object.values(DB.classes).filter((c) => c.tier === 2).length;
+    expect(tier3).toBe(2 * tier2);
+    expect(new Set(Object.values(DB.classes).flatMap((c) => (c.tier === 2 ? c.promotesTo ?? [] : []))).size).toBe(20);
   });
 
   it('todo herói tem promoção', () => {

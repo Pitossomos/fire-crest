@@ -211,6 +211,19 @@ const LAYERS: Record<string, readonly string[]> = {
     '.....hsssshd....',
     '......hhhh......',
   ],
+  // Corsário: chapéu de três pontas, tapa-olho e camisa listrada.
+  corsair: [
+    '................',
+    '......kkkk......',
+    '....kkkkkkkk....',
+    '......oooo......',
+    '.....okssso.....',
+    '.....osssso.....',
+    '......osso......',
+    '................',
+    '....odbcbcdo....',
+    '....odcbcbdo....',
+  ],
   // Esvaído: olhos vazios, roupa em farrapos.
   hollow: [
     '................',
@@ -710,6 +723,21 @@ export function drawTerrain(terrainId: string, variant: number, frame = 0): Pixe
       break;
     case 'water':
       water(c, variant, frame);
+      break;
+    case 'sand':
+      c.fill('#d8c08a');
+      for (let i = 0; i < 12; i++) c.set(Math.floor(hash2(i, variant, 2) * N), Math.floor(hash2(variant, i, 6) * N), '#c4a870');
+      for (let i = 0; i < 6; i++) c.set(Math.floor(hash2(i + 5, variant) * N), Math.floor(hash2(variant, i + 3) * N), '#ecd8a8');
+      // Ondulação das dunas.
+      c.rect(2 + (variant % 3), 5, 5, 1, '#c4a870');
+      c.rect(8 - (variant % 2), 11, 6, 1, '#c4a870');
+      break;
+    case 'dock':
+      c.fill('#5b3a1e');
+      for (let y = 0; y < N; y += 4) {
+        c.rect(0, y, N, 3, (y / 4 + variant) % 2 === 0 ? '#a07040' : '#946638');
+        c.set(2 + ((y + variant) % 5) * 2, y + 1, '#7a5030');
+      }
       break;
     case 'swamp':
       c.fill('#4a5a3a');

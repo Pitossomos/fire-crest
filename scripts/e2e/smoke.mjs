@@ -796,6 +796,33 @@ const hardC3 = await page.evaluate(() => ({
 if (hardC3.battle !== 'hard' || hardC3.save !== 'hard') fail(`o Cap. 3 no Difícil deveria gravar a dificuldade: ${JSON.stringify(hardC3)}`);
 await shot('24m-c3s1');
 
+// --- Capítulo 4, parte 1 (#36): começar pelo título, com a recruta de Salgema na Fase 1 ---
+await page.evaluate(() => { localStorage.removeItem('fire-crest-save-v1'); localStorage.removeItem('fire-crest-suspend-v1'); });
+await page.goto(url);
+await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
+await page.waitForTimeout(500);
+await pickIn('Title', 'chapters');
+const c4Ids = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').menu.options.map((o) => o.id));
+if (!c4Ids.includes('ch:c4:casual')) fail(`o título deveria oferecer o Cap. 4: ${c4Ids}`);
+await pickIn('Title', 'ch:c4:casual');
+await pickIn('Title', 'diff:normal');
+await pickIn('Title', 'new:1');
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 8000 }).catch(() => fail('o Cap. 4 deveria abrir a jornada'));
+await page.waitForTimeout(1500);
+await shot('24m2-c4-journey');
+await page.keyboard.press('Enter');
+await until(idle, null, 25000, 'Cap. 4, Fase 1 pronta');
+const c4 = await page.evaluate(() => {
+  const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
+  return {
+    stage: b.stage.id,
+    iara: b.units.find((u) => u.characterId === 'iara')?.faction,
+    corsairs: b.units.filter((u) => u.classDef.id === 'corsair').length,
+  };
+});
+if (c4.stage !== 'c4s1' || c4.iara !== 'player' || c4.corsairs === 0) fail(`Cap. 4 inesperado: ${JSON.stringify(c4)}`);
+await shot('24m3-c4s1');
+
 // --- Capítulo 3, Catedral Solar (#10): trilha do chefe final e tela de encerramento ---
 await page.evaluate(() => { localStorage.removeItem('fire-crest-save-v1'); localStorage.removeItem('fire-crest-suspend-v1'); });
 await page.goto(`${url}/?stage=c3s5&seed=3`);

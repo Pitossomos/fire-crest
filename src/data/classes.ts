@@ -66,6 +66,11 @@ export const CLASSES: Record<string, ClassDef> = {
     id: 'dusk_knight', name: 'Cavaleiro do Ocaso', move: 7, weaponTypes: ['lance'], sprite: 'unit_dusk_knight', movement: 'mounted',
     baseStats: stats(24, 6, 0, 5, 6, 2, 6, 2), growths: stats(75, 45, 0, 35, 35, 15, 30, 15),
   },
+  // --- Capítulo 4: corsários da frota da Ordem ---
+  corsair: {
+    id: 'corsair', name: 'Corsário', move: 5, weaponTypes: ['axe'], sprite: 'unit_corsair',
+    baseStats: stats(24, 6, 0, 4, 6, 2, 4, 1), growths: stats(80, 50, 0, 30, 40, 20, 25, 10),
+  },
   ash_sentinel: {
     id: 'ash_sentinel', name: 'Sentinela Cinzenta', move: 4, weaponTypes: ['axe'], sprite: 'unit_ash_sentinel', movement: 'armored',
     baseStats: stats(30, 8, 0, 3, 1, 0, 12, 0), growths: stats(85, 50, 0, 25, 10, 5, 45, 5),
@@ -118,6 +123,8 @@ for (const c of [
   promoted('lightmage', 'dawnherald', 'Arauto da Aurora', 6, stats(3, 0, 2, 2, 1, 0, 1, 2)),
   promoted('cavalier', 'paladin', 'Paladina', 8, stats(3, 2, 0, 1, 1, 0, 2, 2)),
   promoted('scout', 'shadowblade', 'Lâmina Sombria', 7, stats(2, 2, 0, 2, 2, 1, 1, 1)),
+  // Cap. 4: a Arpoadora de Salgema já chega promovida, na linha do Lanceiro (mais leve e rápida).
+  promoted('lancer', 'harpooner', 'Arpoadora', 6, stats(2, 1, 0, 3, 5, 2, -2, 1)),
 ]) {
   CLASSES[c.id] = c;
 }
@@ -156,6 +163,6 @@ const TREE: Record<string, string[]> = {
   bastion: ['living_wall', 'grand_paladin'], berserker: ['warlady', 'red_fury'],
   sniper: ['hawkeye', 'ranger'], bishop: ['oracle', 'dawn_saint'], archmage: ['flame_lord', 'arcane_sage'],
   dawnherald: ['dawn_blade', 'sun_prophet'], paladin: ['sky_knight', 'sun_valkyrie'],
-  shadowblade: ['assassin', 'wanderer'],
+  shadowblade: ['assassin', 'wanderer'], harpooner: ['grand_paladin', 'living_wall'],
 };
 for (const [from, to] of Object.entries(TREE)) CLASSES[from].promotesTo = to;

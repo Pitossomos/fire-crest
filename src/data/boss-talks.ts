@@ -267,4 +267,25 @@ export const BOSS_TALKS: BossTalk[] = [
       { speakerId: 'hierophant', side: 'right', text: 'Exatamente, alquimista. Todo mundo junto. Sem dor.', mood: 'happy' },
     ],
   },
+  // --- Brann Mordaz (Capítulo 4, Fase 2) ---
+  {
+    bossId: 'brann',
+    lines: [
+      { speakerId: 'brann', side: 'right', text: 'Pedágio do cais, forasteiro. Hoje o preço é a sua vida.', mood: 'happy' },
+    ],
+  },
+  {
+    bossId: 'brann', heroId: 'iara',
+    lines: [
+      { speakerId: 'brann', side: 'right', text: 'Iara Salmar. Eu te ensinei a remar, menina. Abaixa esse arpão.', mood: 'neutral' },
+      { speakerId: 'iara', side: 'left', text: 'Você me ensinou a remar. A Ordem te ensinou a vender gente. Eu fico com a primeira lição.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'brann', heroId: 'sorrel',
+    lines: [
+      { speakerId: 'brann', side: 'right', text: 'O vendedor de sal molhado! Ainda me deve três barris.', mood: 'angry' },
+      { speakerId: 'sorrel', side: 'left', text: 'Devo para a tia da Iara. Para você eu só devo isto aqui.', mood: 'happy' },
+    ],
+  },
 ];

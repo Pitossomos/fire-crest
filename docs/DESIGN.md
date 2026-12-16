@@ -344,7 +344,29 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
   | Cap. 2 (pré-montado) | 8 · 8 · 5 · 1 · 0 | 8 · 8 · 6 · 6 · 6 |
   | Cap. 3 (pré-montado) | 5 · 5 · 5 · 3 · 3 | 7 · 7 · 7 · 7 · 7 |
 
-  `tests/balance.test.ts` trava: toda fase dos Caps. 1 e 2 em pelo menos 6 de 8, toda fase do Cap. 3 em pelo menos 5 de 8, e o Aren nunca cai no turno 1. O Difícil e o NG+ seguem só no relatório: o NG+ fecha o Cap. 1 em 8 de 8 no Normal e no Difícil.
+  `tests/balance.test.ts` trava: toda fase dos Caps. 1 e 2 em pelo menos 6 de 8, toda fase dos Caps. 3 e 4 em pelo menos 5 de 8, e o Aren nunca cai no turno 1. O Difícil e o NG+ seguem só no relatório: o NG+ fecha o Cap. 1 em 8 de 8 no Normal e no Difícil.
+
+## Capítulo 4: a Costa das Marés (parte 1)
+
+Depois da Capital, o time segue para o quarto dos Sete Faróis, o Farol das Marés, numa ilha diante do porto de Salgema. A frota da Ordem, sob a Almirante Teodora Vass (chefe da parte 2), tomou o porto e prendeu os pescadores no dique.
+
+- **Fases:**
+  - c4s1, *A Estrada do Sal*: derrotar todos. Emboscada corsária nas salinas, com botes desembarcando no turno 3. A Iara entra no time no começo da fase, num morro do lado leste.
+  - c4s2, *O Porto de Salgema*: derrotar o Capitão Brann Mordaz, que guarda o píer central. Botes trazem reforços nos turnos 3 e 5.
+  - c4s3, *O Dique da Maré Baixa*: o Aren toma o Portão da Ilha, no alto do dique. O caminho é estreito, entre bancos de areia, e botes desembarcam nos dois flancos nos turnos 2 e 4.
+- **Dados novos:**
+  - **Corsário** (inimigo, machado, mov. 5).
+  - **Arpão**: lança de alcance 1–2, mais fraca que a Lança de Aço.
+  - **Arpoadora** (tier 2, da lanceira, promove para Grão-Paladino ou Muralha Viva).
+  - **Terrenos:** Areia (custo 2; 3 para montados e blindados; esquiva −5) e Cais (custo 1).
+- **Iara Salmar**, a recruta: pescadora de Salgema e neta de Tobias Salmar, que lutou ao lado do Hadric no Farol de Brasalva.
+  - Laços com o Sorrel (a dívida do sal molhado) e com o Hadric (o avô).
+  - Conversas de acampamento em todos os trechos, porque no NG+ ela já vem no time desde o Cap. 1.
+- **Acampamento:** novos trechos c4a e c4b, para todos os heróis. O `campSegment` passa a ir até o Cap. 4.
+- **Jornada:** a Baía de Salgema, desenhada no canto noroeste do pergaminho, com as três fases na costa. "Os outros Faróis" passam para o norte.
+- **Título:** a lista de capítulos sai em duas linhas, com dois capítulos por linha, para caber entre o subtítulo e o menu.
+- **Parte 1 sem continuação:** o Cap. 3 ainda não aponta para o Cap. 4, então o fim do arco e o Novo Jogo+ continuam no fim do Cap. 3. Quem quiser jogar o Cap. 4 escolhe "Começar num capítulo" (time pré-montado com as classes mestras). A parte 2 liga os capítulos e move o fim do arco.
+- **Balanceamento** (8 sementes, Casual, time pré-montado): 8 · 8 · 8, com baixas reais na c4s2. `tests/balance.test.ts` trava cada fase em pelo menos 5 de 8. Na primeira versão do dique, os botes desembarcavam em cais cercados de água e nunca chegavam à luta; a simulação pegou o erro, e os cais agora se ligam ao dique por bancos de areia.
 
 ## Glossário e bestiário
 
@@ -407,6 +429,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C25 | Acabamento: o e2e reprova texto que vaza da tela em qualquer captura (paisagem, celular e retrato); subtítulo da tela de resultado quebra a linha no retrato; PRs com "Closes #n" | ✅ |
 | C26 | Balanceamento dos Caps. 1 a 3: jogador simulado com acampamento, esconderijos e ataque seguro; Seraphine atrás do portão na c1s5; metas de cada fase em `tests/balance.test.ts` | ✅ |
 | C27 | Slots de save: 3 slots (o 1 lê o save antigo), suspensão por slot, último slot lembrado, resumo de cada slot, exportar e importar arquivo | ✅ |
+| C28 | Capítulo 4, parte 1: Estrada do Sal, Porto de Salgema (Capitão Brann Mordaz) e Dique da Maré Baixa; corsários, areia e cais; Iara Salmar, a Arpoadora; acampamento c4a/c4b; Baía de Salgema na jornada; time pré-montado com as classes mestras | ✅ |
 
 ### Desvios do plano original
 
