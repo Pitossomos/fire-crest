@@ -154,6 +154,9 @@ classDiagram
     class mod_core_roster["roster.ts"] {
       <<module>>
     }
+    class mod_core_save_summary["save-summary.ts"] {
+      <<module>>
+    }
     class mod_core_skirmish["skirmish.ts"] {
       <<module>>
     }
@@ -299,6 +302,9 @@ classDiagram
     class mod_render_effects["effects.ts"] {
       <<module>>
     }
+    class mod_render_file_io["file-io.ts"] {
+      <<module>>
+    }
     class ForecastPanel
     class mod_render_impact["impact.ts"] {
       <<module>>
@@ -390,6 +396,12 @@ classDiagram
     class mod_save_save["save.ts"] {
       <<module>>
     }
+    class SlotEntry {
+      <<interface>>
+    }
+    class mod_save_slots["slots.ts"] {
+      <<module>>
+    }
     class mod_save_suspend["suspend.ts"] {
       <<module>>
     }
@@ -446,6 +458,9 @@ classDiagram
       <<interface>>
     }
     class TitleScene
+    class TitleData {
+      <<interface>>
+    }
     class mod_scenes_TitleScene["TitleScene.ts"] {
       <<module>>
     }
@@ -684,6 +699,7 @@ classDiagram
   Selection --> Point : origin
   Selection --> RangeInfo : range
   Selection --> Unit : unit
+  SlotEntry --> SaveData : save
   StageDef "1" *-- "*" CacheDef : caches
   StageDef "1" *-- "*" CharacterDef : recruitOnClear
   StageDef "1" *-- "*" DialogueLine : postDialogue
@@ -1154,6 +1170,11 @@ classDiagram
       <<module>>
       +rosterClassId(entry: RosterEntry, db: GameDatabase) string
       +scaledLevel(level: number, classDef: ClassDef) number
+    }
+    class mod_core_save_summary["save-summary.ts"] {
+      <<module>>
+      +saveTags(save: SaveData, cycle: any) string
+      +saveSummary(save: SaveData, db: GameDatabase) string
     }
     class mod_core_skirmish["skirmish.ts"] {
       <<module>>
@@ -1791,6 +1812,11 @@ classDiagram
       +levelUpPopup(scene: Phaser.Scene, unit: Unit, up: LevelUp) Promise~void~
       +outcomeBanner(scene: Phaser.Scene, text: string, color: number) Phaser.GameObjects.Container
     }
+    class mod_render_file_io["file-io.ts"] {
+      <<module>>
+      +downloadText(fileName: string, text: string) void
+      +pickTextFile(onText: Function, accept: any) void
+    }
     class ForecastPanel {
       -scene: Phaser.Scene
       -container: Phaser.GameObjects.Container
@@ -2156,15 +2182,33 @@ classDiagram
     class mod_save_save["save.ts"] {
       <<module>>
       +defaultStore() KeyValueStore | undefined
-      +loadSave(store: KeyValueStore | undefined) SaveData | undefined
-      +writeSave(data: SaveData, store: KeyValueStore | undefined) boolean
-      +clearSave(store: KeyValueStore | undefined) void
+      +isSlot(n: unknown) n is SlotNumber
+      +saveKeyFor(slot: SlotNumber) string
+      +lastSlot(store: KeyValueStore | undefined) SlotNumber
+      +rememberSlot(slot: SlotNumber, store: KeyValueStore | undefined) void
+      +parseSave(text: string) SaveData | undefined
+      +loadSave(store: KeyValueStore | undefined, slot: SlotNumber) SaveData | undefined
+      +writeSave(data: SaveData, store: KeyValueStore | undefined, slot: SlotNumber) boolean
+      +clearSave(store: KeyValueStore | undefined, slot: SlotNumber) void
+    }
+    class SlotEntry {
+      <<interface>>
+      +slot: SlotNumber
+      +save?: SaveData
+    }
+    class mod_save_slots["slots.ts"] {
+      <<module>>
+      +readSlots(store: KeyValueStore | undefined) SlotEntry[]
+      +deleteSlot(slot: SlotNumber, store: KeyValueStore | undefined) void
+      +exportSave(save: SaveData) string
+      +slotFileName(slot: SlotNumber) string
     }
     class mod_save_suspend["suspend.ts"] {
       <<module>>
-      +loadSuspend(store: KeyValueStore | undefined) SuspendData | undefined
-      +writeSuspend(data: SuspendData, store: KeyValueStore | undefined) void
-      +clearSuspend(store: KeyValueStore | undefined) void
+      +suspendKeyFor(slot: SlotNumber) string
+      +loadSuspend(store: KeyValueStore | undefined, slot: SlotNumber) SuspendData | undefined
+      +writeSuspend(data: SuspendData, store: KeyValueStore | undefined, slot: SlotNumber) void
+      +clearSuspend(store: KeyValueStore | undefined, slot: SlotNumber) void
     }
     class ViewPrefs {
       <<interface>>
@@ -2506,10 +2550,14 @@ classDiagram
     class TitleScene {
       +menu: TextMenu
       +relayout() void
-      +create() void
-      -newGame(mode: GameMode, chapterId: string, difficulty: Difficulty) SaveData
+      +create(data: TitleData) void
+      -newGame(mode: GameMode, chapterId: string, difficulty: Difficulty, slot: SlotNumber) SaveData
       -start(save: SaveData, target: Camp | Journey) void
       -spawnEmber(anywhere: boolean) void
+    }
+    class TitleData {
+      <<interface>>
+      +autoContinue?: boolean
     }
     class mod_scenes_TitleScene["TitleScene.ts"] {
       <<module>>
