@@ -10,6 +10,7 @@ export const CHAPTER_3: ChapterDef = {
   order: 3,
   name: 'A Capital de Solmarch',
   stageIds: [C3_STAGE_1.id, C3_STAGE_2.id, C3_STAGE_3.id, C3_STAGE_4.id, C3_STAGE_5.id],
+  nextChapterId: 'c4',
   ending: 'O Hierofante caiu, e três dos Sete Faróis voltaram a brilhar.',
   // Time para começar o Capítulo 3 direto do título: todos já promovidos.
   premade: [

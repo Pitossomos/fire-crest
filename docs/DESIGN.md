@@ -24,7 +24,7 @@ Relatório da simulação (8 sementes, fases vencidas e turnos médios): `SIM_RE
 
 ### Novo Jogo+
 
-No fim do arco (último capítulo vencido), a tela de encerramento e o título oferecem o **Novo Jogo+** (`newGamePlus` em `src/core/campaign.ts`):
+No fim do arco (último capítulo vencido, hoje o Cap. 4), a tela de encerramento e o título oferecem o **Novo Jogo+** (`newGamePlus` em `src/core/campaign.ts`):
 
 - a jornada recomeça no Cap. 1, Fase 1, e `SaveData.cycle` sobe (1 no NG+1, 2 no NG+2...; saves antigos são a primeira volta);
 - ficam o time (níveis, classes, armas, armaduras, itens), o baú, os laços, o bestiário, as estatísticas, o modo e a dificuldade; no Clássico, os caídos continuam caídos;
@@ -32,7 +32,7 @@ No fim do arco (último capítulo vencido), a tela de encerramento e o título o
 - só é escalado quem tem lugar na fase, como na primeira volta;
 - os inimigos sobem até o **piso** (`enemyFloor` em `src/core/ngplus.ts`): o nível efetivo médio dos heróis escalados (cada promoção conta 5 níveis) **menos 2**, nunca abaixo do nível da fase. Vale para os reforços e para a batalha suspensa, e o Difícil soma por cima. As escaramuças já escalam pelo time e não usam o piso.
 
-O "Continuar" do título mostra "Difícil" e "NG+N" ao lado do modo. Relatório de uma volta de NG+ no Cap. 1 com o time do Cap. 3: `-t NG` no mesmo comando.
+O "Continuar" do título mostra "Difícil" e "NG+N" ao lado do modo. Relatório de uma volta de NG+ no Cap. 1 com o time do Cap. 4: `-t NG` no mesmo comando. Com o time do Cap. 4, o piso fica em 10–11 e o NG+ fecha o Cap. 1 em 8 de 8 sementes no Normal e no Difícil.
 
 ## Classes
 
@@ -346,27 +346,33 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
 
   `tests/balance.test.ts` trava: toda fase dos Caps. 1 e 2 em pelo menos 6 de 8, toda fase dos Caps. 3 e 4 em pelo menos 5 de 8, e o Aren nunca cai no turno 1. O Difícil e o NG+ seguem só no relatório: o NG+ fecha o Cap. 1 em 8 de 8 no Normal e no Difícil.
 
-## Capítulo 4: a Costa das Marés (parte 1)
+## Capítulo 4: a Costa das Marés
 
-Depois da Capital, o time segue para o quarto dos Sete Faróis, o Farol das Marés, numa ilha diante do porto de Salgema. A frota da Ordem, sob a Almirante Teodora Vass (chefe da parte 2), tomou o porto e prendeu os pescadores no dique.
+Depois da Capital, o time segue para o quarto dos Sete Faróis, o Farol das Marés, numa ilha diante do porto de Salgema. A frota da Ordem, sob a Almirante Teodora Vass tomou o porto e prendeu os pescadores no dique.
 
 - **Fases:**
   - c4s1, *A Estrada do Sal*: derrotar todos. Emboscada corsária nas salinas, com botes desembarcando no turno 3. A Iara entra no time no começo da fase, num morro do lado leste.
   - c4s2, *O Porto de Salgema*: derrotar o Capitão Brann Mordaz, que guarda o píer central. Botes trazem reforços nos turnos 3 e 5.
   - c4s3, *O Dique da Maré Baixa*: o Aren toma o Portão da Ilha, no alto do dique. O caminho é estreito, entre bancos de areia, e botes desembarcam nos dois flancos nos turnos 2 e 4.
+  - c4s4, *A Maré Cheia*: resistir 8 turnos na ilha até a maré cobrir o dique. Botes chegam pelos quatro cais, e a Seraphine, que seguia o time desde a Capital (os passos que a Wren ouvia), aparece no turno 3. Desta vez ela cai de vez.
+  - c4s5, *O Farol das Marés*: abordar a nau capitânia pelo píer e derrotar a Almirante Teodora Vass no convés. O Farol acende, e o capítulo e o primeiro arco terminam.
 - **Dados novos:**
   - **Corsário** (inimigo, machado, mov. 5).
   - **Arpão**: lança de alcance 1–2, mais fraca que a Lança de Aço.
   - **Arpoadora** (tier 2, da lanceira, promove para Grão-Paladino ou Muralha Viva).
   - **Terrenos:** Areia (custo 2; 3 para montados e blindados; esquiva −5) e Cais (custo 1).
+  - **Almirante** (classe da chefe, espada e machado) e **Sabre das Marés** (espada de alcance 1–2).
+- **Trilha do chefe:** o `finalBoss` virou `bossTheme` (a trilha que toca nas duas vezes enquanto o chefe vive). A Catedral Solar usa a `final`; o Farol das Marés, a `tide`, uma canção de marujo em ré menor.
+- **Fim do arco:** o Cap. 3 aponta para o Cap. 4 (`nextChapterId`), e o encerramento do arco e o Novo Jogo+ passam para o fim do Cap. 4. No mapa da jornada, um capítulo vencido já aponta para a primeira fase do próximo.
 - **Iara Salmar**, a recruta: pescadora de Salgema e neta de Tobias Salmar, que lutou ao lado do Hadric no Farol de Brasalva.
   - Laços com o Sorrel (a dívida do sal molhado) e com o Hadric (o avô).
   - Conversas de acampamento em todos os trechos, porque no NG+ ela já vem no time desde o Cap. 1.
 - **Acampamento:** novos trechos c4a e c4b, para todos os heróis. O `campSegment` passa a ir até o Cap. 4.
-- **Jornada:** a Baía de Salgema, desenhada no canto noroeste do pergaminho, com as três fases na costa. "Os outros Faróis" passam para o norte.
+- **Jornada:** a Baía de Salgema, desenhada no canto noroeste do pergaminho, com as fases na costa e na ilha. "Os outros Faróis" passam para o norte.
 - **Título:** a lista de capítulos sai em duas linhas, com dois capítulos por linha, para caber entre o subtítulo e o menu.
-- **Parte 1 sem continuação:** o Cap. 3 ainda não aponta para o Cap. 4, então o fim do arco e o Novo Jogo+ continuam no fim do Cap. 3. Quem quiser jogar o Cap. 4 escolhe "Começar num capítulo" (time pré-montado com as classes mestras). A parte 2 liga os capítulos e move o fim do arco.
-- **Balanceamento** (8 sementes, Casual, time pré-montado): 8 · 8 · 8, com baixas reais na c4s2. `tests/balance.test.ts` trava cada fase em pelo menos 5 de 8. Na primeira versão do dique, os botes desembarcavam em cais cercados de água e nunca chegavam à luta; a simulação pegou o erro, e os cais agora se ligam ao dique por bancos de areia.
+- **Balanceamento** (8 sementes, Casual, time pré-montado): 8 · 8 · 8 · 8 · 8, com baixas reais na c4s2 e na c4s5.
+  - A primeira versão da Almirante (FOR 20) vencia em só 5 de 8 e derrubava o Aren em 3. Com FOR 18 e o resto um ponto abaixo, ficou 8 de 8, ainda com 1 a 3 heróis caídos por semente.
+  - A c4s4 ganhou mais botes nas últimas ondas para não ser um passeio. `tests/balance.test.ts` trava cada fase em pelo menos 5 de 8. Na primeira versão do dique, os botes desembarcavam em cais cercados de água e nunca chegavam à luta; a simulação pegou o erro, e os cais agora se ligam ao dique por bancos de areia.
 
 ## Glossário e bestiário
 
@@ -430,6 +436,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C26 | Balanceamento dos Caps. 1 a 3: jogador simulado com acampamento, esconderijos e ataque seguro; Seraphine atrás do portão na c1s5; metas de cada fase em `tests/balance.test.ts` | ✅ |
 | C27 | Slots de save: 3 slots (o 1 lê o save antigo), suspensão por slot, último slot lembrado, resumo de cada slot, exportar e importar arquivo | ✅ |
 | C28 | Capítulo 4, parte 1: Estrada do Sal, Porto de Salgema (Capitão Brann Mordaz) e Dique da Maré Baixa; corsários, areia e cais; Iara Salmar, a Arpoadora; acampamento c4a/c4b; Baía de Salgema na jornada; time pré-montado com as classes mestras | ✅ |
+| C29 | Capítulo 4, parte 2: A Maré Cheia (a volta e a queda da Seraphine) e O Farol das Marés (Almirante Teodora Vass, trilha própria); o Cap. 3 segue para o Cap. 4, e o fim do arco e o Novo Jogo+ vão para o fim do Cap. 4 | ✅ |
 
 ### Desvios do plano original
 

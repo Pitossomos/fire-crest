@@ -77,7 +77,7 @@ export class ResultScene extends Phaser.Scene {
       // Fim da campanha disponível: encerramento do arco logo abaixo do time,
       // sem encostar no menu (que cresce com o Novo Jogo+).
       const rows = Math.ceil(save.roster.length / (CONTENT.width < 700 ? 2 : 4));
-      const end = this.add.text(cx, 0, 'Fim do arco da Capital. Os outros Faróis esperam: obrigado por jogar!', {
+      const end = this.add.text(cx, 0, 'Fim do primeiro arco: quatro dos Sete Faróis brilham. Os outros três esperam: obrigado por jogar!', {
         fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.accent, align: 'center', wordWrap: { width: CONTENT.width - 40 },
       }).setOrigin(0.5, 1);
       end.setY(Math.min(this.rosterTop + rows * 78 + 22 + end.height, menuTop - 4));

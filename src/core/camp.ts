@@ -59,5 +59,7 @@ export function journeyLeg(save: SaveData, db: GameDatabase): JourneyLeg {
   const done = nextId ? path.indexOf(nextId) : chapter ? path.indexOf(chapter.stageIds[chapter.stageIds.length - 1]) + 1 : 0;
   const node = (id: string) => db.journey.find((n) => n.stageId === id);
   const visited = path.slice(0, Math.max(0, done)).map(node).filter((n): n is JourneyNode => !!n);
-  return { visited, from: visited[visited.length - 1], to: nextId ? node(nextId) : undefined };
+  // O destino segue o caminho da campanha: no fim de um capítulo, é a 1ª fase do próximo.
+  const to = path[Math.max(0, done)];
+  return { visited, from: visited[visited.length - 1], to: to ? node(to) : undefined };
 }

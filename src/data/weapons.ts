@@ -27,6 +27,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
   steel_axe:   { id: 'steel_axe',   name: 'Machado de Aço',    type: 'axe',   might: 10, hit: 65, crit: 0, minRange: 1, maxRange: 1, magic: false },
   eclipse_tome: { id: 'eclipse_tome', name: 'Tomo do Eclipse', type: 'dark',  might: 9, hit: 80, crit: 5,  minRange: 1, maxRange: 2, magic: true },
   heal_staff:  { id: 'heal_staff',  name: 'Cajado de Cura',    type: 'staff', might: 0, hit: 100, crit: 0, minRange: 1, maxRange: 1, magic: true, heal: 10 },
+  tide_saber:  { id: 'tide_saber',  name: 'Sabre das Marés',   type: 'sword', might: 12, hit: 85, crit: 10, minRange: 1, maxRange: 2, magic: false },
   harpoon:     { id: 'harpoon',     name: 'Arpão',             type: 'lance', might: 7, hit: 75, crit: 0,  minRange: 1, maxRange: 2, magic: false },
   claws:       { id: 'claws',       name: 'Garras Cinzentas',  type: 'claw',  might: 6, hit: 75, crit: 0,  minRange: 1, maxRange: 1, magic: false },
 };

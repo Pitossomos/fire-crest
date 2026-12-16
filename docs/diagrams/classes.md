@@ -780,7 +780,7 @@ classDiagram
     }
     class mod_core_battle_music["battle-music.ts"] {
       <<module>>
-      +battleTrack(phase: Faction, finalBoss: boolean, bossAlive: boolean) TrackId
+      +battleTrack(phase: Faction, bossTheme: TrackId | undefined, bossAlive: boolean) TrackId
     }
     class BattleState {
       +stage: StageDef
@@ -1518,7 +1518,7 @@ classDiagram
       +recruitOnClear?: Ref~CharacterDef~[]
       +caches?: CacheDef[]
       +timeOfDay?: TimeOfDay
-      +finalBoss?: boolean
+      +bossTheme?: TrackId
     }
     class PremadeMember {
       <<interface>>
