@@ -5,29 +5,37 @@ import { TRACKS } from '../src/data/music';
 
 describe('trilha da batalha', () => {
   it('marcha na vez do jogador, tensa ou de chefe na vez inimiga', () => {
-    expect(battleTrack('player', false, true)).toBe('player');
-    expect(battleTrack('enemy', false, false)).toBe('enemy');
-    expect(battleTrack('enemy', false, true)).toBe('boss');
+    expect(battleTrack('player', undefined, true)).toBe('player');
+    expect(battleTrack('enemy', undefined, false)).toBe('enemy');
+    expect(battleTrack('enemy', undefined, true)).toBe('boss');
   });
 
-  it('chefe final: a trilha dele nas duas vezes, enquanto ele vive', () => {
-    expect(battleTrack('player', true, true)).toBe('final');
-    expect(battleTrack('enemy', true, true)).toBe('final');
-    expect(battleTrack('player', true, false)).toBe('player');
+  it('chefe com trilha própria: ela toca nas duas vezes, enquanto ele vive', () => {
+    expect(battleTrack('player', 'final', true)).toBe('final');
+    expect(battleTrack('enemy', 'final', true)).toBe('final');
+    expect(battleTrack('player', 'final', false)).toBe('player');
+    expect(battleTrack('enemy', 'tide', true)).toBe('tide');
+    expect(battleTrack('enemy', 'tide', false)).toBe('enemy');
     expect(TRACKS.final.loop).toBe(true);
+    expect(TRACKS.tide.loop).toBe(true);
   });
 
-  it('só a Catedral Solar é fase de chefe final', () => {
-    expect(Object.values(DB.stages).filter((s) => s.finalBoss).map((s) => s.id)).toEqual(['c3s5']);
+  it('a Catedral Solar e o Farol das Marés têm a trilha do chefe', () => {
+    const themed = Object.fromEntries(Object.values(DB.stages).filter((s) => s.bossTheme).map((s) => [s.id, s.bossTheme]));
+    expect(themed).toEqual({ c3s5: 'final', c4s5: 'tide' });
     expect(DB.stages.c3s5.objective).toMatchObject({ kind: 'boss', targetId: 'hierophant' });
+    expect(DB.stages.c4s5.objective).toMatchObject({ kind: 'boss', targetId: 'teodora' });
   });
 });
 
 describe('fim de capítulo', () => {
-  it('todo capítulo tem um texto de encerramento, e o Cap. 3 fecha a campanha por enquanto', () => {
+  it('todo capítulo tem um texto de encerramento, e o Cap. 4 fecha o arco', () => {
     for (const id of DB.chapterOrder) expect(DB.chapters[id].ending, id).toBeTruthy();
-    expect(DB.chapters.c3.nextChapterId).toBeUndefined();
-    const last = DB.stages.c3s5.postDialogue;
-    expect(last[last.length - 1].text).toContain('Fim do Capítulo 3');
+    expect(DB.chapters.c3.nextChapterId).toBe('c4');
+    expect(DB.chapters.c4.nextChapterId).toBeUndefined();
+    for (const [stage, n] of [['c3s5', 3], ['c4s5', 4]] as const) {
+      const last = DB.stages[stage].postDialogue;
+      expect(last[last.length - 1].text, stage).toContain(`Fim do Capítulo ${n}`);
+    }
   });
 });

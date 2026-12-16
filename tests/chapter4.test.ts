@@ -1,22 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { BattleState } from '../src/core/battle-state';
 import { campSegment, campTalk } from '../src/core/camp';
-import { buildStageUnits, newCampaignAt } from '../src/core/campaign';
+import { buildStageUnits, canNewGamePlus, newCampaignAt, startNextChapter } from '../src/core/campaign';
 import { DB } from '../src/data';
 import { DEFAULT_LEGEND } from '../src/data/terrain';
 import type { CampSegment } from '../src/data/types';
 import { drawTerrain } from '../src/render/art';
 
-const C4 = ['c4s1', 'c4s2', 'c4s3'];
+const C4 = ['c4s1', 'c4s2', 'c4s3', 'c4s4', 'c4s5'];
 
-describe('Capítulo 4, parte 1 — A Costa das Marés', () => {
-  it('vem depois do Cap. 3, com as fases 1 a 3 em ordem', () => {
+describe('Capítulo 4 — A Costa das Marés', () => {
+  it('vem depois do Cap. 3, com as cinco fases em ordem', () => {
     expect(DB.chapterOrder).toEqual(['c1', 'c2', 'c3', 'c4']);
     const ch = DB.chapters.c4;
     expect(ch.name).toBe('A Costa das Marés');
     expect(ch.order).toBe(4);
     expect(ch.stageIds).toEqual(C4);
-    expect(C4.map((id) => DB.stages[id].order)).toEqual([1, 2, 3]);
+    expect(C4.map((id) => DB.stages[id].order)).toEqual([1, 2, 3, 4, 5]);
+    expect(DB.chapters.c3.nextChapterId).toBe('c4');
     for (const id of C4) expect(DB.stages[id].chapterId).toBe('c4');
   });
 
@@ -91,5 +92,43 @@ describe('Capítulo 4, parte 1 — A Costa das Marés', () => {
       expect(state.unitsOf('player').length, id).toBeGreaterThanOrEqual(8);
       expect(state.unitsOf('enemy').length, id).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('Capítulo 4, parte 2 — a Almirante e o Farol das Marés', () => {
+  it('a Almirante Teodora Vass é a chefe da Fase 5, com classe e arma próprias', () => {
+    const t = DB.characters.teodora;
+    expect(t?.villain).toBe(true);
+    expect(t.look).toBeDefined();
+    expect(t.classId).toBe('admiral');
+    const cls = DB.classes.admiral;
+    expect(cls.weaponTypes).toContain('sword');
+    const saber = DB.weapons[t.weaponId];
+    expect(saber.id).toBe('tide_saber');
+    expect(saber.type).toBe('sword');
+    expect([saber.minRange, saber.maxRange]).toEqual([1, 2]);
+    const s5 = DB.stages.c4s5;
+    expect(s5.objective).toMatchObject({ kind: 'boss', targetId: 'teodora' });
+    expect(s5.units.find((u) => u.characterId === 'teodora')?.boss).toBe(true);
+    expect(s5.bossTheme).toBe('tide');
+  });
+
+  it('a Almirante tem falas de chefe, também com a Iara', () => {
+    expect(DB.bossTalks.some((t) => t.bossId === 'teodora' && !t.heroId)).toBe(true);
+    expect(DB.bossTalks.some((t) => t.bossId === 'teodora' && t.heroId === 'iara')).toBe(true);
+  });
+
+  it('a Fase 4 é de sobrevivência, e a Seraphine volta (sem ser o objetivo)', () => {
+    const s4 = DB.stages.c4s4;
+    expect(s4.objective.kind).toBe('survive');
+    const all = [...s4.units, ...s4.events.flatMap((e) => e.spawns)];
+    expect(all.some((u) => u.characterId === 'seraphine' && u.faction === 'enemy')).toBe(true);
+  });
+
+  it('o fim do Cap. 4 fecha o arco e oferece o Novo Jogo+', () => {
+    const save = newCampaignAt('casual', 'c4', DB);
+    expect(canNewGamePlus({ ...save, nextStageIndex: 5 }, DB)).toBe(true);
+    expect(canNewGamePlus({ ...save, chapterId: 'c3', nextStageIndex: 5 }, DB)).toBe(false);
+    expect(startNextChapter({ ...newCampaignAt('casual', 'c3', DB), nextStageIndex: 5 }, DB)?.chapterId).toBe('c4');
   });
 });

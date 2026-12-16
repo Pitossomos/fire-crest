@@ -22,12 +22,12 @@ describe('capítulos', () => {
     expect(DB.chapterOrder).toEqual(['c1', 'c2', 'c3', 'c4']);
     expect(DB.chapters.c1.nextChapterId).toBe('c2');
     expect(DB.chapters.c2.nextChapterId).toBe('c3');
-    // Cap. 4, parte 1 (#36): só as fases 1 a 3, e o Cap. 3 ainda não segue para ele
-    // (o fim do arco e o Novo Jogo+ continuam no fim do Cap. 3 até a parte 2, #37).
-    expect(DB.chapters.c3.nextChapterId).toBeUndefined();
+    expect(DB.chapters.c3.nextChapterId).toBe('c4');
+    // O Cap. 4 fecha o arco: depois dele vem o Novo Jogo+.
+    expect(DB.chapters.c4.nextChapterId).toBeUndefined();
     for (const id of DB.chapterOrder) {
       const ch = DB.chapters[id];
-      expect(ch.stageIds, id).toHaveLength(id === 'c4' ? 3 : 5);
+      expect(ch.stageIds, id).toHaveLength(5);
       for (const sid of ch.stageIds) expect(DB.stages[sid]?.chapterId, sid).toBe(id);
       for (const m of ch.premade ?? []) expect(DB.characters[m.characterId], m.characterId).toBeDefined();
     }
