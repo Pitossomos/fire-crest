@@ -1,44 +1,55 @@
 import { describe, expect, it } from 'vitest';
 import { BattleState } from '../src/core/battle-state';
-import { applyVictory, buildStageUnits, newCampaign } from '../src/core/campaign';
+import { applyVictory, buildStageUnits, newCampaign, newCampaignAt } from '../src/core/campaign';
 import { DB } from '../src/data';
 import { CHAPTER_1_STAGES } from '../src/data/chapter1';
-import { simulate, type SimResult } from './simulate';
+import { CHAPTER_2_STAGES } from '../src/data/chapter2';
+import { CHAPTER_3_STAGES } from '../src/data/chapter3';
+import type { SaveData, StageDef } from '../src/data/types';
+import { campStep, simulate, type SimResult } from './simulate';
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 interface StageRun { stage: string; result: SimResult['result']; turn: number; lordDiedTurn1: boolean }
 
-/** Joga o Capítulo 1 inteiro com o jogador simulado (modo Casual), parando na primeira derrota. */
-function playChapter1(seed: number): StageRun[] {
-  let save = newCampaign('casual');
+/**
+ * Joga um capítulo inteiro com o jogador simulado (modo Casual), parando na
+ * primeira derrota. Entre as fases, o acampamento simples do `campStep`.
+ */
+function playChapter(stages: StageDef[], fresh: () => SaveData, seed: number): StageRun[] {
+  let save = fresh();
   const runs: StageRun[] = [];
-  for (const stage of CHAPTER_1_STAGES) {
+  for (const stage of stages) {
     const state = new BattleState(stage, DB, { seed, units: buildStageUnits(stage, save, DB) });
     const r = simulate(state);
     const lord = state.units.find((u) => u.isLord);
     runs.push({ stage: stage.id, result: r.result, turn: r.turn, lordDiedTurn1: r.result === 'defeat' && r.turn === 1 && !lord?.isAlive() });
     if (r.result !== 'victory') break;
-    save = applyVictory(save, r.state);
+    save = campStep(applyVictory(save, r.state), DB);
   }
   return runs;
 }
 
-describe('balanceamento do Capítulo 1 (jogador simulado)', () => {
-  const all = SEEDS.map(playChapter1);
-  const runsOf = (id: string) => all.map((runs) => runs.find((r) => r.stage === id));
+/** Metas por capítulo: vitórias mínimas (de 8 sementes) em cada fase. */
+const CHAPTERS: Array<[string, StageDef[], () => SaveData, number]> = [
+  ['Capítulo 1', CHAPTER_1_STAGES, () => newCampaign('casual'), 6],
+  ['Capítulo 2 (time pré-montado)', CHAPTER_2_STAGES, () => newCampaignAt('casual', 'c2', DB), 6],
+  ['Capítulo 3 (time pré-montado)', CHAPTER_3_STAGES, () => newCampaignAt('casual', 'c3', DB), 5],
+];
 
-  it('Fase 4 (Cinzaforte): vitória em pelo menos 6 de 8 sementes', () => {
-    const wins = runsOf('c1s4').filter((r) => r?.result === 'victory').length;
-    expect(wins).toBeGreaterThanOrEqual(6);
-  });
+for (const [label, stages, fresh, minWins] of CHAPTERS) {
+  describe(`balanceamento do ${label} (jogador simulado)`, () => {
+    const all = SEEDS.map((seed) => playChapter(stages, fresh, seed));
+    const wins = (id: string) => all.filter((runs) => runs.find((r) => r.stage === id)?.result === 'victory').length;
 
-  it('o Aren nunca cai no turno 1', () => {
-    expect(all.flat().filter((r) => r.lordDiedTurn1).map((r) => r.stage)).toEqual([]);
-  });
+    for (const stage of stages) {
+      it(`${stage.id} (${stage.name}): vitória em pelo menos ${minWins} de 8 sementes`, () => {
+        expect(wins(stage.id)).toBeGreaterThanOrEqual(minWins);
+      });
+    }
 
-  it('Fase 2 (Thornmere): sem estouro de tempo em pelo menos 7 de 8 sementes', () => {
-    const timeouts = runsOf('c1s2').filter((r) => r?.result === 'timeout').length;
-    expect(timeouts).toBeLessThanOrEqual(1);
+    it('o Aren nunca cai no turno 1', () => {
+      expect(all.flat().filter((r) => r.lordDiedTurn1).map((r) => r.stage)).toEqual([]);
+    });
   });
-});
+}

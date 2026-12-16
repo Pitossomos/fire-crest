@@ -1,13 +1,17 @@
 import { planAction } from '../src/core/ai';
 import { actionOrder } from '../src/core/ai';
 import { BattleState } from '../src/core/battle-state';
+import { canPromote, promote, promotionOptions } from '../src/core/campaign';
 import { forecast } from '../src/core/combat';
 import { threatAt } from '../src/core/danger';
 import { EventEngine, activeEvents } from '../src/core/events';
 import { type Point, pointKey, samePoint } from '../src/core/grid';
 import { evaluate } from '../src/core/objectives';
 import { distanceField } from '../src/core/pathfinding';
+import { canEquip, canEquipArmor, equipArmor, equipWeapon } from '../src/core/party';
 import type { Unit } from '../src/core/unit';
+import type { GameDatabase } from '../src/data';
+import type { SaveData } from '../src/data/types';
 
 /** Joga como o "jogador" de forma simples: lorde cauteloso, curandeira cura, poções quando fraco. */
 function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
@@ -163,4 +167,31 @@ export function simulate(s: BattleState, maxTurns = 25): SimResult {
     if (r !== 'ongoing') return { result: r, turn: s.turn, state: s };
     if (s.turn > maxTurns) return { result: 'timeout', turn: s.turn, state: s };
   }
+}
+
+/**
+ * O acampamento entre as fases, como um jogador simples faria: promove quem
+ * pode (primeiro caminho), troca a arma pela mais forte do baú que a classe
+ * usa e veste as armaduras do baú em quem ainda não tem.
+ */
+export function campStep(save: SaveData, db: GameDatabase): SaveData {
+  let next = save;
+  for (const r of next.roster) {
+    if (canPromote(r, db)) next = promote(next, r.characterId, db, promotionOptions(r, db)[0]);
+  }
+  const might = (id: string) => (db.weapons[id].type === 'staff' ? -1 : db.weapons[id].might);
+  for (const r of next.roster.filter((x) => x.alive)) {
+    const cur = next.roster.find((x) => x.characterId === r.characterId)!;
+    if (db.weapons[cur.weaponId].type === 'staff') continue;
+    let best = -1;
+    next.convoy.weapons.forEach((w, i) => {
+      if (canEquip(next, r.characterId, w, db) && might(w) > might(best < 0 ? cur.weaponId : next.convoy.weapons[best])) best = i;
+    });
+    if (best >= 0) next = equipWeapon(next, r.characterId, best, db);
+  }
+  for (const r of next.roster.filter((x) => x.alive && !x.armorId)) {
+    const i = next.convoy.armors.findIndex((a) => canEquipArmor(next, r.characterId, a, db));
+    if (i >= 0) next = equipArmor(next, r.characterId, i, db);
+  }
+  return next;
 }

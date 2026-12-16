@@ -4,40 +4,40 @@ import { applyVictory, buildStageUnits, newCampaign, newCampaignAt, newGamePlus 
 import { enemyFloor } from '../src/core/ngplus';
 import { DB } from '../src/data';
 import { CHAPTER_1_STAGES } from '../src/data/chapter1';
+import { CHAPTER_2_STAGES } from '../src/data/chapter2';
 import { CHAPTER_3_STAGES } from '../src/data/chapter3';
 import type { Difficulty, SaveData, StageDef } from '../src/data/types';
-import { simulate } from './simulate';
+import { campStep, simulate } from './simulate';
 
-it.skipIf(!process.env.SIM_REPORT)('relatório detalhado', () => {
+/** Relatório fase a fase de um capítulo (8 sementes, parando na primeira derrota). */
+function chapterReport(stages: StageDef[], fresh: () => SaveData): void {
   for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
-    let save = newCampaign('casual');
-    for (const stage of CHAPTER_1_STAGES) {
+    let save = fresh();
+    for (const stage of stages) {
       const state = new BattleState(stage, DB, { seed, units: buildStageUnits(stage, save, DB) });
       const r = simulate(state);
       const dead = state.units.filter((u) => !u.isAlive() && u.faction !== 'enemy').map((u) => u.name.split(' ')[0]);
       const foes = state.unitsOf('enemy').length;
       console.log(`seed ${seed} ${stage.id}: ${r.result} t${r.turn} mortos=[${dead}] inimigos vivos=${foes} party=${state.unitsOf('player').map((u) => `${u.name.split(' ')[0]}:${u.level}(${u.hp}/${u.maxHp})`).join(' ')}`);
       if (r.result !== 'victory') break;
-      save = applyVictory(save, r.state);
+      save = campStep(applyVictory(save, r.state), DB);
     }
   }
+}
+
+it.skipIf(!process.env.SIM_REPORT)('relatório detalhado', () => {
+  chapterReport(CHAPTER_1_STAGES, () => newCampaign('casual'));
+});
+
+it.skipIf(!process.env.SIM_REPORT)('relatório do Capítulo 2 (time pré-montado)', () => {
+  chapterReport(CHAPTER_2_STAGES, () => newCampaignAt('casual', 'c2', DB));
 });
 
 it.skipIf(!process.env.SIM_REPORT)('relatório do Capítulo 3 (time pré-montado)', () => {
-  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
-    let save = newCampaignAt('casual', 'c3', DB);
-    for (const stage of CHAPTER_3_STAGES) {
-      const state = new BattleState(stage, DB, { seed, units: buildStageUnits(stage, save, DB) });
-      const r = simulate(state);
-      const dead = state.units.filter((u) => !u.isAlive() && u.faction !== 'enemy').map((u) => u.name.split(' ')[0]);
-      console.log(`seed ${seed} ${stage.id}: ${r.result} t${r.turn} mortos=[${dead}] inimigos vivos=${state.unitsOf('enemy').length}`);
-      if (r.result !== 'victory') break;
-      save = applyVictory(save, r.state);
-    }
-  }
+  chapterReport(CHAPTER_3_STAGES, () => newCampaignAt('casual', 'c3', DB));
 });
 
-/** Normal × Difícil no mesmo time e sementes: só relatório, sem meta (o balanceamento é outra rodada). */
+/** Normal × Difícil no mesmo time e sementes: só relatório, sem meta. */
 it.skipIf(!process.env.SIM_REPORT)('relatório Normal × Difícil (Cap. 1 e Cap. 3)', () => {
   const runs: Array<[string, () => SaveData, StageDef[]]> = [
     ['Cap. 1', () => newCampaign('casual'), CHAPTER_1_STAGES],
@@ -55,7 +55,7 @@ it.skipIf(!process.env.SIM_REPORT)('relatório Normal × Difícil (Cap. 1 e Cap.
           if (r.result !== 'victory') break;
           cleared[stage.id] = (cleared[stage.id] ?? 0) + 1;
           (turns[stage.id] ??= []).push(r.turn);
-          save = applyVictory(save, r.state);
+          save = campStep(applyVictory(save, r.state), DB);
         }
       }
       const line = stages.map((s) => {
@@ -83,7 +83,7 @@ it.skipIf(!process.env.SIM_REPORT)('relatório NG+ (Cap. 1 com o time do Cap. 3)
         const r = simulate(state);
         row.push(`${stage.id}:${r.result === 'victory' ? 'V' : 'D'} t${r.turn} piso ${floor}`);
         if (r.result !== 'victory') break;
-        save = applyVictory(save, r.state);
+        save = campStep(applyVictory(save, r.state), DB);
       }
       lines.push(`seed ${seed}: ${row.join(' · ')}`);
     }
