@@ -2455,6 +2455,7 @@ classDiagram
     class ResultScene {
       +menu: TextMenu
       -lastData: ResultData
+      -rosterTop: number
       +relayout() void
       +create(data: ResultData) void
       -go(target: Function) void

@@ -23,6 +23,8 @@ export class ResultScene extends Phaser.Scene {
   }
 
   private lastData?: ResultData;
+  /** Topo dos cartões do time: desce quando o subtítulo quebra em mais linhas (retrato). */
+  private rosterTop = 112;
 
   /** Troca de orientação: redesenha a tela no tamanho novo (sem repetir o som). */
   relayout(): void {
@@ -44,14 +46,19 @@ export class ResultScene extends Phaser.Scene {
       fontFamily: FONT_TITLE, fontSize: '38px', color: victory ? '#ffb347' : '#c8a2a2', fontStyle: 'bold',
     }).setOrigin(0.5);
     const subtitle = chapterDone ? `${chapter.name} — ${chapter.ending ?? 'mais um Farol voltou a arder.'}` : data.stageName;
-    this.add.text(cx, 72, subtitle, {
-      fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.textDim,
-    }).setOrigin(0.5);
+    // O subtítulo quebra a linha na largura da tela; o que vem embaixo desce junto.
+    const sub = this.add.text(cx, 62, subtitle, {
+      fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.textDim, align: 'center', wordWrap: { width: CONTENT.width - 32 },
+    }).setOrigin(0.5, 0);
+    const below = Math.round(sub.y + sub.height);
     // A mensagem da tela do time tem prioridade; sem ela, o destaque da fase.
     const note = data.message ?? (victory ? data.highlight : undefined);
     if (note) {
-      this.add.text(cx, 96, note, { fontFamily: FONT_UI, fontSize: fs(15), color: data.message ? '#7CFC9A' : COLORS.accent }).setOrigin(0.5);
+      this.add.text(cx, below + 14, note, {
+        fontFamily: FONT_UI, fontSize: fs(15), color: data.message ? '#7CFC9A' : COLORS.accent, align: 'center', wordWrap: { width: CONTENT.width - 32 },
+      }).setOrigin(0.5);
     }
+    this.rosterTop = Math.max(112, below + (note ? 34 : 12));
 
     if (victory) {
       this.drawRoster(save);
@@ -73,7 +80,7 @@ export class ResultScene extends Phaser.Scene {
       const end = this.add.text(cx, 0, 'Fim do arco da Capital. Os outros Faróis esperam: obrigado por jogar!', {
         fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.accent, align: 'center', wordWrap: { width: CONTENT.width - 40 },
       }).setOrigin(0.5, 1);
-      end.setY(Math.min(112 + rows * 78 + 22 + end.height, menuTop - 4));
+      end.setY(Math.min(this.rosterTop + rows * 78 + 22 + end.height, menuTop - 4));
     }
   }
 
@@ -146,7 +153,7 @@ export class ResultScene extends Phaser.Scene {
     const cardW = Math.min(222, Math.floor((CONTENT.width - 32 - (cols - 1) * 10) / cols));
     const cardH = 70;
     if (save.roster.some((r) => canPromote(r, DB))) {
-      this.add.text(CONTENT.x + CONTENT.width - 16, 112 + rows * 78, 'Borda verde: pronto para promover (nível 5+) · ★ avançada · ★★ mestra', {
+      this.add.text(CONTENT.x + CONTENT.width - 16, this.rosterTop + rows * 78, 'Borda verde: pronto para promover (nível 5+) · ★ avançada · ★★ mestra', {
         fontFamily: FONT_UI, fontSize: '11px', color: '#7CFC9A',
       }).setOrigin(1, 0);
     }
@@ -154,17 +161,18 @@ export class ResultScene extends Phaser.Scene {
       const ch = DB.characters[r.characterId];
       const cls = DB.classes[rosterClassId(r, DB)];
       const x = CONTENT.x + 16 + (i % cols) * (cardW + 10);
-      const y = 112 + Math.floor(i / cols) * (cardH + 8);
+      const y = this.rosterTop + Math.floor(i / cols) * (cardH + 8);
       const ready = canPromote(r, DB);
       this.add.rectangle(x, y, cardW, cardH, COLORS.panel, 1).setOrigin(0)
         .setStrokeStyle(2, !r.alive ? 0x4a2a2a : ready ? 0x7cfc9a : COLORS.panelBorder);
       const star = (cls.tier ?? 1) > 2 ? ' ★★' : (cls.tier ?? 1) > 1 ? ' ★' : '';
-      this.add.text(x + 8, y + 6, `${ch.name}${star}`, { fontFamily: FONT_UI, fontSize: '13px', color: r.alive ? COLORS.accent : '#8a6a6a' });
+      this.add.text(x + 8, y + 5, `${ch.name}${star}`, { fontFamily: FONT_UI, fontSize: '13px', color: r.alive ? COLORS.accent : '#8a6a6a' });
       const s = r.stats;
       const lines = r.alive
         ? [`${cls.name}  Nv ${r.level}`, `HP ${s.hp} FOR ${s.str} MAG ${s.mag} HAB ${s.skl}`, `VEL ${s.spd} SOR ${s.lck} DEF ${s.def} RES ${s.res}`]
         : ['Caiu em batalha.', 'Sua chama não será esquecida.'];
-      this.add.text(x + 8, y + 24, lines.join('\n'), { fontFamily: FONT_UI, fontSize: '11px', color: COLORS.text, lineSpacing: 3 });
+      // Três linhas de 11px cabem nos 70px do cartão sem encostar na borda de baixo.
+      this.add.text(x + 8, y + 22, lines.join('\n'), { fontFamily: FONT_UI, fontSize: '11px', color: COLORS.text, lineSpacing: 1 });
     });
   }
 }

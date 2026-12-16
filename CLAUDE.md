@@ -17,7 +17,7 @@ RPG tático (TypeScript + Phaser 3 + Vite). Os textos do jogo e a documentação
 
 Cada melhoria segue: **plano aprovado → issue → testes → código → testes → PR → code review automatizado → aprovação**.
 
-- Uma issue por melhoria, com critérios de aceite. Um branch `claude/issue-<n>-<slug>` e um PR para o `main`, com "Fecha #n" (template em `.github/pull_request_template.md`).
+- Uma issue por melhoria, com critérios de aceite. Um branch `claude/issue-<n>-<slug>` e um PR para o `main`, com "Closes #n" (template em `.github/pull_request_template.md`). A palavra-chave fica em inglês porque o GitHub só fecha a issue no merge com `Closes`, `Fixes` ou `Resolves`; "Fecha #n" não fecha nada.
 - Os testes novos vêm num commit anterior ao código.
 - O workflow `.github/workflows/claude-review.yml` revisa cada PR. Os achados são corrigidos com novos commits.
 - Quem aprova e faz o merge é o dono do repositório.
