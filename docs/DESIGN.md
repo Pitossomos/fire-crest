@@ -380,6 +380,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C22 | Registro de apoios: aba Apoios na consulta, para reler as conversas de laço já vistas | ✅ |
 | C23 | Dificuldade Difícil: inimigos comuns +2 níveis e caçando o time, chefes +1, escolhida no título | ✅ |
 | C24 | Novo Jogo+: o time recomeça o Cap. 1, recrutas já no time entram como heróis, inimigos no nível do time − 2 | ✅ |
+| C25 | Acabamento: o e2e reprova texto que vaza da tela em qualquer captura (paisagem, celular e retrato); subtítulo da tela de resultado quebra a linha no retrato; PRs com "Closes #n" | ✅ |
 
 ### Desvios do plano original
 
