@@ -320,7 +320,24 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
   - avança com o lorde rumo ao objetivo quando só sobram inimigos parados (o chefe no trono), e só por tiles seguros;
   - recruta pelas conversas, como o jogador faria (Lys na Fase 2).
   - Resultado (8 sementes, Casual): a Fase 4 foi de 0 para 6 vitórias, sem lorde morto no turno 1, e a Fase 2 foi de 2 para 1 estouro de tempo. As fases não mudaram. `tests/balance.test.ts` trava essas metas.
-  - Pendente: a Fase 5 ainda estoura o tempo na maioria das sementes.
+  - Pendente na época: a Fase 5 ainda estourava o tempo na maioria das sementes (resolvido no C26).
+- **Caps. 1 a 3 com metas travadas (C26).** O diagnóstico mostrou de novo que a maior parte da culpa era do simulador. Ele passou a jogar mais perto de um humano:
+  - **Acampamento entre as fases** (`campStep` em `tests/simulate.ts`): promove quem pode, troca a arma pela mais forte do baú que a classe usa e veste as armaduras do baú. Antes, o time chegava ao fim do Cap. 2 com armas de ferro e sem promoção, e o Arquidiácono Malachar (DEF 9 / RES 13 numa fortaleza) levava no máximo 6 de dano por golpe.
+  - **Esconderijos:** se dá para chegar a um ainda fechado sem risco de morrer, a unidade vai lá e investiga.
+  - **Melhor ataque seguro:** quem não é o lorde escolhe, entre todos os tiles e alvos ao alcance, o ataque que não é suicida (derrubar > dano esperado > menos contra-ataque), em vez de só seguir o plano da IA inimiga.
+  - **Quando só sobram inimigos parados ou de guarda,** o time avança rumo ao objetivo por tiles que não matam, em vez de esperar para sempre. Ao tomar um tile, o lorde não encosta em inimigos (o tile ao lado do chefe é de quem vai atacá-lo) e os outros deixam livre o tile a tomar.
+  - O lorde só espera por inimigos `aggressive`; os de guarda (`guard`) nunca vêm até o grupo.
+  - A curandeira cura o mais ferido que ela alcança, sem ficar presa a quem está longe.
+- **Um ajuste de dados:** na Fase 5 do Cap. 1, a Seraphine fica atrás do portão (12,4), não em cima dele. O portão (DEF +3, esquiva +30, cura 10%) na única entrada da sala deixava a chefe quase intocável; agora ele é o tile de quem ataca. Baixar o portão para todos piorava a c2s4, por isso a mudança ficou só nessa fase.
+- **Resultado** (8 sementes, Casual, vitórias por fase):
+
+  | | Antes | Depois |
+  |---|---|---|
+  | Cap. 1 | 8 · 7 · 7 · 6 · 0 | 8 · 8 · 8 · 8 · 7 |
+  | Cap. 2 (pré-montado) | 8 · 8 · 5 · 1 · 0 | 8 · 8 · 6 · 6 · 6 |
+  | Cap. 3 (pré-montado) | 5 · 5 · 5 · 3 · 3 | 7 · 7 · 7 · 7 · 7 |
+
+  `tests/balance.test.ts` trava: toda fase dos Caps. 1 e 2 em pelo menos 6 de 8, toda fase do Cap. 3 em pelo menos 5 de 8, e o Aren nunca cai no turno 1. O Difícil e o NG+ seguem só no relatório: o NG+ fecha o Cap. 1 em 8 de 8 no Normal e no Difícil.
 
 ## Glossário e bestiário
 
@@ -381,6 +398,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C23 | Dificuldade Difícil: inimigos comuns +2 níveis e caçando o time, chefes +1, escolhida no título | ✅ |
 | C24 | Novo Jogo+: o time recomeça o Cap. 1, recrutas já no time entram como heróis, inimigos no nível do time − 2 | ✅ |
 | C25 | Acabamento: o e2e reprova texto que vaza da tela em qualquer captura (paisagem, celular e retrato); subtítulo da tela de resultado quebra a linha no retrato; PRs com "Closes #n" | ✅ |
+| C26 | Balanceamento dos Caps. 1 a 3: jogador simulado com acampamento, esconderijos e ataque seguro; Seraphine atrás do portão na c1s5; metas de cada fase em `tests/balance.test.ts` | ✅ |
 
 ### Desvios do plano original
 

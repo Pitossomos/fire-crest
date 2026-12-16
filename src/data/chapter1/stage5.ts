@@ -33,7 +33,9 @@ export const STAGE_5: StageDef = {
     { characterId: 'wren', faction: 'player', x: 0, y: 4 },
     { characterId: 'lys', faction: 'player', x: 0, y: 5 },
     { characterId: 'corvin', faction: 'player', x: 1, y: 5 },
-    { characterId: 'seraphine', faction: 'enemy', x: 11, y: 4, ai: 'stationary', boss: true },
+    // Atrás do portão, não em cima dele: o portão (DEF +3, esquiva +30) é o tile
+    // de quem ataca, não um bônus a mais para a chefe na única entrada.
+    { characterId: 'seraphine', faction: 'enemy', x: 12, y: 4, ai: 'stationary', boss: true },
     { classId: 'dusk_monk', weaponId: 'sleep_psalm', faction: 'enemy', x: 12, y: 3, level: 5, ai: 'stationary' },
     { classId: 'dusk_monk', weaponId: 'sleep_psalm', faction: 'enemy', x: 12, y: 5, level: 5, ai: 'stationary' },
     { classId: 'lancer', weaponId: 'iron_lance', faction: 'enemy', x: 9, y: 4, level: 5, ai: 'guard' },
