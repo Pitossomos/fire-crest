@@ -40,7 +40,7 @@ describe('dados de laços, acampamento e jornada', () => {
 
   it('todo herói tem conversa de acampamento em todos os trechos', () => {
     for (const id of HEROES) {
-      for (const seg of ['c1a', 'c1b', 'c2a', 'c2b', 'c3a', 'c3b', 'c4a', 'c4b', 'c5a', 'c5b', 'c6a', 'c6b'] as CampSegment[]) {
+      for (const seg of ['c1a', 'c1b', 'c2a', 'c2b', 'c3a', 'c3b', 'c4a', 'c4b', 'c5a', 'c5b', 'c6a', 'c6b', 'c7a', 'c7b'] as CampSegment[]) {
         const talk = campTalk(DB, id, seg);
         expect(talk, `${id}/${seg}`).toBeDefined();
         expect(talk!.lines.length).toBeGreaterThan(0);
