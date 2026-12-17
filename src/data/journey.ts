@@ -35,7 +35,9 @@ export const JOURNEY: JourneyNode[] = [
   { stageId: 'c6s1', x: 0.45, y: 0.05, place: 'Entrada do Vale' },
   { stageId: 'c6s2', x: 0.53, y: 0.09, place: 'Aldeia dos Esvaídos' },
   { stageId: 'c6s3', x: 0.58, y: 0.04, place: 'Santuário da Vela' },
+  { stageId: 'c6s4', x: 0.63, y: 0.10, place: 'Travessia da Névoa' },
+  { stageId: 'c6s5', x: 0.68, y: 0.05, place: 'Farol da Névoa' },
 ];
 
 /** Destino ainda não visitado, mostrado no mapa como mistério. */
-export const JOURNEY_HORIZON = { x: 0.68, y: 0.04, place: 'Os outros Faróis' };
+export const JOURNEY_HORIZON = { x: 0.77, y: 0.06, place: 'O último Farol' };

@@ -17,10 +17,10 @@ import type { Unit } from '../src/core/unit';
 
 /** Save no fim do arco: time do Cap. 5 pré-montado, com o capítulo 5 todo vencido. */
 function arcDone(mode: 'classic' | 'casual' = 'classic'): SaveData {
-  const c5 = newCampaignAt(mode, 'c5', DB);
+  const c6 = newCampaignAt(mode, 'c6', DB);
   return {
-    ...c5,
-    nextStageIndex: DB.chapters.c5.stageIds.length,
+    ...c6,
+    nextStageIndex: DB.chapters.c6.stageIds.length,
     bonds: { 'aren|mira': { points: 9, rank: 2 } },
     seen: { classes: ['bandit'], characters: ['brom'] },
     records: { aren: { battles: 15, kills: 30, damageDealt: 400, damageTaken: 120, heals: 0, falls: 0, mvps: 6 } },
@@ -40,6 +40,8 @@ describe('Novo Jogo+', () => {
     expect(canNewGamePlus({ ...newCampaignAt('classic', 'c3', DB), nextStageIndex: DB.chapters.c3.stageIds.length }, DB)).toBe(false);
     // Nem o Cap. 4: depois dele vem o Cap. 5.
     expect(canNewGamePlus({ ...newCampaignAt('classic', 'c4', DB), nextStageIndex: DB.chapters.c4.stageIds.length }, DB)).toBe(false);
+    // Nem o Cap. 5: depois dele vem o Cap. 6 (#47).
+    expect(canNewGamePlus({ ...newCampaignAt('classic', 'c5', DB), nextStageIndex: DB.chapters.c5.stageIds.length }, DB)).toBe(false);
     expect(canNewGamePlus(arcDone(), DB)).toBe(true);
   });
 
@@ -48,7 +50,8 @@ describe('Novo Jogo+', () => {
     const ng = newGamePlus(done, DB);
     expect(ng.chapterId).toBe(DB.chapterOrder[0]);
     expect(ng.nextStageIndex).toBe(0);
-    expect(ng.roster).toEqual(done.roster);
+    // O time volta como está; quem saiu do time (o Corvin, ausente no Cap. 6) volta junto.
+    expect(ng.roster).toEqual(done.roster.map(({ away: _, ...r }) => r));
     expect(ng.convoy).toEqual(done.convoy);
     expect(ng.bonds).toEqual(done.bonds);
     expect(ng.seen).toEqual(done.seen);

@@ -190,12 +190,25 @@ export function awayFate(save: SaveData, characterId: string): 'away' | 'hollowe
 }
 
 /**
+ * Algum herói ausente da fase já caiu (Esvaído): quem sai do time ao fim
+ * dela (`leavesOnClear`) ou quem luta do outro lado (o Corvin inimigo).
+ */
+function hasHollowedHero(stage: StageDef, save: SaveData): boolean {
+  const enemies = stage.units.filter((u) => u.faction === 'enemy' && u.characterId).map((u) => u.characterId!);
+  return [...(stage.leavesOnClear ?? []), ...enemies].some((id) => awayFate(save, id) === 'hollowed');
+}
+
+/**
  * Falas do fim da fase, pelo save já atualizado com a vitória: o fim
- * alternativo (`postDialogueFallen`) quando quem sairia do time já caiu.
+ * alternativo (`postDialogueFallen`) quando o herói ausente da fase já caiu.
  */
 export function closingDialogue(stage: StageDef, save: SaveData): DialogueLine[] {
-  const fallen = (stage.leavesOnClear ?? []).some((id) => awayFate(save, id) === 'hollowed');
-  return fallen && stage.postDialogueFallen ? stage.postDialogueFallen : stage.postDialogue;
+  return hasHollowedHero(stage, save) && stage.postDialogueFallen ? stage.postDialogueFallen : stage.postDialogue;
+}
+
+/** Falas de abertura da fase: a alternativa (`preDialogueFallen`) nas mesmas condições. */
+export function openingDialogue(stage: StageDef, save: SaveData): DialogueLine[] {
+  return hasHollowedHero(stage, save) && stage.preDialogueFallen ? stage.preDialogueFallen : stage.preDialogue;
 }
 
 function toEntry(u: Unit, alive: boolean): RosterEntry {

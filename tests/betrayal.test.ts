@@ -121,16 +121,18 @@ describe('a traição do Corvin (fim do Cap. 5)', () => {
   });
 });
 
-describe('o Cap. 4 segue para o Cap. 5, e o fim do arco vai para o fim do Cap. 5', () => {
+describe('o Cap. 4 segue para o Cap. 5, e o Novo Jogo+ devolve o Corvin', () => {
   it('ligações e Novo Jogo+', () => {
     expect(DB.chapters.c4.nextChapterId).toBe('c5');
-    expect(DB.chapters.c5.nextChapterId).toBeUndefined();
+    // O Cap. 5 segue para o Cap. 6 (#47): o fim do arco não é mais aqui.
+    expect(DB.chapters.c5.nextChapterId).toBe('c6');
     const c4Done = { ...newCampaignAt('casual', 'c4', DB), nextStageIndex: DB.chapters.c4.stageIds.length };
     expect(startNextChapter(c4Done, DB)?.chapterId).toBe('c5');
     expect(canNewGamePlus(c4Done, DB)).toBe(false);
     const c5Done = winBeacon(beforeBeacon());
     expect(c5Done.nextStageIndex).toBe(DB.chapters.c5.stageIds.length);
-    expect(canNewGamePlus(c5Done, DB)).toBe(true);
+    expect(canNewGamePlus(c5Done, DB)).toBe(false);
+    expect(startNextChapter(c5Done, DB)?.chapterId).toBe('c6');
   });
 
   it('o Novo Jogo+ devolve o Corvin ao time, com a arma dele de volta do baú', () => {

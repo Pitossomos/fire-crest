@@ -17,7 +17,7 @@ export interface TrackDef {
   waves?: Partial<Record<Exclude<Voice, 'drums'>, OscillatorType>>;
 }
 
-export type TrackId = 'title' | 'player' | 'enemy' | 'boss' | 'final' | 'tide' | 'camp' | 'journey' | 'victory' | 'defeat';
+export type TrackId = 'title' | 'player' | 'enemy' | 'boss' | 'final' | 'tide' | 'herald' | 'camp' | 'journey' | 'victory' | 'defeat';
 
 export const TRACKS: Record<TrackId, TrackDef> = {
   // Ré menor, lento e épico: arpejos sob uma melodia que sobe.
@@ -93,6 +93,20 @@ export const TRACKS: Record<TrackId, TrackDef> = {
       harmony: '[ F3:8 C4:8 ]*2 Bb3:8 C4:8 A3:8 A3:8',
       bass: '[ [D2 A2]*4 [F2 C3]*4 ]*2 [Bb1 F2]*4 [C2 G2]*4 [A1 E2]*4 [D2 A2]*4',
       drums: '[ k h h s h h k s ]*8',
+    },
+  },
+  // Fá# menor, frio e sozinho: o Corvin, Arauto do Cinzento (Farol da Névoa).
+  // O sexto grau abaixado (Sol natural) deixa a melodia sem chão.
+  herald: {
+    bpm: 132,
+    loop: true,
+    waves: { lead: 'triangle', harmony: 'square', bass: 'sawtooth' },
+    channels: {
+      lead: 'F#5:3 E5 C#5:2 A4:2 | B4:2 C#5:2 D5:4 | E5:3 D5 C#5:2 B4:2 | C#5:6 .:2 |'
+        + ' A5:2 G#5 F#5 E5:2 C#5:2 | D5:2 E5:2 F#5:4 | G5:2 F#5:2 E5:2 C#5:2 | F#5:6 .:2',
+      harmony: '[ C#4:8 D4:8 B3:8 C#4:8 ]*2',
+      bass: '[ [F#2 C#3]*4 [D2 A2]*4 [B1 F#2]*4 [C#2 G#2]*4 ]*2',
+      drums: '[ k h h s k h s h ]*8',
     },
   },
   // Fá maior, calmo: flauta e violão à beira da fogueira.

@@ -11,6 +11,7 @@ export const CHAPTER_5: ChapterDef = {
   name: 'As Montanhas do Norte',
   stageIds: [C5_STAGE_1.id, C5_STAGE_2.id, C5_STAGE_3.id, C5_STAGE_4.id, C5_STAGE_5.id],
   ending: 'O Farol da Geada acendeu: cinco dos Sete Faróis brilham. Mas a brasa sumiu na névoa, e o Corvin com ela.',
+  nextChapterId: 'c6',
   // Time para começar o Capítulo 5 direto do título: os onze do Cap. 4, todos em classes mestras.
   premade: [
     { characterId: 'aren', classId: 'solar_king', level: 5 },

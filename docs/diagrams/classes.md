@@ -709,6 +709,7 @@ classDiagram
   StageDef "1" *-- "*" DialogueLine : postDialogue
   StageDef "1" *-- "*" DialogueLine : postDialogueFallen
   StageDef "1" *-- "*" DialogueLine : preDialogue
+  StageDef "1" *-- "*" DialogueLine : preDialogueFallen
   StageDef "1" *-- "*" EventTrigger : events
   StageDef "1" *-- "*" UnitPlacement : units
   StageDef --> ChapterDef : chapterId
@@ -956,6 +957,7 @@ classDiagram
       +newGamePlus(save: SaveData, db: GameDatabase) SaveData
       +awayFate(save: SaveData, characterId: string) away | hollowed | undefined
       +closingDialogue(stage: StageDef, save: SaveData) DialogueLine[]
+      +openingDialogue(stage: StageDef, save: SaveData) DialogueLine[]
       +applyVictory(save: SaveData, state: BattleState) SaveData
       +promotionOptions(entry: RosterEntry, db: GameDatabase) string[]
       +canPromote(entry: RosterEntry, db: GameDatabase) boolean
@@ -1539,6 +1541,7 @@ classDiagram
       +recruitOnClear?: Ref~CharacterDef~[]
       +leavesOnClear?: Ref~CharacterDef~[]
       +postDialogueFallen?: DialogueLine[]
+      +preDialogueFallen?: DialogueLine[]
       +caches?: CacheDef[]
       +timeOfDay?: TimeOfDay
       +bossTheme?: TrackId
@@ -1753,6 +1756,7 @@ classDiagram
   StageDef "1" *-- "*" DialogueLine : postDialogue
   StageDef "1" *-- "*" DialogueLine : postDialogueFallen
   StageDef "1" *-- "*" DialogueLine : preDialogue
+  StageDef "1" *-- "*" DialogueLine : preDialogueFallen
   StageDef "1" *-- "*" EventTrigger : events
   StageDef "1" *-- "*" UnitPlacement : units
   StageDef --> ChapterDef : chapterId
