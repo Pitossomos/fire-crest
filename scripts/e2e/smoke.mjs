@@ -1003,7 +1003,7 @@ if (c5Save.chapterId !== 'c5' || c5Save.nextStageIndex !== 0) fail(`save do Cap.
 await page.waitForTimeout(800);
 await shot('24o4-c5-camp');
 
-// --- Capítulo 5, Farol da Geada (#45): a traição do Corvin e o fim do arco ---
+// --- Capítulo 5, Farol da Geada (#45): a traição do Corvin; o fim do Cap. 5 segue para o Cap. 6 (#47) ---
 await page.evaluate(() => { localStorage.removeItem('fire-crest-save-v1'); localStorage.removeItem('fire-crest-suspend-v1'); });
 await page.goto(`${url}/?stage=c5s5&seed=3`);
 await until(idle, null, 25000, 'Farol da Geada pronto');
@@ -1021,7 +1021,7 @@ if (!(await sceneActive('Result'))) fail('esperava a tela de fim do Cap. 5');
 await page.waitForTimeout(500);
 const arcTexts = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').children.list.filter((o) => o.type === 'Text').map((o) => o.text));
 if (!arcTexts.some((t) => t === 'Fim do Capítulo 5')) fail(`esperava "Fim do Capítulo 5": ${arcTexts.slice(0, 3)}`);
-if (!arcTexts.some((t) => /obrigado por jogar/i.test(t))) fail('a tela de fim do Cap. 5 deveria ter o encerramento do arco');
+if (arcTexts.some((t) => /obrigado por jogar/i.test(t))) fail('o fim do Cap. 5 não fecha mais o arco');
 if (!arcTexts.some((t) => /névoa/i.test(t) && /Corvin/.test(t))) fail('o cartão do Corvin deveria dizer que ele partiu na névoa');
 const betrayed = await page.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('fire-crest-save-v1') ?? '{}');
@@ -1029,9 +1029,49 @@ const betrayed = await page.evaluate(() => {
   return { away: c?.away, alive: c?.alive, items: c?.items?.length, weapon: c?.weaponId, convoy: s.convoy.weapons };
 });
 if (!betrayed.away || !betrayed.alive || betrayed.items !== 0 || !betrayed.convoy.includes(betrayed.weapon)) fail(`o Corvin deveria sair do time e deixar as armas no baú: ${JSON.stringify(betrayed)}`);
+const c5EndIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').menu.options.map((o) => o.id));
+if (!c5EndIds.includes('chapter') || c5EndIds.includes('ngplus')) fail(`o fim do Cap. 5 deveria seguir para o Cap. 6: ${c5EndIds}`);
+await shot('24o5-c5-ending');
+await pickIn('Result', 'chapter');
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Camp'), null, { timeout: 8000 }).catch(() => fail('o fim do Cap. 5 deveria levar ao acampamento do Cap. 6'));
+const c6Save = await page.evaluate(() => JSON.parse(localStorage.getItem('fire-crest-save-v1') ?? '{}'));
+if (c6Save.chapterId !== 'c6' || c6Save.nextStageIndex !== 0) fail(`save do Cap. 6 inesperado: ${JSON.stringify({ chapterId: c6Save.chapterId, next: c6Save.nextStageIndex })}`);
+if (!c6Save.roster.find((r) => r.characterId === 'corvin')?.away) fail('no Cap. 6 o Corvin deveria seguir fora do time');
+await page.waitForTimeout(800);
+await shot('24o6-c6-camp');
+
+// --- Capítulo 6, Farol da Névoa (#47): o Corvin, chefe com trilha própria, foge ferido; fim do arco ---
+await page.evaluate(() => { localStorage.removeItem('fire-crest-save-v1'); localStorage.removeItem('fire-crest-suspend-v1'); });
+await page.goto(`${url}/?stage=c6s5&seed=3`);
+await until(idle, null, 25000, 'Farol da Névoa pronto');
+if (await musicNow() !== 'herald') fail(`esperava a trilha do Arauto, veio ${await musicNow()}`);
+const heraldBoss = await page.evaluate(() => {
+  const c = window.__FIRE_CREST__.scene.getScene('Battle').battle.units.find((u) => u.characterId === 'corvin');
+  return c && { faction: c.faction, boss: c.boss, weapon: c.weapon.id };
+});
+if (heraldBoss?.faction !== 'enemy' || !heraldBoss.boss || heraldBoss.weapon !== 'cold_flame') fail(`o Corvin deveria ser o chefe do Farol da Névoa: ${JSON.stringify(heraldBoss)}`);
+await shot('24n4-c6s5');
+const mistEnd = await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  sc.battle.units.find((u) => u.characterId === 'corvin').hp = 0;
+  sc.checkOutcome();
+  return sc.outcome;
+});
+if (mistEnd !== 'victory') fail(`derrotar o Corvin deveria vencer a fase: ${mistEnd}`);
+for (let i = 0; i < 60 && !(await sceneActive('Result')); i++) await press((await dialogueOpen()) ? 'Escape' : 'Enter', 400);
+if (!(await sceneActive('Result'))) fail('esperava a tela de fim do Cap. 6');
+await page.waitForTimeout(500);
+const c6EndTexts = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').children.list.filter((o) => o.type === 'Text').map((o) => o.text));
+if (!c6EndTexts.some((t) => t === 'Fim do Capítulo 6')) fail(`esperava "Fim do Capítulo 6": ${c6EndTexts.slice(0, 3)}`);
+if (!c6EndTexts.some((t) => /obrigado por jogar/i.test(t))) fail('a tela de fim do Cap. 6 deveria ter o encerramento do arco');
+const fled = await page.evaluate(() => {
+  const c = JSON.parse(localStorage.getItem('fire-crest-save-v1') ?? '{}').roster.find((r) => r.characterId === 'corvin');
+  return { away: c?.away, alive: c?.alive };
+});
+if (!fled.away || !fled.alive) fail(`o Corvin derrotado deveria fugir vivo, ainda fora do time: ${JSON.stringify(fled)}`);
 const endIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').menu.options.map((o) => o.id));
 if (endIds.includes('next') || endIds.includes('chapter')) fail(`sem próximo capítulo, o fim não deveria seguir viagem: ${endIds}`);
-await shot('24o5-c5-ending');
+await shot('24o7-c6-ending');
 // --- Novo Jogo+ (C24): do fim do arco, o time volta ao Cap. 1 e os inimigos sobem; o Corvin volta ---
 if (!endIds.includes('ngplus')) fail(`o fim do arco deveria oferecer o Novo Jogo+: ${endIds}`);
 await pickIn('Result', 'ngplus');
@@ -1348,9 +1388,9 @@ if (v.mode !== 'portrait' || v.tile !== 64) fail(`as preferências de tela dever
 await tshot('33-portrait-fixed');
 // Tela de fim do arco no retrato: subtítulo, encerramento e menu sem cortar.
 await tpage.setViewportSize({ width: 390, height: 844 });
-await tpage.goto(`${url}/?stage=c5s5&seed=3`);
+await tpage.goto(`${url}/?stage=c6s5&seed=3`);
 await tpage.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Battle'));
-await tIdle('Farol da Geada no retrato');
+await tIdle('Farol da Névoa no retrato');
 await tpage.evaluate(() => {
   const sc = window.__FIRE_CREST__.scene.getScene('Battle');
   const bossId = sc.battle.stage.objective.targetId;
@@ -1361,7 +1401,7 @@ for (let i = 0; i < 60 && !(await tpage.evaluate(() => window.__FIRE_CREST__.sce
   await tpage.keyboard.press((await tpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Dialogue'))) ? 'Escape' : 'Enter');
   await tpage.waitForTimeout(400);
 }
-if (!(await tpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Result')))) fail('[retrato] esperava a tela de fim do Cap. 5');
+if (!(await tpage.evaluate(() => window.__FIRE_CREST__.scene.isActive('Result')))) fail('[retrato] esperava a tela de fim do Cap. 6');
 await tpage.waitForTimeout(600);
 await tshot('34-portrait-ending');
 await tall.close();
