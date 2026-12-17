@@ -17,10 +17,10 @@ import type { Unit } from '../src/core/unit';
 
 /** Save no fim do arco: time do Cap. 5 pré-montado, com o capítulo 5 todo vencido. */
 function arcDone(mode: 'classic' | 'casual' = 'classic'): SaveData {
-  const c6 = newCampaignAt(mode, 'c6', DB);
+  const c7 = newCampaignAt(mode, 'c7', DB);
   return {
-    ...c6,
-    nextStageIndex: DB.chapters.c6.stageIds.length,
+    ...c7,
+    nextStageIndex: DB.chapters.c7.stageIds.length,
     bonds: { 'aren|mira': { points: 9, rank: 2 } },
     seen: { classes: ['bandit'], characters: ['brom'] },
     records: { aren: { battles: 15, kills: 30, damageDealt: 400, damageTaken: 120, heals: 0, falls: 0, mvps: 6 } },
@@ -42,6 +42,8 @@ describe('Novo Jogo+', () => {
     expect(canNewGamePlus({ ...newCampaignAt('classic', 'c4', DB), nextStageIndex: DB.chapters.c4.stageIds.length }, DB)).toBe(false);
     // Nem o Cap. 5: depois dele vem o Cap. 6 (#47).
     expect(canNewGamePlus({ ...newCampaignAt('classic', 'c5', DB), nextStageIndex: DB.chapters.c5.stageIds.length }, DB)).toBe(false);
+    // Nem o Cap. 6: depois dele vem o Cap. 7 (#49), que fecha o jogo.
+    expect(canNewGamePlus({ ...newCampaignAt('classic', 'c6', DB), nextStageIndex: DB.chapters.c6.stageIds.length }, DB)).toBe(false);
     expect(canNewGamePlus(arcDone(), DB)).toBe(true);
   });
 

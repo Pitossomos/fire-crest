@@ -131,10 +131,11 @@ describe('a trilha do Arauto', () => {
   });
 });
 
-describe('o Cap. 5 segue para o Cap. 6, e o fim do arco vai para o fim do Cap. 6', () => {
+describe('o Cap. 5 segue para o Cap. 6, e o Cap. 6 para o Cap. 7', () => {
   it('ligações', () => {
     expect(DB.chapters.c5.nextChapterId).toBe('c6');
-    expect(DB.chapters.c6.nextChapterId).toBeUndefined();
+    // O Cap. 6 segue para o Cap. 7 (#49).
+    expect(DB.chapters.c6.nextChapterId).toBe('c7');
     const last = DB.stages.c6s5.postDialogue;
     expect(last[last.length - 1].text).toContain('Fim do Capítulo 6');
   });
@@ -154,10 +155,11 @@ describe('o Cap. 5 segue para o Cap. 6, e o fim do arco vai para o fim do Cap. 6
     expect(units.find((u) => u.characterId === 'corvin')?.faction).toBe('enemy');
   });
 
-  it('o fim do Cap. 6 oferece o Novo Jogo+, que devolve o Corvin ao time', () => {
+  it('o fim do Cap. 6 segue para o Cap. 7 (sem Novo Jogo+ ainda); o NG+ devolve o Corvin ao time', () => {
     const { after } = winMistBeacon(beforeMistBeacon());
     expect(after.nextStageIndex).toBe(DB.chapters.c6.stageIds.length);
-    expect(canNewGamePlus(after, DB)).toBe(true);
+    expect(canNewGamePlus(after, DB)).toBe(false);
+    expect(startNextChapter(after, DB)?.chapterId).toBe('c7');
     const ng = newGamePlus(after, DB);
     expect(ng.chapterId).toBe('c1');
     expect(isActiveMember(corvinOf(ng))).toBe(true);
