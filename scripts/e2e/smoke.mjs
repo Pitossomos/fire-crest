@@ -498,6 +498,27 @@ if (!brazier.fog || !brazier.lit) fail(`o braseiro da escaramuça com névoa dev
 await until(idle, null, 20000, 'escaramuça com névoa pronta');
 await shot('17c-fog-brazier');
 
+// --- Capítulo 5 (#44): neve, a guia Runa entra e a primeira névoa na Ponte de Gelo ---
+await page.goto(`${url}/?stage=c5s1&seed=3`);
+await until(idle, null, 25000, 'Cap. 5, Fase 1 pronta');
+const c5 = await page.evaluate(() => {
+  const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
+  const runa = b.units.find((u) => u.characterId === 'runa');
+  let snow = 0;
+  for (let y = 0; y < b.map.height; y++) for (let x = 0; x < b.map.width; x++) if (b.map.terrainAt({ x, y }).id === 'snow') snow++;
+  return { runa: runa?.faction, snow, wolves: b.units.filter((u) => u.classDef.id === 'frost_wolf').length };
+});
+if (c5.runa !== 'player' || c5.snow === 0 || c5.wolves === 0) fail(`Cap. 5, Fase 1 inesperada: ${JSON.stringify(c5)}`);
+await shot('17d-c5s1-snow');
+await page.goto(`${url}/?stage=c5s3&seed=3`);
+await until(idle, null, 25000, 'Ponte de Gelo pronta');
+const bridgeFog = await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  return { fog: sc.battle.stage.fog, hidden: sc.battle.units.filter((u) => u.isAlive() && sc.fogHidden(u)).length };
+});
+if (!bridgeFog.fog || bridgeFog.hidden === 0) fail(`a Ponte de Gelo deveria ter névoa: ${JSON.stringify(bridgeFog)}`);
+await shot('17e-c5s3-fog');
+
 // --- Capítulo 2: câmera, recrutamento, promoção e transição de capítulo ---
 await page.goto(`${url}/?stage=c2s1&seed=3`);
 await until(idle, null, 20000, 'Cap. 2, Fase 1 pronta');
