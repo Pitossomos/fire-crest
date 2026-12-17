@@ -92,7 +92,10 @@ describe('trecho da campanha e jornada', () => {
     // Fim do Cap. 3: a viagem segue para a costa de Salgema.
     const afterC3 = journeyLeg({ ...s, chapterId: 'c3', nextStageIndex: DB.chapters.c3.stageIds.length }, DB);
     expect(afterC3.to?.stageId).toBe('c4s1');
-    const end = journeyLeg({ ...s, chapterId: 'c4', nextStageIndex: DB.chapters.c4.stageIds.length }, DB);
+    // Fim do Cap. 4: a viagem sobe às Montanhas do Norte.
+    const afterC4 = journeyLeg({ ...s, chapterId: 'c4', nextStageIndex: DB.chapters.c4.stageIds.length }, DB);
+    expect(afterC4.to?.stageId).toBe('c5s1');
+    const end = journeyLeg({ ...s, chapterId: 'c5', nextStageIndex: DB.chapters.c5.stageIds.length }, DB);
     expect(end.to).toBeUndefined();
     expect(end.visited).toHaveLength(campaignPath(DB).length);
   });
