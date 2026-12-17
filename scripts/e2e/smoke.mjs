@@ -519,6 +519,31 @@ const bridgeFog = await page.evaluate(() => {
 if (!bridgeFog.fog || bridgeFog.hidden === 0) fail(`a Ponte de Gelo deveria ter névoa: ${JSON.stringify(bridgeFog)}`);
 await shot('17e-c5s3-fog');
 
+// --- Capítulo 6 (#46): o Corvin inimigo, feito do roster, e a Vela curada no santuário ---
+await page.goto(`${url}/?stage=c6s2&seed=3`);
+await until(idle, null, 25000, 'Cap. 6, Fase 2 pronta');
+const c6 = await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  const b = sc.battle;
+  const corvin = b.units.find((u) => u.characterId === 'corvin');
+  return {
+    fog: b.stage.fog, faction: corvin?.faction, weapon: corvin?.weapon.id, tier: corvin?.classDef.tier,
+    heralds: b.units.filter((u) => u.classDef.id === 'grey_herald').length,
+    heroes: b.units.filter((u) => u.faction === 'player').length,
+  };
+});
+if (!c6.fog || c6.faction !== 'enemy' || c6.weapon !== 'cold_flame' || c6.tier !== 3 || c6.heroes < 10) fail(`Cap. 6, Fase 2 inesperada: ${JSON.stringify(c6)}`);
+await shot('17f-c6s2-corvin');
+await page.goto(`${url}/?stage=c6s3&seed=3`);
+await until(idle, null, 25000, 'Cap. 6, Fase 3 pronta');
+const sanctuary = await page.evaluate(() => {
+  const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
+  const vela = b.units.find((u) => u.characterId === 'vela_guardian');
+  return { vela: vela?.faction, talk: b.stage.events.some((e) => e.on === 'talk' && e.recruitId === 'vela_guardian') };
+});
+if (!sanctuary.vela || sanctuary.vela === 'player' || !sanctuary.talk) fail(`Cap. 6, Fase 3 inesperada: ${JSON.stringify(sanctuary)}`);
+await shot('17g-c6s3-sanctuary');
+
 // --- Capítulo 2: câmera, recrutamento, promoção e transição de capítulo ---
 await page.goto(`${url}/?stage=c2s1&seed=3`);
 await until(idle, null, 20000, 'Cap. 2, Fase 1 pronta');
