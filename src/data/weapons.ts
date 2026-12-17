@@ -29,6 +29,7 @@ export const WEAPONS: Record<string, WeaponDef> = {
   heal_staff:  { id: 'heal_staff',  name: 'Cajado de Cura',    type: 'staff', might: 0, hit: 100, crit: 0, minRange: 1, maxRange: 1, magic: true, heal: 10 },
   tide_saber:  { id: 'tide_saber',  name: 'Sabre das Marés',   type: 'sword', might: 12, hit: 85, crit: 10, minRange: 1, maxRange: 2, magic: false },
   harpoon:     { id: 'harpoon',     name: 'Arpão',             type: 'lance', might: 7, hit: 75, crit: 0,  minRange: 1, maxRange: 2, magic: false },
+  cold_flame:  { id: 'cold_flame',  name: 'Chama Fria',        type: 'tome',  might: 12, hit: 85, crit: 5, minRange: 1, maxRange: 2, magic: true },
   rime_axe:    { id: 'rime_axe',    name: 'Machado da Geada',  type: 'axe',   might: 14, hit: 75, crit: 5, minRange: 1, maxRange: 1, magic: false },
   frost_fangs: { id: 'frost_fangs', name: 'Presas de Gelo',    type: 'claw',  might: 9, hit: 80, crit: 10, minRange: 1, maxRange: 1, magic: false },
   claws:       { id: 'claws',       name: 'Garras Cinzentas',  type: 'claw',  might: 6, hit: 75, crit: 0,  minRange: 1, maxRange: 1, magic: false },

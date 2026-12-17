@@ -8,6 +8,7 @@ import { CHAPTER_2_STAGES } from '../src/data/chapter2';
 import { CHAPTER_3_STAGES } from '../src/data/chapter3';
 import { CHAPTER_4_STAGES } from '../src/data/chapter4';
 import { CHAPTER_5_STAGES } from '../src/data/chapter5';
+import { CHAPTER_6_STAGES } from '../src/data/chapter6';
 import type { Difficulty, SaveData, StageDef } from '../src/data/types';
 import { campStep, simulate } from './simulate';
 
@@ -45,6 +46,10 @@ it.skipIf(!process.env.SIM_REPORT)('relatório do Capítulo 4 (time pré-montado
 
 it.skipIf(!process.env.SIM_REPORT)('relatório do Capítulo 5 (time pré-montado)', () => {
   chapterReport(CHAPTER_5_STAGES, () => newCampaignAt('casual', 'c5', DB));
+});
+
+it.skipIf(!process.env.SIM_REPORT)('relatório do Capítulo 6 (time pré-montado)', () => {
+  chapterReport(CHAPTER_6_STAGES, () => newCampaignAt('casual', 'c6', DB));
 });
 
 /** Normal × Difícil no mesmo time e sementes: só relatório, sem meta. */

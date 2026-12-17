@@ -373,4 +373,39 @@ export const BOSS_TALKS: BossTalk[] = [
       { speakerId: 'isarn', side: 'right', text: 'Runa... a menina do Geadal. A névoa não deixa eu lembrar do seu rosto.', mood: 'sad' },
     ],
   },
+  // --- Cap. 6: o Corvin, Arauto do Cinzento ---
+  {
+    bossId: 'corvin',
+    lines: [
+      { speakerId: 'corvin', side: 'right', text: 'Não me sigam. Cada passo de vocês esfria a minha chama.', mood: 'sad' },
+    ],
+  },
+  {
+    bossId: 'corvin', heroId: 'wren',
+    lines: [
+      { speakerId: 'wren', side: 'left', text: 'Corvin! Você me ensinou a fazer fogo com pedra molhada. Lembra?', mood: 'sad' },
+      { speakerId: 'corvin', side: 'right', text: '...Lembro. Esse fogo apagava no primeiro vento. Este não apaga.', mood: 'neutral' },
+    ],
+  },
+  {
+    bossId: 'corvin', heroId: 'aren',
+    lines: [
+      { speakerId: 'aren', side: 'left', text: 'Devolve a brasa, Corvin. Depois a gente conversa. Do jeito que você quiser.', mood: 'angry' },
+      { speakerId: 'corvin', side: 'right', text: 'Você ainda acha que é sobre a brasa. É sobre o frio, Aren. Sempre foi.', mood: 'sad' },
+    ],
+  },
+  {
+    bossId: 'corvin', heroId: 'lys',
+    lines: [
+      { speakerId: 'lys', side: 'left', text: 'Eu conheço essa voz que você escuta. Ela também me prometeu paz.', mood: 'sad' },
+      { speakerId: 'corvin', side: 'right', text: 'E você saiu. Eu sei. Eu não sou forte como você, Lys.', mood: 'sad' },
+    ],
+  },
+  {
+    bossId: 'corvin', heroId: 'kaira',
+    lines: [
+      { speakerId: 'kaira', side: 'left', text: 'Ainda está usando as luvas que eu fiz. Então ainda sente o calor.', mood: 'angry' },
+      { speakerId: 'corvin', side: 'right', text: 'Uso por hábito. Só por hábito.', mood: 'neutral' },
+    ],
+  },
 ];

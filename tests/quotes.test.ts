@@ -50,8 +50,11 @@ describe('falas de batalha', () => {
   });
 
   it('diálogos de chefe referenciam personagens existentes', () => {
+    // Um herói que luta do outro lado (o Corvin no Cap. 6) também tem falas de chefe.
+    const enemyHeroes = new Set(Object.values(DB.stages).flatMap((s) => s.units)
+      .filter((u) => u.faction === 'enemy' && u.characterId).map((u) => u.characterId!));
     for (const t of DB.bossTalks) {
-      expect(DB.characters[t.bossId]?.villain, t.bossId).toBe(true);
+      expect(DB.characters[t.bossId]?.villain || enemyHeroes.has(t.bossId), t.bossId).toBe(true);
       if (t.heroId) expect(DB.characters[t.heroId]?.villain, t.heroId).toBeFalsy();
       for (const l of t.lines) expect(l.speakerId in DB.characters, l.speakerId).toBe(true);
     }

@@ -1,5 +1,5 @@
 import { createUnitFor } from './difficulty';
-import { heroUnit } from './hero-unit';
+import { awayUnit, heroUnit } from './hero-unit';
 import { BattleTally } from './records';
 import type { BondState, CacheDef, Difficulty, Faction, InventorySlot, RosterEntry, StageDef, UnitPlacement } from '../data/types';
 import { isActiveMember } from './roster';
@@ -203,10 +203,12 @@ export class BattleState {
   }
 
   spawnUnit(p: UnitPlacement): Unit {
-    const entry = p.characterId ? this.roster.find((r) => r.characterId === p.characterId && isActiveMember(r)) : undefined;
-    const unit = entry
+    const entry = p.characterId ? this.roster.find((r) => r.characterId === p.characterId) : undefined;
+    const unit = entry && isActiveMember(entry)
       ? heroUnit(p, entry, this.db, this.nextIndex++)
-      : createUnitFor(p, this.db, this.nextIndex++, this.difficulty, this.enemyFloor);
+      : entry?.away && p.faction !== 'player'
+        ? awayUnit(p, entry, this.db, this.nextIndex++)
+        : createUnitFor(p, this.db, this.nextIndex++, this.difficulty, this.enemyFloor);
     unit.moveTo(this.nearestFree(unit.position));
     this.units.push(unit);
     return unit;

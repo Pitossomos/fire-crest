@@ -11,7 +11,7 @@ const C4 = ['c4s1', 'c4s2', 'c4s3', 'c4s4', 'c4s5'];
 
 describe('Capítulo 4 — A Costa das Marés', () => {
   it('vem depois do Cap. 3, com as cinco fases em ordem', () => {
-    expect(DB.chapterOrder).toEqual(['c1', 'c2', 'c3', 'c4', 'c5']);
+    expect(DB.chapterOrder).toEqual(['c1', 'c2', 'c3', 'c4', 'c5', 'c6']);
     const ch = DB.chapters.c4;
     expect(ch.name).toBe('A Costa das Marés');
     expect(ch.order).toBe(4);

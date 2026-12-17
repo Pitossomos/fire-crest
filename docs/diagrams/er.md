@@ -178,6 +178,7 @@ erDiagram
     string characterId FK "-> CharacterDef"
     number level
     string classId FK "-> ClassDef; opcional"
+    boolean away "opcional"
   }
   RosterEntry {
     string characterId FK "-> CharacterDef"

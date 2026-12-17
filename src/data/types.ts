@@ -301,6 +301,8 @@ export interface PremadeMember {
   level: number;
   /** Classe promovida (o herói chega já promovido, no nível `level` da classe nova). */
   classId?: Ref<ClassDef>;
+  /** Já saiu do time na história (o Corvin a partir do Cap. 6): chega ausente. */
+  away?: boolean;
 }
 
 /** @entity Capítulo da campanha. */
@@ -362,7 +364,7 @@ export interface BondState {
 }
 
 /** Trecho da campanha para as falas do acampamento. */
-export type CampSegment = 'c1a' | 'c1b' | 'c2a' | 'c2b' | 'c3a' | 'c3b' | 'c4a' | 'c4b' | 'c5a' | 'c5b';
+export type CampSegment = 'c1a' | 'c1b' | 'c2a' | 'c2b' | 'c3a' | 'c3b' | 'c4a' | 'c4b' | 'c5a' | 'c5b' | 'c6a' | 'c6b';
 
 /** @entity Fala de um herói no acampamento, conforme o trecho da campanha. */
 export interface CampTalk {

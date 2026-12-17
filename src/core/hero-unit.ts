@@ -32,3 +32,29 @@ export function heroUnit(p: UnitPlacement, entry: RosterEntry, db: GameDatabase,
     items: entry.items.map((slot) => ({ def: lookup(db.items, slot.itemId, 'Item'), uses: slot.uses })),
   });
 }
+
+/**
+ * Herói que saiu do time (`away`) e volta do outro lado (o Corvin inimigo):
+ * classe, nível e atributos do roster, a arma da fase (a Chama Fria) e a
+ * facção, a IA e o papel de chefe da posição. Sem itens (ficaram no baú),
+ * sem dificuldade nem piso do NG+: é o herói que o jogador treinou. Caído no
+ * Clássico, volta como Esvaído.
+ */
+export function awayUnit(p: UnitPlacement, entry: RosterEntry, db: GameDatabase, index: number): Unit {
+  const base = createUnit(p, db, index);
+  const ch = lookup(db.characters, entry.characterId, 'Personagem');
+  return new Unit({
+    id: base.id,
+    name: entry.alive ? base.name : `${ch.name.split(' ')[0]} Esvaído`,
+    faction: p.faction,
+    classDef: entry.classId ? lookup(db.classes, entry.classId, 'Classe') : base.classDef,
+    weapon: lookup(db.weapons, p.weaponId ?? entry.weaponId, 'Arma'),
+    level: entry.level,
+    stats: entry.stats,
+    growths: base.growths,
+    position: base.position,
+    characterId: entry.characterId,
+    ai: p.ai,
+    boss: p.boss,
+  });
+}
