@@ -407,6 +407,7 @@ Nas fases com `fog: true` (a partir do Cap. 5), a névoa esconde os inimigos que
 - **A IA inimiga vê tudo.** O jogador simulado (`tests/simulate.ts`) não: só mira e só teme os inimigos à vista e avança rumo aos últimos vistos.
 - **Treino:** uma em cada três escaramuças é na névoa (`skirmishFog`), com dois braseiros no miolo.
 - **Atalho de desenvolvimento:** `?fog=1` junto de `?stage=` abre a fase na névoa.
+- **Simplificação:** um inimigo escondido ainda bloqueia o caminho, então o alcance de movimento mostra um buraco onde ele está (não há emboscada que interrompa o movimento).
 
 ## Roadmap
 
