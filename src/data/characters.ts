@@ -80,6 +80,13 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     bio: 'Pescadora de Salgema que caça peixe-espada com arpão desde menina. Conhece as marés do dique de cor. Quando a frota da Ordem tomou o porto, foi para as dunas e começou a afundar barcos à noite.',
     look: { hairStyle: 'braid', skin: '#a8724a', eyes: '#1f6f6e', outfit: '#2f5a6a', trim: '#e9e2cc', accent: '#d8c08a', accessories: ['bandana', 'scar'] },
   },
+  runa: {
+    id: 'runa', hair: '#e8eef4', name: 'Runa Geadal', title: 'Guia dos Passos do Norte', classId: 'sniper', level: 6,
+    stats: stats(34, 12, 1, 15, 15, 9, 9, 6), growths: stats(65, 45, 5, 55, 50, 40, 20, 20),
+    weaponId: 'silver_bow', items: ['potion'],
+    bio: 'Guia das montanhas do norte, criada numa aldeia de caçadores no alto do Passo da Geada. Lê a neve como um livro e fala com os lobos, os que ainda são lobos. Os outros, a Ordem roubou.',
+    look: { hairStyle: 'ponytail', skin: '#e0b896', eyes: '#3a6a8a', outfit: '#5a6a7a', trim: '#e9e2cc', accent: '#8a3a2a', accessories: ['feather', 'scar'] },
+  },
   // --- Antagonistas ---
   grull: {
     id: 'grull', villain: true, name: 'Grull', title: 'o Rasga-Cercas', classId: 'bandit', level: 5,
@@ -158,6 +165,13 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     weaponId: 'silver_axe',
     bio: 'Pescador de Salgema que entregou o porto à frota da Ordem em troca de um chapéu de capitão. Cobra pedágio até das gaivotas.',
     look: { hairStyle: 'spiky', hairColor: '#6a3a1a', skin: '#b07a50', eyes: '#3a2a1a', outfit: '#3a2430', trim: '#c9a040', beardColor: '#6a3a1a', accessories: ['beard', 'scar', 'bandana'] },
+  },
+  vargo: {
+    id: 'vargo', villain: true, name: 'Vargo Brancalva', title: 'Mestre da Matilha', classId: 'sniper', level: 9,
+    stats: stats(50, 17, 2, 18, 14, 6, 11, 7), growths: stats(70, 45, 5, 50, 40, 25, 25, 15),
+    weaponId: 'silver_bow',
+    bio: 'Caçador do norte que vendeu os lobos da montanha à Ordem do Ocaso. Com o cinza nos olhos, os lobos obedecem a ele, e ele obedece a uma voz que vem da névoa.',
+    look: { hairStyle: 'long', hairColor: '#d8d8e0', skin: '#d0a888', eyes: '#9aa8b4', outfit: '#3a3a44', trim: '#8a8a94', beardColor: '#d8d8e0', accessories: ['beard', 'scar', 'hood'] },
   },
   teodora: {
     id: 'teodora', villain: true, name: 'Almirante Teodora Vass', title: 'Senhora da Frota do Ocaso', classId: 'admiral', level: 16,

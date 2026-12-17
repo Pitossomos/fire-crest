@@ -349,7 +349,7 @@ export interface BondState {
 }
 
 /** Trecho da campanha para as falas do acampamento. */
-export type CampSegment = 'c1a' | 'c1b' | 'c2a' | 'c2b' | 'c3a' | 'c3b' | 'c4a' | 'c4b';
+export type CampSegment = 'c1a' | 'c1b' | 'c2a' | 'c2b' | 'c3a' | 'c3b' | 'c4a' | 'c4b' | 'c5a' | 'c5b';
 
 /** @entity Fala de um herói no acampamento, conforme o trecho da campanha. */
 export interface CampTalk {

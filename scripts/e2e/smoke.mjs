@@ -498,6 +498,27 @@ if (!brazier.fog || !brazier.lit) fail(`o braseiro da escaramuça com névoa dev
 await until(idle, null, 20000, 'escaramuça com névoa pronta');
 await shot('17c-fog-brazier');
 
+// --- Capítulo 5 (#44): neve, a guia Runa entra e a primeira névoa na Ponte de Gelo ---
+await page.goto(`${url}/?stage=c5s1&seed=3`);
+await until(idle, null, 25000, 'Cap. 5, Fase 1 pronta');
+const c5 = await page.evaluate(() => {
+  const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
+  const runa = b.units.find((u) => u.characterId === 'runa');
+  let snow = 0;
+  for (let y = 0; y < b.map.height; y++) for (let x = 0; x < b.map.width; x++) if (b.map.terrainAt({ x, y }).id === 'snow') snow++;
+  return { runa: runa?.faction, snow, wolves: b.units.filter((u) => u.classDef.id === 'frost_wolf').length };
+});
+if (c5.runa !== 'player' || c5.snow === 0 || c5.wolves === 0) fail(`Cap. 5, Fase 1 inesperada: ${JSON.stringify(c5)}`);
+await shot('17d-c5s1-snow');
+await page.goto(`${url}/?stage=c5s3&seed=3`);
+await until(idle, null, 25000, 'Ponte de Gelo pronta');
+const bridgeFog = await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  return { fog: sc.battle.stage.fog, hidden: sc.battle.units.filter((u) => u.isAlive() && sc.fogHidden(u)).length };
+});
+if (!bridgeFog.fog || bridgeFog.hidden === 0) fail(`a Ponte de Gelo deveria ter névoa: ${JSON.stringify(bridgeFog)}`);
+await shot('17e-c5s3-fog');
+
 // --- Capítulo 2: câmera, recrutamento, promoção e transição de capítulo ---
 await page.goto(`${url}/?stage=c2s1&seed=3`);
 await until(idle, null, 20000, 'Cap. 2, Fase 1 pronta');
@@ -823,8 +844,11 @@ await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'))
 await page.waitForTimeout(500);
 await pickIn('Title', 'chapters');
 const chapterIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').menu.options.map((o) => o.id));
-if (!chapterIds.includes('ch:c3:casual')) fail(`o título deveria oferecer o Cap. 3: ${chapterIds}`);
+if (!chapterIds.includes('chap:c3') || !chapterIds.includes('chap:c5')) fail(`o título deveria oferecer os Caps. 3 e 5: ${chapterIds}`);
 await shot('24k-title-chapters');
+await pickIn('Title', 'chap:c3');
+const modeIds = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').menu.options.map((o) => o.id));
+if (!modeIds.includes('ch:c3:casual') || !modeIds.includes('ch:c3:classic')) fail(`o Cap. 3 deveria oferecer os dois modos: ${modeIds}`);
 await pickIn('Title', 'ch:c3:casual');
 await pickIn('Title', 'diff:hard');
 await pickIn('Title', 'new:1');
@@ -852,7 +876,8 @@ await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'))
 await page.waitForTimeout(500);
 await pickIn('Title', 'chapters');
 const c4Ids = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Title').menu.options.map((o) => o.id));
-if (!c4Ids.includes('ch:c4:casual')) fail(`o título deveria oferecer o Cap. 4: ${c4Ids}`);
+if (!c4Ids.includes('chap:c4')) fail(`o título deveria oferecer o Cap. 4: ${c4Ids}`);
+await pickIn('Title', 'chap:c4');
 await pickIn('Title', 'ch:c4:casual');
 await pickIn('Title', 'diff:normal');
 await pickIn('Title', 'new:1');
@@ -871,6 +896,27 @@ const c4 = await page.evaluate(() => {
 });
 if (c4.stage !== 'c4s1' || c4.iara !== 'player' || c4.corsairs === 0) fail(`Cap. 4 inesperado: ${JSON.stringify(c4)}`);
 await shot('24m3-c4s1');
+
+// --- Capítulo 5, parte 1 (#44): começar pelo título; a jornada sobe às montanhas ---
+await page.evaluate(() => { localStorage.removeItem('fire-crest-save-v1'); localStorage.removeItem('fire-crest-suspend-v1'); });
+await page.goto(url);
+await page.waitForFunction(() => window.__FIRE_CREST__?.scene.isActive('Title'));
+await page.waitForTimeout(500);
+await pickIn('Title', 'chapters');
+await pickIn('Title', 'chap:c5');
+await pickIn('Title', 'ch:c5:casual');
+await pickIn('Title', 'diff:normal');
+await pickIn('Title', 'new:1');
+await page.waitForFunction(() => window.__FIRE_CREST__.scene.isActive('Journey'), null, { timeout: 8000 }).catch(() => fail('o Cap. 5 deveria abrir a jornada'));
+await page.waitForTimeout(1500);
+await shot('24m4-c5-journey');
+await page.keyboard.press('Enter');
+await until(idle, null, 25000, 'Cap. 5, Fase 1 pronta');
+const c5title = await page.evaluate(() => {
+  const b = window.__FIRE_CREST__.scene.getScene('Battle').battle;
+  return { stage: b.stage.id, heroes: b.units.filter((u) => u.faction === 'player').length, aren: b.units.find((u) => u.characterId === 'aren').classDef.tier };
+});
+if (c5title.stage !== 'c5s1' || c5title.heroes !== 12 || c5title.aren !== 3) fail(`Cap. 5 inesperado: ${JSON.stringify(c5title)}`);
 
 // --- Capítulo 3, Catedral Solar (#10): trilha do chefe final e tela de encerramento ---
 await page.evaluate(() => { localStorage.removeItem('fire-crest-save-v1'); localStorage.removeItem('fire-crest-suspend-v1'); });

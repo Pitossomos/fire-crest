@@ -14,12 +14,12 @@ export function clearedInChapter(save: SaveData, db: GameDatabase): number {
 
 /**
  * Trecho da campanha: começo ("a", até 2 fases vencidas no capítulo) ou fim
- * ("b") de cada capítulo. Capítulos sem conversas próprias usam o último trecho (c4).
+ * ("b") de cada capítulo. Capítulos sem conversas próprias usam o último trecho (c5).
  */
 export function campSegment(save: SaveData, db: GameDatabase): CampSegment {
   const order = db.chapters[save.chapterId]?.order ?? 1;
   const half = clearedInChapter(save, db) <= 2 ? 'a' : 'b';
-  return `c${Math.min(4, Math.max(1, order))}${half}` as CampSegment;
+  return `c${Math.min(5, Math.max(1, order))}${half}` as CampSegment;
 }
 
 /** Conversa de acampamento de um herói no trecho atual. */
@@ -53,8 +53,10 @@ export interface JourneyLeg {
 
 /** Trecho da viagem até a próxima fase do save. */
 export function journeyLeg(save: SaveData, db: GameDatabase): JourneyLeg {
-  const path = campaignPath(db);
   const chapter = db.chapters[save.chapterId];
+  // Capítulo ainda não ligado à campanha (em construção): segue depois do último ligado.
+  const linked = campaignPath(db);
+  const path = chapter && !linked.includes(chapter.stageIds[0]) ? [...linked, ...chapter.stageIds] : linked;
   const nextId = chapter?.stageIds[save.nextStageIndex];
   const done = nextId ? path.indexOf(nextId) : chapter ? path.indexOf(chapter.stageIds[chapter.stageIds.length - 1]) + 1 : 0;
   const node = (id: string) => db.journey.find((n) => n.stageId === id);

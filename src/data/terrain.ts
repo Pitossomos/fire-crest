@@ -15,6 +15,8 @@ export const TERRAIN: Record<string, TerrainDef> = {
   pillar: { id: 'pillar', name: 'Pilar',     moveCost: 2,    def: 1, avoid: 20, heal: 0 },
   sand:   { id: 'sand',   name: 'Areia',     moveCost: 2,    def: 0, avoid: -5, heal: 0, costs: { mounted: 3, armored: 3 } },
   dock:   { id: 'dock',   name: 'Cais',      moveCost: 1,    def: 0, avoid: 0,  heal: 0 },
+  snow:   { id: 'snow',   name: 'Neve',      moveCost: 2,    def: 0, avoid: 0,  heal: 0, costs: { mounted: 3, armored: 3 } },
+  ice:    { id: 'ice',    name: 'Gelo',      moveCost: 1,    def: 0, avoid: -10, heal: 0 },
   brazier: { id: 'brazier', name: 'Braseiro', moveCost: 1,   def: 0, avoid: 0,  heal: 0, light: 3 },
   beacon: { id: 'beacon', name: 'Farol aceso', moveCost: null, def: 0, avoid: 0, heal: 0, light: 5 },
   water:  { id: 'water',  name: 'Rio',       moveCost: null, def: 0, avoid: 0,  heal: 0 },
@@ -39,6 +41,8 @@ export const DEFAULT_LEGEND: Record<string, string> = {
   '#': 'wall',
   ':': 'sand',
   '_': 'dock',
+  's': 'snow',
+  'i': 'ice',
   '*': 'brazier',
   'L': 'beacon',
 };

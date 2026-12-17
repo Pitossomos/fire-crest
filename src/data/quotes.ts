@@ -92,6 +92,15 @@ export const QUOTES: Record<string, BattleQuotes> = {
     death: ['Diz pra Mira... que a dívida... tá perdoada...'],
     retreat: ['Hora de desaparecer. Sou bom nisso.'],
   },
+  runa: {
+    characterId: 'runa',
+    crit: ['O vento é meu!', 'Dois dedos à direita. Certeiro.'],
+    bossAttack: ['Devolve os meus lobos!', 'A montanha cobra o que você deve.'],
+    levelUp: ['Mais firme que gelo de inverno!', 'A montanha me ensinou mais um passo.'],
+    lowHp: ['A neve está... chamando...'],
+    death: ['Me enterrem... no Passo... de frente pro vento...'],
+    retreat: ['Eu conheço uma trilha de volta. Vou por ela.'],
+  },
   iara: {
     characterId: 'iara',
     crit: ['Fisgado!', 'A maré não perdoa. Nem eu.'],

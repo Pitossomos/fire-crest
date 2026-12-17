@@ -13,7 +13,8 @@ function camp(characterId: string, segment: CampSegment, ...lines: [Mood, string
  * Conversas à beira da fogueira. Os trechos são: c1a (começo do Capítulo 1),
  * c1b (fim do Capítulo 1), c2a (começo do Capítulo 2), c2b (fim do Capítulo 2),
  * c3a (chegada à Capital), c3b (depois do mercado e dos aquedutos),
- * c4a (chegada à Costa das Marés) e c4b (diante do dique).
+ * c4a (chegada à Costa das Marés), c4b (diante do dique), c5a (o Passo da
+ * Geada) e c5b (antes da Ponte de Gelo).
  */
 export const CAMP_TALKS: CampTalk[] = [
   camp('aren', 'c1a', ['sad', 'Ainda sinto o cheiro de fumaça de Brasalva na roupa.'], ['neutral', 'Mas a Crista... quando eu fecho a mão, ela fica quentinha. Como se dissesse "continua".']),
@@ -24,6 +25,8 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('aren', 'c3b', ['neutral', 'O povo cantou o hino dos Faróis na praça.'], ['happy', 'Não cantaram pra mim. Cantaram pra eles mesmos. Melhor assim.']),
   camp('aren', 'c4a', ['neutral', 'O mar. Nunca tinha visto o mar.'], ['happy', 'É do tamanho da coragem que a gente vai precisar.']),
   camp('aren', 'c4b', ['angry', 'Uma almirante da Ordem prende um povo inteiro com a maré.'], ['neutral', 'Amanhã a maré baixa. E a gente atravessa.']),
+  camp('aren', 'c5a', ['neutral', 'Neve. Eu achava que neve era bonita.'], ['sad', 'Ninguém me contou que ela também apaga pegadas. E aldeias inteiras.']),
+  camp('aren', 'c5b', ['neutral', 'O Corvin não come direito há dois dias. Fica lendo inscrições à luz da Crista.'], ['sad', 'Quando pergunto o que é, ele diz "nada, só contas". Não parecem só contas.']),
 
   camp('mira', 'c1a', ['happy', 'Dorme, herói. Eu fico de vigia. Alguém aqui precisa ter juízo.']),
   camp('mira', 'c1b', ['neutral', 'Nunca pensei que fosse sentir falta da vila.'], ['happy', 'Mentira. Sinto falta da cama. A vila pode esperar.']),
@@ -33,6 +36,8 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('mira', 'c3b', ['neutral', 'Uma velha do mercado me deu pão e não quis moeda.'], ['sad', 'Fazia tempo que ninguém me dava nada de graça.']),
   camp('mira', 'c4a', ['angry', 'Areia na bota, areia na espada, areia no pão.'], ['happy', 'Pelo menos o sal conserva a gente. Dizem.']),
   camp('mira', 'c4b', ['neutral', 'Os pescadores me ensinaram um nó que não solta.'], ['happy', 'Vou usar na bolsa do Sorrel.']),
+  camp('mira', 'c5a', ['angry', 'Quem inventou montanha nunca precisou atravessar uma.'], ['happy', 'Mas o mapa daqui de cima... dá pra ver o reino inteiro. Vou desenhar.']),
+  camp('mira', 'c5b', ['neutral', 'A Runa diz que o Passo tem nove curvas até o Farol.'], ['happy', 'Já desenhei sete. As outras duas eu invento, como todo cartógrafo honesto.']),
 
   camp('hadric', 'c1a', ['neutral', 'Durma com a bota no pé, rapaz. Bandido não espera ninguém se calçar.']),
   camp('hadric', 'c1b', ['sad', 'Contei a verdade ao Aren. Esperei a vida inteira por esse dia e ainda assim não estava pronto.']),
@@ -42,6 +47,8 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('hadric', 'c3b', ['neutral', 'Os aquedutos foram ideia do seu avô, Aren.'], ['happy', 'Ele dizia que um rei se mede pela água que chega na casa mais pobre.']),
   camp('hadric', 'c4a', ['sad', 'Lutei nesta costa há vinte anos. As dunas andaram, mas as cruzes continuam.']),
   camp('hadric', 'c4b', ['neutral', 'O Farol das Marés não se acende com fogo só. Precisa da maré certa.'], ['happy', 'Tobias sabia. A neta dele também.']),
+  camp('hadric', 'c5a', ['sad', 'Meus joelhos não gostam do frio. Eles reclamam mais que o Sorrel.']),
+  camp('hadric', 'c5b', ['neutral', 'O Farol da Geada foi o primeiro a apagar, contam os guardiões. O mais perto do Cinzento.'], ['angry', 'Seja o que for que mora na névoa, vai ter de passar por mim.']),
 
   camp('kaira', 'c1a', ['angry', 'Se eu pego o Grull, eu faço dele uma ferradura.'], ['happy', 'Mas primeiro: quem quer pão tostado na brasa?']),
   camp('kaira', 'c1b', ['neutral', 'Arrumei uma bigorna de campanha. Pequena, mas bate certo.'], ['happy', 'Tragam as armas de vocês. A Kaira conserta tudo, menos coração partido.']),
@@ -51,6 +58,8 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('kaira', 'c3b', ['happy', 'Consertei as lanças da milícia. Agora eles batem certo.'], ['neutral', 'Um deles me pediu aula. Vou cobrar em pão.']),
   camp('kaira', 'c4a', ['angry', 'Maresia enferruja tudo! Vou passar a noite oleando lâmina.']),
   camp('kaira', 'c4b', ['happy', 'Forjei pontas novas pros arpões da vila. Pesadas, do jeito certo.'], ['neutral', 'Peixe-espada que se cuide. Corsário também.']),
+  camp('kaira', 'c5a', ['happy', 'O frio deixa o aço mais duro. Vou temperar as lâminas na neve!']),
+  camp('kaira', 'c5b', ['neutral', 'O Corvin me pediu pra forjar um recipiente que aguente calor de brasa. Muito calor.'], ['surprised', 'Disse que é pra um experimento. Ele nunca pede nada pra experimento.']),
 
   camp('ilian', 'c1a', ['neutral', 'Meu mestre dizia que cada fogueira é um pedacinho do sol que alguém guardou.'], ['happy', 'Esta aqui está bem guardada.']),
   camp('ilian', 'c1b', ['sad', 'Rezo pelos que a Ordem apagou. Até pelos monges. Eles também foram enganados.']),
@@ -60,6 +69,8 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('ilian', 'c3b', ['sad', 'Mestre Oswin sorriu no fim. Acho que ele só queria ver a água correr.']),
   camp('ilian', 'c4a', ['neutral', 'Em Salgema rezam pra lua, não pro sol. Por causa das marés.'], ['happy', 'Acho bonito. Luz é luz.']),
   camp('ilian', 'c4b', ['sad', 'Os feridos do porto não tinham nada além de água salgada para os cortes.'], ['neutral', 'Arde, mas limpa. Como a verdade.']),
+  camp('ilian', 'c5a', ['neutral', 'Aqui a luz demora a nascer e tem pressa de ir embora.'], ['happy', 'Mais um motivo pra acender o Farol.']),
+  camp('ilian', 'c5b', ['sad', 'Os textos do Santuário falam de uma névoa que "esquece". Esquece o fogo, os nomes, as vontades.'], ['neutral', 'Eu achava que era metáfora. Agora eu durmo com o tomo aberto.']),
 
   camp('wren', 'c1a', ['neutral', '...Silêncio. Dá pra ouvir a floresta daqui.']),
   camp('wren', 'c1b', ['sad', 'Vela me ensinou a caçar. Agora ela descansa.'], ['neutral', 'Eu caço por ela também.']),
@@ -69,6 +80,8 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('wren', 'c3b', ['neutral', 'Lá embaixo, nos canais, ouvi passos que não eram nossos.'], ['angry', 'Alguém está vigiando a gente.']),
   camp('wren', 'c4a', ['happy', 'Gaivota rouba peixe da mão. Gostei delas.'], ['neutral', 'O vento daqui empurra a flecha. Preciso de uns dias.']),
   camp('wren', 'c4b', ['neutral', 'Os passos que eu ouvia na Capital... ouvi de novo no cais.'], ['angry', 'Alguém veio atrás da gente até aqui.']),
+  camp('wren', 'c5a', ['neutral', 'Os lobos uivam diferente aqui. Mais baixo. Como se tivessem medo de alguma coisa.']),
+  camp('wren', 'c5b', ['happy', 'A Runa me ensinou a ler o vento. Dois dedos à direita.'], ['neutral', 'Ainda erro. Mas erro do lado certo.']),
 
   camp('lys', 'c1a', ['neutral', 'Deixem eu ver esses cortes. Não, Kaira, "é só um arranhão" não é diagnóstico.']),
   camp('lys', 'c1b', ['sad', 'Às vezes ainda acordo cantando o Salmo do Sono.'], ['happy', 'Mas agora tem alguém por perto pra me acordar de volta.']),
@@ -78,6 +91,8 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('lys', 'c3b', ['neutral', 'Tratei de doze queimados hoje.'], ['happy', 'Nenhum pediu o Sono. Todos pediram água. É um bom sinal.']),
   camp('lys', 'c4a', ['neutral', 'As crianças do porto nunca ouviram falar do Sono.'], ['happy', 'Que continue assim.']),
   camp('lys', 'c4b', ['sad', 'Os presos do dique são pescadores. Só pescadores.'], ['angry', 'Teodora Vass vai responder por cada um.']),
+  camp('lys', 'c5a', ['neutral', 'Façam roda perto do fogo. Ninguém dorme sozinho na neve hoje.']),
+  camp('lys', 'c5b', ['sad', 'O Corvin acordou gritando. Disse que ouviu alguém chamar o nome dele no vento.'], ['angry', 'Eu já ouvi uma voz assim, no Ocaso. Vou ficar de olho nele.']),
 
   camp('corvin', 'c1a', ['happy', 'Alguém viu meu caderno? Tem uma fórmula nova! Ou um mapa. Ou uma receita de sopa.']),
   camp('corvin', 'c1b', ['surprised', 'Medi a Crista do Aren enquanto ele dormia. Ela pulsa no ritmo do coração dele!'], ['sad', 'Ele não gostou de acordar com um termômetro na mão.']),
@@ -87,6 +102,8 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('corvin', 'c3b', ['happy', 'Calculei a pressão da comporta de cabeça!'], ['neutral', 'Errei por pouco. Mas a água subiu, então foi um erro elegante.']),
   camp('corvin', 'c4a', ['happy', 'Maré é a lua puxando o mar! Matemática pura!'], ['surprised', 'Por que vocês estão olhando assim? É fascinante!']),
   camp('corvin', 'c4b', ['neutral', 'Calculei a próxima maré baixa. Quatro horas e meia.'], ['happy', 'A Iara disse quatro e quarenta. Ela acertou. Vou fingir que eu também.']),
+  camp('corvin', 'c5a', ['neutral', 'Aqui o frio entra nos ossos. Igual ao inverno em que eu nasci.'], ['happy', 'Mas tudo bem! Calor é só energia em movimento. É só eu me mexer.']),
+  camp('corvin', 'c5b', ['sad', 'As brasas... se juntassem todas num lugar só, ninguém mais teria frio. Nunca mais.'], ['surprised', 'Desculpa. Pensei alto. Esquece. Foi o vento falando. Só o vento.']),
 
   camp('brielle', 'c1a', ['neutral', 'Uma cavaleira dorme com a lança ao lado. Nunca se sabe.']),
   camp('brielle', 'c1b', ['neutral', 'Ouvi histórias do Farol de Brasalva desde pequena. Nunca pensei que veria aceso.']),
@@ -96,6 +113,8 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('brielle', 'c3b', ['angry', 'Os sinos tocaram alarme. A Ordem vai mandar tudo o que tem.'], ['neutral', 'Ótimo. Assim a gente não precisa procurar.']),
   camp('brielle', 'c4a', ['neutral', 'Cavalo não gosta de areia funda. Nem eu.'], ['happy', 'Mas a praia ao amanhecer... vale a lama.']),
   camp('brielle', 'c4b', ['angry', 'A frota da Almirante bloqueia a enseada inteira.'], ['neutral', 'Meu pai dizia: cerco se quebra pelo lado que ninguém vigia.']),
+  camp('brielle', 'c5a', ['angry', 'A Estrela odeia neve. Eu também. Mas a gente segue.']),
+  camp('brielle', 'c5b', ['neutral', 'Os aldeões da Runa nunca viram um cavaleiro de Solmarch.'], ['happy', 'Hoje viram um caindo do cavalo no gelo. Pelo menos foi uma boa primeira impressão.']),
 
   camp('sorrel', 'c1a', ['happy', 'Fogueira, comida e ninguém me cobrando nada? Isso aqui é um sonho.']),
   camp('sorrel', 'c1b', ['neutral', 'Dizem que os Faróis voltaram a acender no norte. Bom pros negócios.']),
@@ -105,6 +124,8 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('sorrel', 'c3b', ['neutral', 'Os contrabandistas da cidade baixa querem ajudar.'], ['happy', 'De graça. Eu também não acreditei.']),
   camp('sorrel', 'c4a', ['happy', 'Salgema! Vendi muito sal aqui. Uns secos, outros... nem tanto.'], ['sad', 'Melhor não falar meu nome no cais.']),
   camp('sorrel', 'c4b', ['neutral', 'Os corsários pagam bem por mapa do dique.'], ['happy', 'Vendi um. Errado. Com muito orgulho.']),
+  camp('sorrel', 'c5a', ['sad', 'Eu tinha um casaco de pele. Vendi no verão. Foi um ótimo negócio. No verão.']),
+  camp('sorrel', 'c5b', ['neutral', 'Os caçadores daqui trocam pele por sal.'], ['happy', 'E quem trouxe sal de Salgema na mochila? Isso mesmo. Agora eu tenho dois casacos.']),
 
   camp('iara', 'c1a', ['neutral', 'Longe do mar eu durmo mal. Falta o barulho das ondas.'], ['happy', 'Alguém aí ronca alto? Serve.']),
   camp('iara', 'c1b', ['happy', 'Meu avô dizia que os Faróis voltariam a acender. Eu ria dele.'], ['neutral', 'Hoje eu devo um pedido de desculpas a um túmulo.']),
@@ -114,4 +135,17 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('iara', 'c3b', ['neutral', 'Na Capital eles pagam o peixe com moeda furada.'], ['happy', 'Aceitei. Moeda furada amarra bem na linha.']),
   camp('iara', 'c4a', ['angry', 'Seis meses escondida nas dunas, afundando barco de corsário à noite.'], ['happy', 'Agora eu tenho um exército. Cuidado, Almirante.']),
   camp('iara', 'c4b', ['sad', 'Meu irmão está preso no dique. Ou estava, na última maré.'], ['neutral', 'Eu conheço cada pedra daquele caminho. Vou trazer ele de volta.']),
+  camp('iara', 'c5a', ['surprised', 'Então isso é neve. Parece espuma de onda que esqueceu de derreter.']),
+  camp('iara', 'c5b', ['neutral', 'O lago congelado debaixo da ponte... tem peixe lá embaixo, eu sei que tem.'], ['happy', 'Amanhã eu faço um buraco e pesco o jantar.']),
+
+  camp('runa', 'c1a', ['neutral', 'Fogueira de vale queima rápido. Lenha mole.'], ['happy', 'Mas o cheiro é bom. Cheira a maçã.']),
+  camp('runa', 'c1b', ['neutral', 'Lá em cima, contávamos os Faróis apagados nas noites de inverno.'], ['happy', 'Hoje eu conto os acesos. É uma conta melhor.']),
+  camp('runa', 'c2a', ['surprised', 'Tanta estrada plana! Dá pra andar sem olhar pro chão!']),
+  camp('runa', 'c2b', ['sad', 'O pântano tem o cheiro da névoa do norte. Não gosto.'], ['neutral', 'Fiquem perto do fogo esta noite.']),
+  camp('runa', 'c3a', ['neutral', 'Casas de pedra, umas em cima das outras.'], ['happy', 'Parece uma montanha que alguém arrumou.']),
+  camp('runa', 'c3b', ['happy', 'Comprei um gorro no mercado. Vermelho, pra eu achar vocês na neve.']),
+  camp('runa', 'c4a', ['surprised', 'O mar não acaba. A montanha pelo menos tem topo.']),
+  camp('runa', 'c4b', ['neutral', 'A maré é igual a avalanche: avisa antes, mas ninguém escuta.'], ['happy', 'A Iara escuta. Gosto dela.']),
+  camp('runa', 'c5a', ['happy', 'Bem-vindos ao Passo da Geada. Pisem onde eu piso.'], ['sad', 'E não sigam os lobos. Não esses.']),
+  camp('runa', 'c5b', ['sad', 'Minha aldeia aguentou três dias. A de vocês, uma noite.'], ['neutral', 'Na ponte, a névoa engrossa. Olhem pros braseiros: onde tem fogo, tem caminho.']),
 ];
