@@ -131,3 +131,62 @@ describe('Capítulo 5 — As Montanhas do Norte (parte 1)', () => {
     }
   });
 });
+
+const PART2 = ['c5s4', 'c5s5'];
+
+describe('Capítulo 5 — parte 2: as ruínas e o Farol da Geada', () => {
+  it('o capítulo tem as cinco fases', () => {
+    expect(DB.chapters.c5.stageIds).toEqual([...PART1, ...PART2]);
+    expect(PART2.map((id) => DB.stages[id].order)).toEqual([4, 5]);
+    for (const id of PART2) expect(DB.stages[id].chapterId).toBe('c5');
+  });
+
+  it('as ruínas dos primeiros portadores ficam na névoa, e o Corvin lê os registros', () => {
+    const s4 = DB.stages.c5s4;
+    expect(s4.fog).toBe(true);
+    expect(s4.map.rows.join('')).toContain('R');
+    const corvinLines = [...s4.preDialogue, ...s4.events.flatMap((e) => e.dialogue), ...s4.postDialogue]
+      .filter((l) => l.speakerId === 'corvin').map((l) => l.text).join(' ');
+    expect(corvinLines).toMatch(/portadores|registros|Crista/i);
+  });
+
+  it('o Farol da Geada: chefe tomado pela névoa, com falas (também com o Corvin)', () => {
+    const s5 = DB.stages.c5s5;
+    const o = s5.objective;
+    expect(o.kind).toBe('boss');
+    const boss = DB.characters[o.targetId!];
+    expect(boss?.villain).toBe(true);
+    expect(boss.look).toBeDefined();
+    expect(s5.units.find((u) => u.characterId === o.targetId)?.boss).toBe(true);
+    expect(DB.bossTalks.some((t) => t.bossId === o.targetId && !t.heroId)).toBe(true);
+    expect(DB.bossTalks.some((t) => t.bossId === o.targetId && t.heroId === 'corvin')).toBe(true);
+    // O Farol (terreno de luz) está no mapa.
+    expect(s5.map.rows.join('')).toContain('L');
+  });
+
+  it('o fim do capítulo: o Farol acende e o Corvin rouba a brasa', () => {
+    const last = DB.stages.c5s5.postDialogue;
+    expect(last[last.length - 1].text).toContain('Fim do Capítulo 5');
+    const corvin = last.filter((l) => l.speakerId === 'corvin').map((l) => l.text).join(' ');
+    expect(corvin).toMatch(/brasa/i);
+    const fallen = DB.stages.c5s5.postDialogueFallen ?? [];
+    expect(fallen[fallen.length - 1].text).toContain('Fim do Capítulo 5');
+  });
+
+  it('cada fase da parte 2 tem ponto na jornada, ao norte', () => {
+    for (const id of PART2) {
+      const node = DB.journey.find((n) => n.stageId === id);
+      expect(node, id).toBeDefined();
+      expect(node!.y, id).toBeLessThan(0.35);
+    }
+  });
+
+  it('as fases abrem com o time pré-montado', () => {
+    const save = newCampaignAt('casual', 'c5', DB);
+    for (const id of PART2) {
+      const state = new BattleState(DB.stages[id], DB, { seed: 1, units: buildStageUnits(DB.stages[id], save, DB) });
+      expect(state.unitsOf('player').length, id).toBeGreaterThanOrEqual(10);
+      expect(state.unitsOf('enemy').length, id).toBeGreaterThan(0);
+    }
+  });
+});

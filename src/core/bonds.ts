@@ -1,5 +1,6 @@
 import type { GameDatabase } from '../data';
 import type { BondDef, BondState, DialogueLine, Faction, SaveData } from '../data/types';
+import { isActiveMember } from './roster';
 import type { Point } from './grid';
 
 /**
@@ -42,7 +43,7 @@ export function bondState(bonds: Record<string, BondState> | undefined, key: str
 
 /** Conversas liberadas e ainda não vistas (os dois heróis vivos no time). */
 export function pendingTalks(save: SaveData, db: GameDatabase): { bond: BondDef; rank: number }[] {
-  const alive = new Set(save.roster.filter((r) => r.alive).map((r) => r.characterId));
+  const alive = new Set(save.roster.filter(isActiveMember).map((r) => r.characterId));
   const out: { bond: BondDef; rank: number }[] = [];
   for (const bond of db.bonds) {
     if (!alive.has(bond.a) || !alive.has(bond.b)) continue;

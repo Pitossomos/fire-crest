@@ -29,11 +29,12 @@ describe('trilha da batalha', () => {
 });
 
 describe('fim de capítulo', () => {
-  it('todo capítulo tem um texto de encerramento, e o Cap. 4 fecha o arco', () => {
+  it('todo capítulo tem um texto de encerramento, e o Cap. 5 fecha o arco', () => {
     for (const id of DB.chapterOrder) expect(DB.chapters[id].ending, id).toBeTruthy();
     expect(DB.chapters.c3.nextChapterId).toBe('c4');
-    expect(DB.chapters.c4.nextChapterId).toBeUndefined();
-    for (const [stage, n] of [['c3s5', 3], ['c4s5', 4]] as const) {
+    expect(DB.chapters.c4.nextChapterId).toBe('c5');
+    expect(DB.chapters.c5.nextChapterId).toBeUndefined();
+    for (const [stage, n] of [['c3s5', 3], ['c4s5', 4], ['c5s5', 5]] as const) {
       const last = DB.stages[stage].postDialogue;
       expect(last[last.length - 1].text, stage).toContain(`Fim do Capítulo ${n}`);
     }

@@ -2,6 +2,7 @@ import { createUnitFor } from './difficulty';
 import { heroUnit } from './hero-unit';
 import { BattleTally } from './records';
 import type { BondState, CacheDef, Difficulty, Faction, InventorySlot, RosterEntry, StageDef, UnitPlacement } from '../data/types';
+import { isActiveMember } from './roster';
 import { lookup } from '../data';
 import { MAX_ITEMS } from './party';
 import type { GameDatabase } from '../data';
@@ -194,13 +195,15 @@ export class BattleState {
    * Cria uma unidade no meio da batalha (reforço/recruta). Se o tile pedido
    * estiver ocupado, usa o tile livre e transponível mais próximo.
    */
-  /** Um herói do roster caído no Clássico não volta por evento. */
+  /** Um herói do roster caído no Clássico, ou fora do time (`away`), não volta por evento. */
   canSpawn(p: UnitPlacement): boolean {
-    return !p.characterId || this.roster.find((r) => r.characterId === p.characterId)?.alive !== false;
+    const e = p.characterId ? this.roster.find((r) => r.characterId === p.characterId) : undefined;
+    if (!e) return true;
+    return e.away ? p.faction !== 'player' : e.alive;
   }
 
   spawnUnit(p: UnitPlacement): Unit {
-    const entry = p.characterId ? this.roster.find((r) => r.characterId === p.characterId && r.alive) : undefined;
+    const entry = p.characterId ? this.roster.find((r) => r.characterId === p.characterId && isActiveMember(r)) : undefined;
     const unit = entry
       ? heroUnit(p, entry, this.db, this.nextIndex++)
       : createUnitFor(p, this.db, this.nextIndex++, this.difficulty, this.enemyFloor);

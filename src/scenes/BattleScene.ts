@@ -19,7 +19,7 @@ import { type EventEffects, EventEngine } from '../core/events';
 import { runDialogue } from './DialogueScene';
 import type { ResultData } from './ResultScene';
 import type { BattleData } from './scene-data';
-import { applyVictory, buildStageUnits, currentStageId, devSaveForStage } from '../core/campaign';
+import { applyVictory, buildStageUnits, closingDialogue, currentStageId, devSaveForStage } from '../core/campaign';
 import { applySkirmish, generateSkirmish } from '../core/skirmish';
 import { battleHeroes, highlightText, stageMvp } from '../core/records';
 import { difficultyOf } from '../core/difficulty';
@@ -813,8 +813,9 @@ export class BattleScene extends Phaser.Scene {
     if (result === 'victory') {
       const mvp = stageMvp(this.state.tally, battleHeroes(this.state.units));
       if (mvp) highlight = highlightText(DB.characters[mvp]?.name ?? mvp, this.state.tally.row(mvp));
-      await this.dialogue(this.state.stage.postDialogue);
       save = this.skirmish !== undefined ? applySkirmish(this.save, this.state) : applyVictory(this.save, this.state);
+      // O fim da fase depende do resultado (a variante Esvaída do Corvin no Clássico).
+      await this.dialogue(closingDialogue(this.state.stage, save));
       writeSave(save);
     }
     this.cameras.main.fadeOut(300);

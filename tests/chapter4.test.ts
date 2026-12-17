@@ -125,9 +125,10 @@ describe('Capítulo 4, parte 2 — a Almirante e o Farol das Marés', () => {
     expect(all.some((u) => u.characterId === 'seraphine' && u.faction === 'enemy')).toBe(true);
   });
 
-  it('o fim do Cap. 4 fecha o arco e oferece o Novo Jogo+', () => {
+  it('o fim do Cap. 4 segue para o Cap. 5 (o arco agora fecha no Cap. 5)', () => {
     const save = newCampaignAt('casual', 'c4', DB);
-    expect(canNewGamePlus({ ...save, nextStageIndex: 5 }, DB)).toBe(true);
+    expect(canNewGamePlus({ ...save, nextStageIndex: 5 }, DB)).toBe(false);
+    expect(startNextChapter({ ...save, nextStageIndex: 5 }, DB)?.chapterId).toBe('c5');
     expect(canNewGamePlus({ ...save, chapterId: 'c3', nextStageIndex: 5 }, DB)).toBe(false);
     expect(startNextChapter({ ...newCampaignAt('casual', 'c3', DB), nextStageIndex: 5 }, DB)?.chapterId).toBe('c4');
   });

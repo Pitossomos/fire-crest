@@ -10,6 +10,7 @@ export const CHAPTER_4: ChapterDef = {
   order: 4,
   name: 'A Costa das Marés',
   stageIds: [C4_STAGE_1.id, C4_STAGE_2.id, C4_STAGE_3.id, C4_STAGE_4.id, C4_STAGE_5.id],
+  nextChapterId: 'c5',
   ending: 'A Almirante caiu, e o Farol das Marés acendeu: quatro dos Sete Faróis voltaram a brilhar.',
   // Time para começar o Capítulo 4 direto do título: todos com a classe mestra.
   premade: [

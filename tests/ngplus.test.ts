@@ -15,12 +15,12 @@ import { STAGE_4 } from '../src/data/chapter1/stage4';
 import type { SaveData } from '../src/data/types';
 import type { Unit } from '../src/core/unit';
 
-/** Save no fim do arco: time do Cap. 4 pré-montado, com o capítulo 4 todo vencido. */
+/** Save no fim do arco: time do Cap. 5 pré-montado, com o capítulo 5 todo vencido. */
 function arcDone(mode: 'classic' | 'casual' = 'classic'): SaveData {
-  const c4 = newCampaignAt(mode, 'c4', DB);
+  const c5 = newCampaignAt(mode, 'c5', DB);
   return {
-    ...c4,
-    nextStageIndex: DB.chapters.c4.stageIds.length,
+    ...c5,
+    nextStageIndex: DB.chapters.c5.stageIds.length,
     bonds: { 'aren|mira': { points: 9, rank: 2 } },
     seen: { classes: ['bandit'], characters: ['brom'] },
     records: { aren: { battles: 15, kills: 30, damageDealt: 400, damageTaken: 120, heals: 0, falls: 0, mvps: 6 } },
@@ -38,6 +38,8 @@ describe('Novo Jogo+', () => {
     expect(canNewGamePlus({ ...newCampaignAt('classic', 'c4', DB), nextStageIndex: 2 }, DB)).toBe(false);
     // O Cap. 3 não fecha mais o arco: depois dele vem o Cap. 4.
     expect(canNewGamePlus({ ...newCampaignAt('classic', 'c3', DB), nextStageIndex: DB.chapters.c3.stageIds.length }, DB)).toBe(false);
+    // Nem o Cap. 4: depois dele vem o Cap. 5.
+    expect(canNewGamePlus({ ...newCampaignAt('classic', 'c4', DB), nextStageIndex: DB.chapters.c4.stageIds.length }, DB)).toBe(false);
     expect(canNewGamePlus(arcDone(), DB)).toBe(true);
   });
 
@@ -59,7 +61,7 @@ describe('Novo Jogo+', () => {
     expect(cycleOf(newCampaign('classic'))).toBe(0);
     const ng1 = newGamePlus(arcDone(), DB);
     expect(cycleOf(ng1)).toBe(1);
-    const ng2 = newGamePlus({ ...ng1, chapterId: 'c4', nextStageIndex: DB.chapters.c4.stageIds.length }, DB);
+    const ng2 = newGamePlus({ ...ng1, chapterId: 'c5', nextStageIndex: DB.chapters.c5.stageIds.length }, DB);
     expect(cycleOf(ng2)).toBe(2);
   });
 

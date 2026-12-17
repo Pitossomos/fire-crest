@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { BOND_RANKS, bondKey, pendingTalks, viewTalk } from '../core/bonds';
 import { campSegment, campTalk } from '../core/camp';
-import { currentStageId, rosterClassId } from '../core/campaign';
+import { currentStageId, isActiveMember, rosterClassId } from '../core/campaign';
 import { DB } from '../data';
 import type { RosterEntry, SaveData } from '../data/types';
 import { COLORS, CONTENT, FONT_TITLE, FONT_UI, GAME_HEIGHT, GAME_WIDTH, fs, fsize } from '../render/layout';
@@ -103,7 +103,7 @@ export class CampScene extends Phaser.Scene {
   // --- Menus -----------------------------------------------------------------
 
   private alive(): RosterEntry[] {
-    return this.save.roster.filter((r) => r.alive);
+    return this.save.roster.filter(isActiveMember);
   }
 
   private setMenu(step: string, options: TextMenuOption[], onPick: (id: string) => void, onCancel?: () => void): void {

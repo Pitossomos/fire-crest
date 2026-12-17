@@ -189,6 +189,7 @@ erDiagram
     string armorId FK "-> ArmorDef; opcional"
     list items "InventorySlot[]"
     boolean alive
+    boolean away "opcional"
   }
   SaveData {
     number version
@@ -219,6 +220,8 @@ erDiagram
     list postDialogue "DialogueLine[]"
     list events "EventTrigger[]"
     list recruitOnClear FK "-> CharacterDef; opcional"
+    list leavesOnClear FK "-> CharacterDef; opcional"
+    list postDialogueFallen "opcional; DialogueLine[]"
     list caches "opcional; CacheDef[]"
     TimeOfDay timeOfDay "opcional"
     TrackId bossTheme "opcional"
@@ -349,11 +352,13 @@ erDiagram
   SeenRecord }o--o{ ClassDef_ : "classes"
   StageDef ||--o{ CacheDef : "caches"
   StageDef ||--o{ DialogueLine : "postDialogue"
+  StageDef ||--o{ DialogueLine : "postDialogueFallen"
   StageDef ||--o{ DialogueLine : "preDialogue"
   StageDef ||--o{ EventTrigger : "events"
   StageDef ||--o{ UnitPlacement : "units"
   StageDef ||--|| MapDef : "map"
   StageDef ||--|| ObjectiveDef : "objective"
+  StageDef }o--o{ CharacterDef : "leavesOnClear"
   StageDef }o--o{ CharacterDef : "recruitOnClear"
   StageDef }o--|| ChapterDef : "chapterId"
   SuspendData ||--o{ SuspendedUnit : "units"

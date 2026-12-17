@@ -704,8 +704,10 @@ classDiagram
   Selection --> Unit : unit
   SlotEntry --> SaveData : save
   StageDef "1" *-- "*" CacheDef : caches
+  StageDef "1" *-- "*" CharacterDef : leavesOnClear
   StageDef "1" *-- "*" CharacterDef : recruitOnClear
   StageDef "1" *-- "*" DialogueLine : postDialogue
+  StageDef "1" *-- "*" DialogueLine : postDialogueFallen
   StageDef "1" *-- "*" DialogueLine : preDialogue
   StageDef "1" *-- "*" EventTrigger : events
   StageDef "1" *-- "*" UnitPlacement : units
@@ -952,6 +954,8 @@ classDiagram
       +buildStageUnits(stage: StageDef, save: SaveData, db: GameDatabase) Unit[]
       +canNewGamePlus(save: SaveData, db: GameDatabase) boolean
       +newGamePlus(save: SaveData, db: GameDatabase) SaveData
+      +awayFate(save: SaveData, characterId: string) away | hollowed | undefined
+      +closingDialogue(stage: StageDef, save: SaveData) DialogueLine[]
       +applyVictory(save: SaveData, state: BattleState) SaveData
       +promotionOptions(entry: RosterEntry, db: GameDatabase) string[]
       +canPromote(entry: RosterEntry, db: GameDatabase) boolean
@@ -1180,6 +1184,7 @@ classDiagram
     }
     class mod_core_roster["roster.ts"] {
       <<module>>
+      +isActiveMember(entry: RosterEntry) boolean
       +rosterClassId(entry: RosterEntry, db: GameDatabase) string
       +scaledLevel(level: number, classDef: ClassDef) number
     }
@@ -1531,6 +1536,8 @@ classDiagram
       +postDialogue: DialogueLine[]
       +events: EventTrigger[]
       +recruitOnClear?: Ref~CharacterDef~[]
+      +leavesOnClear?: Ref~CharacterDef~[]
+      +postDialogueFallen?: DialogueLine[]
       +caches?: CacheDef[]
       +timeOfDay?: TimeOfDay
       +bossTheme?: TrackId
@@ -1563,6 +1570,7 @@ classDiagram
       +armorId?: Ref~ArmorDef~
       +items: InventorySlot[]
       +alive: boolean
+      +away?: boolean
     }
     class Convoy {
       <<interface>>
@@ -1738,8 +1746,10 @@ classDiagram
   SeenRecord "1" *-- "*" CharacterDef : characters
   SeenRecord "1" *-- "*" ClassDef : classes
   StageDef "1" *-- "*" CacheDef : caches
+  StageDef "1" *-- "*" CharacterDef : leavesOnClear
   StageDef "1" *-- "*" CharacterDef : recruitOnClear
   StageDef "1" *-- "*" DialogueLine : postDialogue
+  StageDef "1" *-- "*" DialogueLine : postDialogueFallen
   StageDef "1" *-- "*" DialogueLine : preDialogue
   StageDef "1" *-- "*" EventTrigger : events
   StageDef "1" *-- "*" UnitPlacement : units

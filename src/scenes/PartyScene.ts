@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { canPromote, promote, promotionOptions, rosterClassId } from '../core/campaign';
+import { canPromote, isActiveMember, promote, promotionOptions, rosterClassId } from '../core/campaign';
 import { applyArmor, armorBonusLabel } from '../core/equipment';
 import {
   MAX_ITEMS, canEquip, canEquipArmor, equipArmor, equipWeapon, giveItem, removeArmor, storeItem, takeItem,
@@ -106,7 +106,7 @@ export class PartyScene extends Phaser.Scene {
   // ---------------------------------------------------------------------------
 
   private alive(): RosterEntry[] {
-    return this.save.roster.filter((r) => r.alive);
+    return this.save.roster.filter(isActiveMember);
   }
 
   private entry(id: string): RosterEntry {

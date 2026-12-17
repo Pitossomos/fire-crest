@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import {
-  canPromote, currentChapter, currentStageId, cycleOf, isChapterDone, newGamePlus, rosterClassId, startNextChapter,
+  canPromote, currentChapter, currentStageId, cycleOf, isActiveMember, isChapterDone, newGamePlus, rosterClassId, startNextChapter,
 } from '../core/campaign';
 import { DB } from '../data';
 import type { SaveData } from '../data/types';
@@ -77,7 +77,7 @@ export class ResultScene extends Phaser.Scene {
       // Fim da campanha disponível: encerramento do arco logo abaixo do time,
       // sem encostar no menu (que cresce com o Novo Jogo+).
       const rows = Math.ceil(save.roster.length / (CONTENT.width < 700 ? 2 : 4));
-      const end = this.add.text(cx, 0, 'Fim do primeiro arco: quatro dos Sete Faróis brilham. Os outros três esperam: obrigado por jogar!', {
+      const end = this.add.text(cx, 0, arcEndText(DB.chapters[save.chapterId].order), {
         fontFamily: FONT_UI, fontSize: fs(15), color: COLORS.accent, align: 'center', wordWrap: { width: CONTENT.width - 40 },
       }).setOrigin(0.5, 1);
       end.setY(Math.min(this.rosterTop + rows * 78 + 22 + end.height, menuTop - 4));
@@ -163,16 +163,30 @@ export class ResultScene extends Phaser.Scene {
       const x = CONTENT.x + 16 + (i % cols) * (cardW + 10);
       const y = this.rosterTop + Math.floor(i / cols) * (cardH + 8);
       const ready = canPromote(r, DB);
+      const active = isActiveMember(r);
       this.add.rectangle(x, y, cardW, cardH, COLORS.panel, 1).setOrigin(0)
-        .setStrokeStyle(2, !r.alive ? 0x4a2a2a : ready ? 0x7cfc9a : COLORS.panelBorder);
+        .setStrokeStyle(2, !active ? 0x4a2a2a : ready ? 0x7cfc9a : COLORS.panelBorder);
       const star = (cls.tier ?? 1) > 2 ? ' ★★' : (cls.tier ?? 1) > 1 ? ' ★' : '';
-      this.add.text(x + 8, y + 5, `${ch.name}${star}`, { fontFamily: FONT_UI, fontSize: '13px', color: r.alive ? COLORS.accent : '#8a6a6a' });
+      this.add.text(x + 8, y + 5, `${ch.name}${star}`, { fontFamily: FONT_UI, fontSize: '13px', color: active ? COLORS.accent : '#8a6a6a' });
       const s = r.stats;
-      const lines = r.alive
+      const first = ch.name.split(' ')[0];
+      const lines = active
         ? [`${cls.name}  Nv ${r.level}`, `HP ${s.hp} FOR ${s.str} MAG ${s.mag} HAB ${s.skl}`, `VEL ${s.spd} SOR ${s.lck} DEF ${s.def} RES ${s.res}`]
-        : ['Caiu em batalha.', 'Sua chama não será esquecida.'];
+        : r.away && r.alive ? [`${first} partiu na névoa`, 'com a brasa do Farol.']
+          : r.away ? ['O Cinzento ergueu', `o corpo de ${first}.`]
+            : ['Caiu em batalha.', 'Sua chama não será esquecida.'];
       // Três linhas de 11px cabem nos 70px do cartão sem encostar na borda de baixo.
       this.add.text(x + 8, y + 22, lines.join('\n'), { fontFamily: FONT_UI, fontSize: '11px', color: COLORS.text, lineSpacing: 1 });
     });
   }
+}
+
+const COUNT = ['nenhum', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete'];
+
+/** Encerramento do arco jogável: quantos dos Sete Faróis já brilham (um por capítulo). */
+function arcEndText(lit: number): string {
+  const n = Math.max(0, Math.min(7, lit));
+  const left = 7 - n;
+  const rest = left === 1 ? 'O último espera' : `Os outros ${COUNT[left]} esperam`;
+  return `Fim do arco: ${COUNT[n]} dos Sete Faróis brilham. ${rest}: obrigado por jogar!`;
 }

@@ -1,10 +1,10 @@
-import { PROMOTION_LEVEL, rosterClassId } from './roster';
+import { PROMOTION_LEVEL, isActiveMember, rosterClassId } from './roster';
 import { heroUnit } from './hero-unit';
 import { cycleOf, enemyFloor } from './ngplus';
 import { mergeRecords } from './records';
 import type { GameDatabase } from '../data';
 import { lookup } from '../data';
-import type { ChapterDef, GameMode, RosterEntry, SaveData, StageDef } from '../data/types';
+import type { ChapterDef, Convoy, DialogueLine, GameMode, RosterEntry, SaveData, StageDef } from '../data/types';
 import type { BattleState } from './battle-state';
 import { Unit } from './unit';
 import { createUnit } from './unit-factory';
@@ -114,7 +114,7 @@ export function startNextChapter(save: SaveData, db: GameDatabase): SaveData | u
 /**
  * Monta as unidades da fase aplicando o roster:
  * - heróis do roster entram com classe, nível, EXP, atributos e itens salvos;
- * - heróis mortos (modo Clássico) ficam de fora;
+ * - heróis mortos (modo Clássico) e ausentes (`away`) ficam de fora;
  * - heróis fora do roster só entram na primeira fase ou se `joins: true`;
  * - um NPC ou recruta que já está no roster (Novo Jogo+) entra como herói;
  * - inimigos e aliados NPC vêm da fase, com a dificuldade e, no NG+, o piso
@@ -128,6 +128,8 @@ export function buildStageUnits(stage: StageDef, save: SaveData, db: GameDatabas
   const slots: (Unit | null | undefined)[] = stage.units.map((p, i) => {
     if (!p.characterId) return undefined;
     const entry = save.roster.find((r) => r.characterId === p.characterId);
+    // Ausente: fora do time; num lugar que não é de herói (o Corvin inimigo), vem da fase.
+    if (entry?.away) return p.faction === 'player' ? null : undefined;
     if (entry) return entry.alive ? heroUnit(p, entry, db, i) : null;
     if (p.faction !== 'player') return undefined;
     return firstStage || p.joins ? createUnit(p, db, i) : null;
@@ -151,10 +153,47 @@ export function canNewGamePlus(save: SaveData, db: GameDatabase): boolean {
  * Novo Jogo+: a jornada recomeça no Cap. 1, Fase 1, com o time como está
  * (níveis, classes, armas, itens), o baú, os laços, o bestiário e as
  * estatísticas. No Clássico, os caídos continuam caídos. Os inimigos sobem
- * de nível pelo time (`enemyFloor`).
+ * de nível pelo time (`enemyFloor`). Quem saiu do time (`away`) volta, e
+ * a arma que era dele sai do baú.
  */
 export function newGamePlus(save: SaveData, db: GameDatabase): SaveData {
-  return { ...save, chapterId: db.chapterOrder[0], nextStageIndex: 0, cycle: cycleOf(save) + 1 };
+  let weapons = save.convoy.weapons;
+  const roster = save.roster.map((r) => {
+    if (!r.away) return r;
+    const { away: _, ...back } = r;
+    if (back.alive) weapons = withoutOne(weapons, back.weaponId);
+    return back;
+  });
+  return {
+    ...save, roster, convoy: { ...save.convoy, weapons },
+    chapterId: db.chapterOrder[0], nextStageIndex: 0, cycle: cycleOf(save) + 1,
+  };
+}
+
+/** A lista sem a primeira ocorrência de `id` (igual, se não houver). */
+function withoutOne<T>(list: T[], id: T): T[] {
+  const i = list.indexOf(id);
+  return i < 0 ? list : [...list.slice(0, i), ...list.slice(i + 1)];
+}
+
+/**
+ * Destino de um herói que saiu do time por história: `away` (vivo, longe do
+ * time) ou `hollowed` (caiu no Clássico: o Cinzento ergue o corpo, a
+ * variante Esvaída). `undefined` se ele não saiu.
+ */
+export function awayFate(save: SaveData, characterId: string): 'away' | 'hollowed' | undefined {
+  const entry = save.roster.find((r) => r.characterId === characterId);
+  if (!entry?.away) return undefined;
+  return entry.alive ? 'away' : 'hollowed';
+}
+
+/**
+ * Falas do fim da fase, pelo save já atualizado com a vitória: o fim
+ * alternativo (`postDialogueFallen`) quando quem sairia do time já caiu.
+ */
+export function closingDialogue(stage: StageDef, save: SaveData): DialogueLine[] {
+  const fallen = (stage.leavesOnClear ?? []).some((id) => awayFate(save, id) === 'hollowed');
+  return fallen && stage.postDialogueFallen ? stage.postDialogueFallen : stage.postDialogue;
 }
 
 function toEntry(u: Unit, alive: boolean): RosterEntry {
@@ -187,6 +226,21 @@ export function applyVictory(save: SaveData, state: BattleState): SaveData {
     if (!isMember && !clearRecruit) continue;
     roster.set(u.characterId, toEntry(u, u.isAlive() || save.mode === 'casual'));
   }
+  // Quem sai do time deixa o que carrega no baú; caído (Clássico), só fica marcado.
+  const left: Convoy = { items: [], weapons: [], armors: [] };
+  for (const id of state.stage.leavesOnClear ?? []) {
+    const e = roster.get(id);
+    if (!e) continue;
+    if (!e.alive) {
+      roster.set(id, { ...e, away: true });
+      continue;
+    }
+    left.weapons.push(e.weaponId);
+    if (e.armorId) left.armors.push(e.armorId);
+    left.items.push(...e.items);
+    const { armorId: _, ...rest } = e;
+    roster.set(id, { ...rest, items: [], away: true });
+  }
   return {
     ...save,
     roster: [...roster.values()],
@@ -195,14 +249,14 @@ export function applyVictory(save: SaveData, state: BattleState): SaveData {
     seen: recordSeen(save.seen, state.units),
     records: mergeRecords(save.records, state),
     convoy: {
-      items: [...save.convoy.items, ...state.found.items],
-      weapons: [...save.convoy.weapons, ...state.found.weapons],
-      armors: [...save.convoy.armors, ...state.found.armors],
+      items: [...save.convoy.items, ...state.found.items, ...left.items],
+      weapons: [...save.convoy.weapons, ...state.found.weapons, ...left.weapons],
+      armors: [...save.convoy.armors, ...state.found.armors, ...left.armors],
     },
   };
 }
 
-export { rosterClassId } from './roster';
+export { isActiveMember, rosterClassId } from './roster';
 
 /** Classes para as quais o herói pode promover (uma, ou dois caminhos no tier 3). */
 export function promotionOptions(entry: RosterEntry, db: GameDatabase): string[] {
@@ -211,7 +265,7 @@ export function promotionOptions(entry: RosterEntry, db: GameDatabase): string[]
 
 /** O herói pode ser promovido agora (vivo, nível 5+, classe com promoção)? */
 export function canPromote(entry: RosterEntry, db: GameDatabase): boolean {
-  return entry.alive && entry.level >= PROMOTION_LEVEL && promotionOptions(entry, db).length > 0;
+  return isActiveMember(entry) && entry.level >= PROMOTION_LEVEL && promotionOptions(entry, db).length > 0;
 }
 
 /**
@@ -234,9 +288,9 @@ export function promote(save: SaveData, characterId: string, db: GameDatabase, t
   return { ...save, roster: save.roster.map((r) => (r.characterId === characterId ? promoted : r)) };
 }
 
-/** Membros vivos do roster (para a tela de resultado). */
+/** Membros vivos e no time (para a tela de resultado). */
 export function livingRoster(save: SaveData): RosterEntry[] {
-  return save.roster.filter((r) => r.alive);
+  return save.roster.filter(isActiveMember);
 }
 
 /**
