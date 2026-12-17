@@ -14,8 +14,9 @@ function camp(characterId: string, segment: CampSegment, ...lines: [Mood, string
  * c1b (fim do Capítulo 1), c2a (começo do Capítulo 2), c2b (fim do Capítulo 2),
  * c3a (chegada à Capital), c3b (depois do mercado e dos aquedutos),
  * c4a (chegada à Costa das Marés), c4b (diante do dique), c5a (o Passo da
- * Geada), c5b (antes da Ponte de Gelo), c6a (a entrada do Vale Cinzento) e
- * c6b (depois da aldeia dos Esvaídos).
+ * Geada), c5b (antes da Ponte de Gelo), c6a (a entrada do Vale Cinzento),
+ * c6b (depois da aldeia dos Esvaídos), c7a (a planície de cinzas, rumo ao
+ * Farol do Sol) e c7b (diante do portão; o Corvin, se voltou, fala da volta).
  */
 export const CAMP_TALKS: CampTalk[] = [
   camp('aren', 'c1a', ['sad', 'Ainda sinto o cheiro de fumaça de Brasalva na roupa.'], ['neutral', 'Mas a Crista... quando eu fecho a mão, ela fica quentinha. Como se dissesse "continua".']),
@@ -187,4 +188,31 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('vela_guardian', 'c5b', ['sad', 'O alquimista fala sozinho à noite. Eu conheço essa voz.'], ['neutral', 'Alguém precisa ficar acordado com ele. Hoje sou eu.']),
   camp('vela_guardian', 'c6a', ['sad', 'Eu me lembro deste vale. Da névoa por dentro. Do silêncio.'], ['angry', 'Não vou voltar pra ele. Nem deixar mais ninguém entrar.']),
   camp('vela_guardian', 'c6b', ['neutral', 'A luz do Farol me achou no escuro. Foi a Wren que segurou a lanterna.'], ['happy', 'Agora é a minha vez de segurar a lanterna. Pelo alquimista.']),
+  // Cap. 7: o último Farol. No c7a o Corvin ainda está do outro lado; o c7b dele só aparece se ele voltou.
+  camp('aren', 'c7a', ['neutral', 'Seis Faróis atrás da gente. Dá pra ver a luz deles daqui, em fila, até o horizonte.'], ['sad', 'E na frente, só cinza. É aqui que a Chuva de Brasas começou.']),
+  camp('aren', 'c7b', ['neutral', 'Amanhã, o portão do Farol do Sol.'], ['happy', 'Se o Corvin estiver lá, eu vou falar com ele primeiro. Antes de qualquer espada.']),
+  camp('mira', 'c7a', ['neutral', 'O mapa acaba aqui. Literalmente: a folha não tem mais espaço.'], ['happy', 'Vou colar outra folha. A gente não para no fim do papel.']),
+  camp('mira', 'c7b', ['sad', 'Guardei aquele canto do mapa pro Corvin assinar.'], ['neutral', 'Ainda está em branco. Ainda dá tempo.']),
+  camp('hadric', 'c7a', ['neutral', 'Trinta anos guardando um portão. Agora vou bater em outro.'], ['happy', 'A diferença é que desta vez eu sei por que estou aqui.']),
+  camp('hadric', 'c7b', ['sad', 'O rapaz alquimista consertou minha lanterna sem eu pedir, no primeiro inverno.'], ['neutral', 'Quem ensina isso não é mau. Só está com frio.']),
+  camp('kaira', 'c7a', ['angry', 'Cinza até o horizonte. Nem os corvos vêm aqui.'], ['neutral', 'Bom. Menos plateia pra quando a gente vencer.']),
+  camp('kaira', 'c7b', ['neutral', 'Eu treinei com o Corvin todo dia, no começo da viagem. Ele errava a guarda sempre do mesmo lado.'], ['sad', 'Amanhã, se ele vier pra cima de mim, eu vou lembrar disso. E não vou usar.']),
+  camp('ilian', 'c7a', ['neutral', 'As escrituras dizem que o sol mora no último Farol.'], ['sad', 'Não dizem o que acontece se ele já estiver cansado de morar.']),
+  camp('ilian', 'c7b', ['neutral', 'Rezei pelo Corvin hoje. Não pra ele voltar.'], ['happy', 'Pra ele ter coragem de escolher. Voltar é com ele.']),
+  camp('wren', 'c7a', ['neutral', 'Daqui eu acerto um pássaro a duzentos passos. Não tem nenhum pássaro.'], ['sad', 'Tudo aqui virou cinza. Até o vento.']),
+  camp('wren', 'c7b', ['sad', 'Ele não atirou em mim na aldeia. Eu vi.'], ['neutral', 'Amanhã eu baixo o arco primeiro. Se ele baixar o dele, a gente conversa.']),
+  camp('lys', 'c7a', ['neutral', 'A Crista está mais quente aqui. Como uma criança chegando perto de casa.'], ['sad', 'Ou uma vela chegando perto do fim.']),
+  camp('lys', 'c7b', ['neutral', 'Cuidei das queimaduras do Corvin cem vezes. Ele nunca reclamava.'], ['sad', 'Acho que reclamava por dentro. Eu devia ter perguntado.']),
+  camp('corvin', 'c7a', ['sad', '(Do outro lado da névoa, uma fogueira fria.) Seis Faróis. Eles conseguiram sem mim.'], ['neutral', '(O Cinzento sussurra. Pela primeira vez, ele não escuta.)']),
+  camp('corvin', 'c7b', ['sad', 'Vocês guardaram meu lugar na fogueira. Eu vi a caneca, vazia, do lado da Mira.'], ['happy', 'Eu li o fim dos registros, Aren. Juntar as brasas pode consumir o sol. Mas sozinho, consome com certeza. Então: juntos.']),
+  camp('brielle', 'c7a', ['neutral', 'Os cavalos não querem pisar na cinza. Eu entendo.'], ['angry', 'Mas a cavalaria de Solmarch já passou por pior. Avante.']),
+  camp('brielle', 'c7b', ['neutral', 'Um cavaleiro que deserta perde as esporas. É a lei.'], ['happy', 'A lei também diz que o rei pode devolvê-las. Aren é o rei.']),
+  camp('sorrel', 'c7a', ['neutral', 'Nada pra roubar aqui. É a primeira vez que isso me deixa nervoso.'], ['happy', 'Vou roubar a vitória, então. Ninguém vigia ela.']),
+  camp('sorrel', 'c7b', ['neutral', 'O Corvin me pagava pra eu não contar quando ele dormia lendo.'], ['sad', 'Ainda tenho as moedas. Vou devolver quando ele voltar. Com juros.']),
+  camp('iara', 'c7a', ['neutral', 'Em Salgema, a gente diz que o mar acaba onde o sol nasce.'], ['happy', 'Viemos pelo lado errado, mas chegamos.']),
+  camp('iara', 'c7b', ['neutral', 'Na costa, quem se perde no nevoeiro volta seguindo o farol.'], ['happy', 'Então a gente acende o maior de todos. Aí ninguém mais se perde.']),
+  camp('runa', 'c7a', ['neutral', 'Rastros de lobo, de gente, de nada. A cinza apaga tudo em uma hora.'], ['angry', 'Então eu memorizo. Ninguém se perde enquanto eu estiver olhando.']),
+  camp('runa', 'c7b', ['sad', 'O alquimista me ensinou a ler as runas do Farol da Geada.'], ['neutral', 'Uma delas dizia "volta". Achei que era sobre o caminho. Agora não sei.']),
+  camp('vela_guardian', 'c7a', ['neutral', 'O Cinzento é mais fraco aqui. Ele tem medo do que dorme no último Farol.'], ['angry', 'Ótimo. Que tenha.']),
+  camp('vela_guardian', 'c7b', ['sad', 'A névoa me chamou pelo nome durante anos. Quem me chamou de volta foi a Wren.'], ['neutral', 'Alguém precisa chamar o alquimista pelo nome. Não pelo nome que a névoa deu.']),
 ];

@@ -251,6 +251,18 @@ export interface EventTrigger {
   dialogue: DialogueLine[];
   spawns: UnitPlacement[];
   recruitId?: Ref<CharacterDef>;
+  /**
+   * Conversa que traz de volta um herói ausente (`away`) que luta do outro
+   * lado: ele passa para o time com os dados do roster (a volta do Corvin).
+   */
+  rejoinId?: Ref<CharacterDef>;
+  /** `unitDefeated`: só quando a personagem cai deste lado (o Corvin inimigo, não o que voltou). */
+  faction?: Faction;
+  /**
+   * Nível mínimo de laço (1 = C, 2 = B, 3 = A, pelos pontos) entre quem
+   * conversa (`unitId`) e quem volta (`rejoinId`) para a conversa aparecer.
+   */
+  minBond?: number;
 }
 
 /** @entity Esconderijo numa construção: o que se acha ao investigar o tile. */
@@ -291,6 +303,11 @@ export interface StageDef {
   postDialogueFallen?: DialogueLine[];
   /** Abertura alternativa, nas mesmas condições de `postDialogueFallen`. */
   preDialogueFallen?: DialogueLine[];
+  /**
+   * Heróis ausentes que, derrubados do outro lado nesta fase sem terem
+   * voltado, se perdem no Cinzento (`lost`): não aparecem mais até o NG+.
+   */
+  lostOnDefeat?: Ref<CharacterDef>[];
   /** Esconderijos nas construções da fase. */
   caches?: CacheDef[];
   /** Hora do dia (cor do mapa, luzes e partículas); padrão: dia. */
@@ -323,6 +340,17 @@ export interface ChapterDef {
   premade?: PremadeMember[];
   /** Subtítulo da tela de fim do capítulo. */
   ending?: string;
+  /** Laços do time pré-montado (o laço B Aren–Corvin do Cap. 7). */
+  premadeBonds?: PremadeBond[];
+}
+
+/** @entity Laço já formado no time pré-montado de um capítulo. */
+export interface PremadeBond {
+  a: Ref<CharacterDef>;
+  b: Ref<CharacterDef>;
+  points: number;
+  /** Conversas de apoio já vistas (0 a 3). */
+  rank: number;
 }
 
 /** @entity Estado salvo de um personagem entre fases. */
@@ -344,6 +372,11 @@ export interface RosterEntry {
    * Ausente e caído (`alive: false`) no Clássico = a variante Esvaída.
    */
   away?: boolean;
+  /**
+   * Ausente e perdido no Cinzento (`lostOnDefeat`): não volta mais nesta
+   * volta da campanha, mas não morreu; o Novo Jogo+ o traz de volta.
+   */
+  lost?: boolean;
 }
 
 /** @entity Baú do grupo: itens e armas guardados entre as fases. */
@@ -370,7 +403,7 @@ export interface BondState {
 }
 
 /** Trecho da campanha para as falas do acampamento. */
-export type CampSegment = 'c1a' | 'c1b' | 'c2a' | 'c2b' | 'c3a' | 'c3b' | 'c4a' | 'c4b' | 'c5a' | 'c5b' | 'c6a' | 'c6b';
+export type CampSegment = 'c1a' | 'c1b' | 'c2a' | 'c2b' | 'c3a' | 'c3b' | 'c4a' | 'c4b' | 'c5a' | 'c5b' | 'c6a' | 'c6b' | 'c7a' | 'c7b';
 
 /** @entity Fala de um herói no acampamento, conforme o trecho da campanha. */
 export interface CampTalk {

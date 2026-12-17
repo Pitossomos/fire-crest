@@ -104,9 +104,9 @@ export function bestiaryEntries(seen: SeenRecord | undefined, db: GameDatabase):
   return [...named, ...classes];
 }
 
-/** Situação do herói no subtítulo da ficha: no time, caído, longe do time ou Esvaído. */
+/** Situação do herói no subtítulo da ficha: no time, caído, longe do time, perdido ou Esvaído. */
 function heroStatus(entry: RosterEntry): string {
-  if (entry.away) return entry.alive ? ' · partiu na névoa' : ' · Esvaído';
+  if (entry.away) return !entry.alive ? ' · Esvaído' : entry.lost ? ' · perdido no Cinzento' : ' · partiu na névoa';
   return entry.alive ? '' : ' · caído';
 }
 

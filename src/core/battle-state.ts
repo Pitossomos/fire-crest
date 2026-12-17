@@ -195,11 +195,14 @@ export class BattleState {
    * Cria uma unidade no meio da batalha (reforço/recruta). Se o tile pedido
    * estiver ocupado, usa o tile livre e transponível mais próximo.
    */
-  /** Um herói do roster caído no Clássico, ou fora do time (`away`), não volta por evento. */
+  /**
+   * Um herói do roster caído no Clássico, ou fora do time (`away`), não volta
+   * por evento; ausente, só do outro lado, e perdido no Cinzento, nunca.
+   */
   canSpawn(p: UnitPlacement): boolean {
     const e = p.characterId ? this.roster.find((r) => r.characterId === p.characterId) : undefined;
     if (!e) return true;
-    return e.away ? p.faction !== 'player' : e.alive;
+    return e.away ? p.faction !== 'player' && !e.lost : e.alive;
   }
 
   spawnUnit(p: UnitPlacement): Unit {

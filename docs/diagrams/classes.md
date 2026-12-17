@@ -250,6 +250,9 @@ classDiagram
     class ChapterDef {
       <<interface>>
     }
+    class PremadeBond {
+      <<interface>>
+    }
     class RosterEntry {
       <<interface>>
     }
@@ -577,6 +580,7 @@ classDiagram
   CampTalk "1" *-- "*" DialogueLine : lines
   CampTalk --> CharacterDef : characterId
   CarriedItem --> ItemDef : def
+  ChapterDef "1" *-- "*" PremadeBond : premadeBonds
   ChapterDef "1" *-- "*" PremadeMember : premade
   ChapterDef "1" *-- "*" StageDef : stageIds
   CharacterDef "1" *-- "*" ItemDef : items
@@ -598,6 +602,7 @@ classDiagram
   Event <|-- InstallEvent
   EventEffects "1" *-- "*" DialogueLine : dialogue
   EventEffects "1" *-- "*" Unit : recruited
+  EventEffects "1" *-- "*" Unit : rejoined
   EventEffects "1" *-- "*" Unit : spawned
   EventEffects --> EventTrigger : event
   EventEngine --> BattleState : state
@@ -605,6 +610,7 @@ classDiagram
   EventTrigger "1" *-- "*" UnitPlacement : spawns
   EventTrigger --> CharacterDef : otherUnitId
   EventTrigger --> CharacterDef : recruitId
+  EventTrigger --> CharacterDef : rejoinId
   EventTrigger --> CharacterDef : unitId
   ExpGain "1" *-- "*" LevelUp : levelUps
   ExpGain --> Unit : unit
@@ -673,6 +679,8 @@ classDiagram
   Phaser_Scene <|-- ResultScene
   Phaser_Scene <|-- TitleScene
   Playing --> ParsedTrack : track
+  PremadeBond --> CharacterDef : a
+  PremadeBond --> CharacterDef : b
   PremadeMember --> CharacterDef : characterId
   PremadeMember --> ClassDef : classId
   QuoteBook --> GameDatabase : db
@@ -705,6 +713,7 @@ classDiagram
   SlotEntry --> SaveData : save
   StageDef "1" *-- "*" CacheDef : caches
   StageDef "1" *-- "*" CharacterDef : leavesOnClear
+  StageDef "1" *-- "*" CharacterDef : lostOnDefeat
   StageDef "1" *-- "*" CharacterDef : recruitOnClear
   StageDef "1" *-- "*" DialogueLine : postDialogue
   StageDef "1" *-- "*" DialogueLine : postDialogueFallen
@@ -955,7 +964,7 @@ classDiagram
       +buildStageUnits(stage: StageDef, save: SaveData, db: GameDatabase) Unit[]
       +canNewGamePlus(save: SaveData, db: GameDatabase) boolean
       +newGamePlus(save: SaveData, db: GameDatabase) SaveData
-      +awayFate(save: SaveData, characterId: string) away | hollowed | undefined
+      +awayFate(save: SaveData, characterId: string) away | lost | hollowed | undefined
       +closingDialogue(stage: StageDef, save: SaveData) DialogueLine[]
       +openingDialogue(stage: StageDef, save: SaveData) DialogueLine[]
       +applyVictory(save: SaveData, state: BattleState) SaveData
@@ -1056,6 +1065,7 @@ classDiagram
       +talkOptions(unit: Unit) [EventTrigger, Unit][]
       +talk(unit: Unit, event: EventTrigger) EventEffects
       -fire(event: EventTrigger) EventEffects
+      -switchSides(characterId: string | undefined) Unit[]
     }
     class EventEffects {
       <<interface>>
@@ -1063,10 +1073,11 @@ classDiagram
       +dialogue: DialogueLine[]
       +spawned: Unit[]
       +recruited: Unit[]
+      +rejoined: Unit[]
     }
     class mod_core_events["events.ts"] {
       <<module>>
-      +activeEvents(events: readonly EventTrigger[], roster: readonly RosterEntry[]) EventTrigger[]
+      +activeEvents(events: readonly EventTrigger[], roster: readonly RosterEntry[], bonds: Record~string, BondState~) EventTrigger[]
     }
     class mod_core_faction["faction.ts"] {
       <<module>>
@@ -1288,6 +1299,7 @@ classDiagram
   BattleState --> Rng : rng
   CombatResult "1" *-- "*" Strike : strikes
   EventEffects "1" *-- "*" Unit : recruited
+  EventEffects "1" *-- "*" Unit : rejoined
   EventEffects "1" *-- "*" Unit : spawned
   EventEngine --> BattleState : state
   ExpGain "1" *-- "*" LevelUp : levelUps
@@ -1516,6 +1528,9 @@ classDiagram
       +dialogue: DialogueLine[]
       +spawns: UnitPlacement[]
       +recruitId?: Ref~CharacterDef~
+      +rejoinId?: Ref~CharacterDef~
+      +faction?: Faction
+      +minBond?: number
     }
     class CacheDef {
       <<interface>>
@@ -1542,6 +1557,7 @@ classDiagram
       +leavesOnClear?: Ref~CharacterDef~[]
       +postDialogueFallen?: DialogueLine[]
       +preDialogueFallen?: DialogueLine[]
+      +lostOnDefeat?: Ref~CharacterDef~[]
       +caches?: CacheDef[]
       +timeOfDay?: TimeOfDay
       +bossTheme?: TrackId
@@ -1563,6 +1579,14 @@ classDiagram
       +nextChapterId?: Ref~ChapterDef~
       +premade?: PremadeMember[]
       +ending?: string
+      +premadeBonds?: PremadeBond[]
+    }
+    class PremadeBond {
+      <<interface>>
+      +a: Ref~CharacterDef~
+      +b: Ref~CharacterDef~
+      +points: number
+      +rank: number
     }
     class RosterEntry {
       <<interface>>
@@ -1576,6 +1600,7 @@ classDiagram
       +items: InventorySlot[]
       +alive: boolean
       +away?: boolean
+      +lost?: boolean
     }
     class Convoy {
       <<interface>>
@@ -1701,6 +1726,7 @@ classDiagram
   CacheDef --> WeaponDef : weaponId
   CampTalk "1" *-- "*" DialogueLine : lines
   CampTalk --> CharacterDef : characterId
+  ChapterDef "1" *-- "*" PremadeBond : premadeBonds
   ChapterDef "1" *-- "*" PremadeMember : premade
   ChapterDef "1" *-- "*" StageDef : stageIds
   CharacterDef "1" *-- "*" ItemDef : items
@@ -1715,6 +1741,7 @@ classDiagram
   EventTrigger "1" *-- "*" UnitPlacement : spawns
   EventTrigger --> CharacterDef : otherUnitId
   EventTrigger --> CharacterDef : recruitId
+  EventTrigger --> CharacterDef : rejoinId
   EventTrigger --> CharacterDef : unitId
   GameDatabase "1" *-- "*" ArmorDef : armors
   GameDatabase "1" *-- "*" BattleQuotes : quotes
@@ -1735,6 +1762,8 @@ classDiagram
   JourneyNode --> StageDef : stageId
   MapDef "1" *-- "*" TerrainDef : legend
   ObjectiveDef --> CharacterDef : targetId
+  PremadeBond --> CharacterDef : a
+  PremadeBond --> CharacterDef : b
   PremadeMember --> CharacterDef : characterId
   PremadeMember --> ClassDef : classId
   RosterEntry "1" *-- "*" InventorySlot : items
@@ -1752,6 +1781,7 @@ classDiagram
   SeenRecord "1" *-- "*" ClassDef : classes
   StageDef "1" *-- "*" CacheDef : caches
   StageDef "1" *-- "*" CharacterDef : leavesOnClear
+  StageDef "1" *-- "*" CharacterDef : lostOnDefeat
   StageDef "1" *-- "*" CharacterDef : recruitOnClear
   StageDef "1" *-- "*" DialogueLine : postDialogue
   StageDef "1" *-- "*" DialogueLine : postDialogueFallen

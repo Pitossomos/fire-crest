@@ -241,6 +241,11 @@ export class BattleScene extends Phaser.Scene {
         this.sprites.get(u.id)?.refresh();
         await floatText(this, u.x, u.y, 'Recrutado!', '#9cc0ff', 18);
       }
+      for (const u of fx.rejoined) {
+        this.sprites.get(u.id)?.applyTexture();
+        this.sprites.get(u.id)?.refresh();
+        await floatText(this, u.x, u.y, 'Voltou!', '#ffd27a', 18);
+      }
       await this.dialogue(fx.dialogue);
     }
     this.refreshPanel();

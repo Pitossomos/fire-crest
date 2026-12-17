@@ -175,6 +175,7 @@ export class ResultScene extends Phaser.Scene {
       const first = ch.name.split(' ')[0];
       const lines = active
         ? [`${cls.name}  Nv ${r.level}`, `HP ${s.hp} FOR ${s.str} MAG ${s.mag} HAB ${s.skl}`, `VEL ${s.spd} SOR ${s.lck} DEF ${s.def} RES ${s.res}`]
+        : r.away && r.alive && r.lost ? [`${first} se perdeu`, 'no Cinzento.']
         : r.away && r.alive ? (justLeft.includes(r.characterId) ? [`${first} partiu na névoa`, 'com a brasa do Farol.'] : [`${first} está do outro`, 'lado da névoa.'])
           : r.away ? ['O Cinzento ergueu', `o corpo de ${first}.`]
             : ['Caiu em batalha.', 'Sua chama não será esquecida.'];

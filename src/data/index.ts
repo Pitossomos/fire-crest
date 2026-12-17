@@ -17,6 +17,7 @@ import { CHAPTER_3, CHAPTER_3_STAGES } from './chapter3';
 import { CHAPTER_4, CHAPTER_4_STAGES } from './chapter4';
 import { CHAPTER_5, CHAPTER_5_STAGES } from './chapter5';
 import { CHAPTER_6, CHAPTER_6_STAGES } from './chapter6';
+import { CHAPTER_7, CHAPTER_7_STAGES } from './chapter7';
 
 /** Capítulos em ordem de jogo, com as respectivas fases. */
 const CHAPTERS: { chapter: ChapterDef; stages: StageDef[] }[] = [
@@ -26,6 +27,7 @@ const CHAPTERS: { chapter: ChapterDef; stages: StageDef[] }[] = [
   { chapter: CHAPTER_4, stages: CHAPTER_4_STAGES },
   { chapter: CHAPTER_5, stages: CHAPTER_5_STAGES },
   { chapter: CHAPTER_6, stages: CHAPTER_6_STAGES },
+  { chapter: CHAPTER_7, stages: CHAPTER_7_STAGES },
 ];
 
 /** Acesso somente-leitura a todas as definições estáticas do jogo. */
