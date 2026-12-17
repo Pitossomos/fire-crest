@@ -19,7 +19,7 @@ import { type EventEffects, EventEngine } from '../core/events';
 import { runDialogue } from './DialogueScene';
 import type { ResultData } from './ResultScene';
 import type { BattleData } from './scene-data';
-import { applyVictory, buildStageUnits, closingDialogue, currentStageId, devSaveForStage } from '../core/campaign';
+import { applyVictory, buildStageUnits, closingDialogue, currentStageId, devSaveForStage, openingDialogue } from '../core/campaign';
 import { applySkirmish, generateSkirmish } from '../core/skirmish';
 import { battleHeroes, highlightText, stageMvp } from '../core/records';
 import { difficultyOf } from '../core/difficulty';
@@ -217,7 +217,8 @@ export class BattleScene extends Phaser.Scene {
   /** Diálogo de abertura → banner do turno 1 → eventos de início de turno. */
   private async intro(): Promise<void> {
     await this.wait(300);
-    await this.dialogue(this.state.stage.preDialogue);
+    // A abertura também depende do save (o Corvin Esvaído no Clássico).
+    await this.dialogue(openingDialogue(this.state.stage, this.save));
     await this.announcePhase();
     await this.runEvents(this.eventEngine.turnStart());
     this.setMode('idle');

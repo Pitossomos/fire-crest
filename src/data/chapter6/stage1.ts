@@ -57,7 +57,6 @@ export const C6_STAGE_1: StageDef = {
     { characterId: 'sorrel', faction: 'player', x: 1, y: 4 },
     { characterId: 'iara', faction: 'player', x: 1, y: 8 },
     { characterId: 'runa', faction: 'player', x: 0, y: 8 },
-    { characterId: 'vela_guardian', faction: 'player', x: 2, y: 8 },
     hollow(6, 2), hollow(7, 10), hollow(10, 5), hollow(10, 8), hollow(14, 2), hollow(14, 10),
     herald(12, 3), herald(12, 9), herald(16, 6, 11),
     sentinel(15, 5), sentinel(15, 7),

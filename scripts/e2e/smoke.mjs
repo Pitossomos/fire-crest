@@ -1064,6 +1064,7 @@ await page.waitForTimeout(500);
 const c6EndTexts = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Result').children.list.filter((o) => o.type === 'Text').map((o) => o.text));
 if (!c6EndTexts.some((t) => t === 'Fim do Capítulo 6')) fail(`esperava "Fim do Capítulo 6": ${c6EndTexts.slice(0, 3)}`);
 if (!c6EndTexts.some((t) => /obrigado por jogar/i.test(t))) fail('a tela de fim do Cap. 6 deveria ter o encerramento do arco');
+if (!c6EndTexts.some((t) => /Corvin está do outro/.test(t)) || c6EndTexts.some((t) => /brasa do Farol/.test(t))) fail('no fim do Cap. 6 o cartão do Corvin não deveria falar da brasa: ele a deixou para trás');
 const fled = await page.evaluate(() => {
   const c = JSON.parse(localStorage.getItem('fire-crest-save-v1') ?? '{}').roster.find((r) => r.characterId === 'corvin');
   return { away: c?.away, alive: c?.alive };

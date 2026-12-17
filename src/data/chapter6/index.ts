@@ -2,13 +2,15 @@ import type { ChapterDef, StageDef } from '../types';
 import { C6_STAGE_1 } from './stage1';
 import { C6_STAGE_2 } from './stage2';
 import { C6_STAGE_3 } from './stage3';
+import { C6_STAGE_4 } from './stage4';
+import { C6_STAGE_5 } from './stage5';
 
 export const CHAPTER_6: ChapterDef = {
   id: 'c6',
   order: 6,
   name: 'O Vale Cinzento',
-  stageIds: [C6_STAGE_1.id, C6_STAGE_2.id, C6_STAGE_3.id],
-  ending: 'A Guardiã Vela voltou da névoa. Agora resta o Farol da Névoa, e o Corvin à espera dentro dele.',
+  stageIds: [C6_STAGE_1.id, C6_STAGE_2.id, C6_STAGE_3.id, C6_STAGE_4.id, C6_STAGE_5.id],
+  ending: 'O Farol da Névoa acendeu: seis dos Sete Faróis brilham. O Corvin fugiu, ferido, para o fim do mapa, onde o último espera.',
   // Time para começar o Capítulo 6 direto do título: os doze do Cap. 5, com o Corvin já fora do time.
   premade: [
     { characterId: 'aren', classId: 'solar_king', level: 6 },
@@ -26,4 +28,4 @@ export const CHAPTER_6: ChapterDef = {
   ],
 };
 
-export const CHAPTER_6_STAGES: StageDef[] = [C6_STAGE_1, C6_STAGE_2, C6_STAGE_3];
+export const CHAPTER_6_STAGES: StageDef[] = [C6_STAGE_1, C6_STAGE_2, C6_STAGE_3, C6_STAGE_4, C6_STAGE_5];

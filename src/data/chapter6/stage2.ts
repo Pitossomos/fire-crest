@@ -55,7 +55,6 @@ export const C6_STAGE_2: StageDef = {
     { characterId: 'sorrel', faction: 'player', x: 7, y: 4 },
     { characterId: 'iara', faction: 'player', x: 10, y: 6 },
     { characterId: 'runa', faction: 'player', x: 9, y: 4 },
-    { characterId: 'vela_guardian', faction: 'player', x: 8, y: 5 },
     { characterId: 'corvin', faction: 'enemy', weaponId: 'cold_flame', x: 10, y: 0, ai: 'aggressive' },
     hollow(1, 4), hollow(18, 4), hollow(1, 8), hollow(18, 8), hollow(4, 1), hollow(15, 1), hollow(4, 11), hollow(15, 11),
     herald(2, 6), herald(17, 6),
@@ -73,6 +72,14 @@ export const C6_STAGE_2: StageDef = {
     { speakerId: 'corvin', side: 'right', text: 'Vocês vieram. Eu pedi para não virem.', mood: 'sad' },
     { speakerId: 'aren', side: 'left', text: 'Corvin! Desce daí. A gente acendeu o braseiro: a luz vem pela estrada, é só esperar!', mood: 'surprised' },
     { speakerId: 'corvin', side: 'right', text: 'Então esperem. Só que a aldeia inteira vai esperar com vocês.', mood: 'neutral' },
+  ],
+  // No Clássico, com o Corvin caído no Farol da Geada, é o corpo dele que comanda o cerco.
+  preDialogueFallen: [
+    { speakerId: 'narrator', side: 'left', text: 'A aldeia no meio do vale parece dormir. As portas estão abertas, as mesas postas. Mas ninguém respira.' },
+    { speakerId: 'kaira', side: 'left', text: 'Eles estão aqui. Os moradores. De pé, no escuro, olhando pra nada.', mood: 'sad' },
+    { speakerId: 'narrator', side: 'left', text: 'No alto da estrada, uma figura de capa conhecida ergue um tomo que brilha frio. Não diz nada. O Cinzento fala pela boca de ninguém.' },
+    { speakerId: 'wren', side: 'left', text: 'É... o Corvin. O corpo dele. O Cinzento levantou ele, como fez com a Vela.', mood: 'sad' },
+    { speakerId: 'aren', side: 'left', text: 'Não é mais ele. Segurem a praça: a luz do braseiro vem pela estrada.', mood: 'angry' },
   ],
   postDialogue: [
     { speakerId: 'narrator', side: 'left', text: 'A luz do grande braseiro chega pela estrada, uma onda dourada sobre a névoa. Os Esvaídos recuam, e alguns moradores caem de joelhos, piscando, como quem acorda.' },

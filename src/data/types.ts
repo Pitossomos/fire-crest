@@ -283,8 +283,14 @@ export interface StageDef {
    * guarda como ausentes (`away`), e as armas, armaduras e itens deles vão para o baú.
    */
   leavesOnClear?: Ref<CharacterDef>[];
-  /** Fim alternativo, quando quem sairia do time (`leavesOnClear`) já caiu no Clássico. */
+  /**
+   * Fim alternativo, quando um herói ausente da fase já caiu no Clássico e o
+   * Cinzento o ergueu como Esvaído: quem sairia do time (`leavesOnClear`) ou
+   * quem luta do outro lado (o Corvin inimigo).
+   */
   postDialogueFallen?: DialogueLine[];
+  /** Abertura alternativa, nas mesmas condições de `postDialogueFallen`. */
+  preDialogueFallen?: DialogueLine[];
   /** Esconderijos nas construções da fase. */
   caches?: CacheDef[];
   /** Hora do dia (cor do mapa, luzes e partículas); padrão: dia. */
