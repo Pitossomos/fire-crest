@@ -66,6 +66,7 @@ erDiagram
     string nextChapterId FK "-> ChapterDef; opcional"
     list premade "opcional; PremadeMember[]"
     string ending "opcional"
+    list premadeBonds "opcional; PremadeBond[]"
   }
   CharacterDef {
     string id PK
@@ -122,6 +123,9 @@ erDiagram
     list dialogue "DialogueLine[]"
     list spawns "UnitPlacement[]"
     string recruitId FK "-> CharacterDef; opcional"
+    string rejoinId FK "-> CharacterDef; opcional"
+    Faction faction "opcional"
+    number minBond "opcional"
   }
   GlossaryTerm {
     string id PK
@@ -174,6 +178,12 @@ erDiagram
     list accessories "opcional; PortraitAccessory[]"
     boolean hollow "opcional"
   }
+  PremadeBond {
+    string a FK "-> CharacterDef"
+    string b FK "-> CharacterDef"
+    number points
+    number rank
+  }
   PremadeMember {
     string characterId FK "-> CharacterDef"
     number level
@@ -191,6 +201,7 @@ erDiagram
     list items "InventorySlot[]"
     boolean alive
     boolean away "opcional"
+    boolean lost "opcional"
   }
   SaveData {
     number version
@@ -224,6 +235,7 @@ erDiagram
     list leavesOnClear FK "-> CharacterDef; opcional"
     list postDialogueFallen "opcional; DialogueLine[]"
     list preDialogueFallen "opcional; DialogueLine[]"
+    list lostOnDefeat FK "-> CharacterDef; opcional"
     list caches "opcional; CacheDef[]"
     TimeOfDay timeOfDay "opcional"
     TrackId bossTheme "opcional"
@@ -317,6 +329,7 @@ erDiagram
   CacheDef }o--o| WeaponDef : "weaponId"
   CampTalk ||--o{ DialogueLine : "lines"
   CampTalk }o--|| CharacterDef : "characterId"
+  ChapterDef ||--o{ PremadeBond : "premadeBonds"
   ChapterDef ||--o{ PremadeMember : "premade"
   ChapterDef }o--o{ StageDef : "stageIds"
   ChapterDef }o--o| ChapterDef : "nextChapterId"
@@ -334,11 +347,14 @@ erDiagram
   EventTrigger ||--o{ UnitPlacement : "spawns"
   EventTrigger }o--o| CharacterDef : "otherUnitId"
   EventTrigger }o--o| CharacterDef : "recruitId"
+  EventTrigger }o--o| CharacterDef : "rejoinId"
   EventTrigger }o--o| CharacterDef : "unitId"
   InventorySlot }o--|| ItemDef : "itemId"
   JourneyNode }o--|| StageDef : "stageId"
   MapDef }o--o{ TerrainDef : "legend"
   ObjectiveDef }o--o| CharacterDef : "targetId"
+  PremadeBond }o--|| CharacterDef : "a"
+  PremadeBond }o--|| CharacterDef : "b"
   PremadeMember }o--o| ClassDef_ : "classId"
   PremadeMember }o--|| CharacterDef : "characterId"
   RosterEntry ||--o{ InventorySlot : "items"
@@ -362,6 +378,7 @@ erDiagram
   StageDef ||--|| MapDef : "map"
   StageDef ||--|| ObjectiveDef : "objective"
   StageDef }o--o{ CharacterDef : "leavesOnClear"
+  StageDef }o--o{ CharacterDef : "lostOnDefeat"
   StageDef }o--o{ CharacterDef : "recruitOnClear"
   StageDef }o--|| ChapterDef : "chapterId"
   SuspendData ||--o{ SuspendedUnit : "units"
@@ -404,6 +421,7 @@ erDiagram
 | `MapDef` | Mapa de uma fase em texto: cada caractere é um terreno. | `src/data/types.ts` |
 | `ObjectiveDef` | Condição de vitória de uma fase. | `src/data/types.ts` |
 | `PortraitLook` | Aparência do retrato de um personagem (desenhado proceduralmente). | `src/data/types.ts` |
+| `PremadeBond` | Laço já formado no time pré-montado de um capítulo. | `src/data/types.ts` |
 | `PremadeMember` | Herói de um time pré-montado (começar um capítulo sem save anterior). | `src/data/types.ts` |
 | `RosterEntry` | Estado salvo de um personagem entre fases. | `src/data/types.ts` |
 | `SaveData` | Save do jogo (localStorage). | `src/data/types.ts` |

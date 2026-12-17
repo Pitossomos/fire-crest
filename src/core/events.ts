@@ -1,5 +1,6 @@
-import type { DialogueLine, EventTrigger, RosterEntry } from '../data/types';
+import type { BondState, DialogueLine, EventTrigger, RosterEntry } from '../data/types';
 import type { BattleState } from './battle-state';
+import { bondKey, bondState, unlockedRank } from './bonds';
 import { manhattan } from './grid';
 import type { Unit } from './unit';
 
@@ -9,15 +10,30 @@ export interface EventEffects {
   dialogue: DialogueLine[];
   spawned: Unit[];
   recruited: Unit[];
+  /** Heróis ausentes que voltaram ao time pela conversa (`rejoinId`). */
+  rejoined: Unit[];
 }
 
 /**
- * Eventos que valem nesta volta: some o recrutamento de quem já está no time
- * (Novo Jogo+), mesmo que tenha caído no Clássico.
+ * Eventos que valem nesta volta:
+ * - some o recrutamento de quem já está no time (Novo Jogo+), mesmo caído no Clássico;
+ * - a conversa de volta (`rejoinId`) só vale com o herói ausente, vivo e não
+ *   perdido, e com o laço de quem conversa no nível mínimo (`minBond`, pelos pontos).
  */
-export function activeEvents(events: readonly EventTrigger[], roster: readonly RosterEntry[]): EventTrigger[] {
-  const members = new Set(roster.map((r) => r.characterId));
-  return events.filter((e) => !e.recruitId || !members.has(e.recruitId));
+export function activeEvents(
+  events: readonly EventTrigger[],
+  roster: readonly RosterEntry[],
+  bonds: Record<string, BondState> = {},
+): EventTrigger[] {
+  const members = new Map(roster.map((r) => [r.characterId, r]));
+  return events.filter((e) => {
+    if (e.recruitId && members.has(e.recruitId)) return false;
+    if (!e.rejoinId) return true;
+    const entry = members.get(e.rejoinId);
+    if (!entry?.away || !entry.alive || entry.lost) return false;
+    if (!e.minBond) return true;
+    return !!e.unitId && unlockedRank(bondState(bonds, bondKey(e.unitId, e.rejoinId)).points) >= e.minBond;
+  });
 }
 
 /**
@@ -47,7 +63,8 @@ export class EventEngine {
   }
 
   private pending(kind: EventTrigger['on']): EventTrigger[] {
-    return activeEvents(this.state.stage.events, this.state.roster).filter((e) => e.on === kind && !this.fired.has(e.id));
+    return activeEvents(this.state.stage.events, this.state.roster, this.state.bonds.saved)
+      .filter((e) => e.on === kind && !this.fired.has(e.id));
   }
 
   turnStart(): EventEffects[] {
@@ -57,7 +74,9 @@ export class EventEngine {
 
   unitDefeated(unit: Unit): EventEffects[] {
     if (!unit.characterId) return [];
-    return this.pending('unitDefeated').filter((e) => e.unitId === unit.characterId).map((e) => this.fire(e));
+    return this.pending('unitDefeated')
+      .filter((e) => e.unitId === unit.characterId && (!e.faction || e.faction === unit.faction))
+      .map((e) => this.fire(e));
   }
 
   tileReached(unit: Unit): EventEffects[] {
@@ -74,7 +93,10 @@ export class EventEngine {
     for (const e of this.pending('talk')) {
       if (e.unitId !== unit.characterId) continue;
       const other = this.state.livingUnits.find((u) => u.characterId === e.otherUnitId);
-      if (other && manhattan(other.position, unit.position) === 1) out.push([e, other]);
+      if (!other || manhattan(other.position, unit.position) !== 1) continue;
+      // Quem já passou para o time (por outra conversa) não é mais recrutado de novo.
+      if ((e.recruitId || e.rejoinId) && other.faction === 'player') continue;
+      out.push([e, other]);
     }
     return out;
   }
@@ -87,15 +109,17 @@ export class EventEngine {
   private fire(event: EventTrigger): EventEffects {
     this.fired.add(event.id);
     const spawned = event.spawns.filter((p) => this.state.canSpawn(p)).map((p) => this.state.spawnUnit(p));
-    const recruited: Unit[] = [];
-    if (event.recruitId) {
-      const unit = this.state.livingUnits.find((u) => u.characterId === event.recruitId);
-      if (unit && unit.faction !== 'player') {
-        unit.faction = 'player';
-        unit.hasActed = false; // pode agir ainda neste turno
-        recruited.push(unit);
-      }
-    }
-    return { event, dialogue: event.dialogue, spawned, recruited };
+    const recruited = this.switchSides(event.recruitId);
+    const rejoined = this.switchSides(event.rejoinId);
+    return { event, dialogue: event.dialogue, spawned, recruited, rejoined };
+  }
+
+  /** Passa a personagem para o time (pode agir ainda neste turno). */
+  private switchSides(characterId: string | undefined): Unit[] {
+    const unit = characterId ? this.state.livingUnits.find((u) => u.characterId === characterId) : undefined;
+    if (!unit || unit.faction === 'player') return [];
+    unit.faction = 'player';
+    unit.hasActed = false;
+    return [unit];
   }
 }

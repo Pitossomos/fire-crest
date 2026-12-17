@@ -35,7 +35,7 @@ Abra http://localhost:5173.
 
 ## Estado atual
 
-Os **Capítulos 1 (Brasas no Vale), 2 (O Caminho dos Faróis), 3 (A Capital de Solmarch), 4 (A Costa das Marés), 5 (As Montanhas do Norte) e 6 (O Vale Cinzento)** estão completos e jogáveis do início ao fim. O arco jogável termina com seis dos Sete Faróis acesos, o Corvin fugindo ferido para o fim do mapa e o Novo Jogo+; o Capítulo 7 está em construção.
+Os **Capítulos 1 (Brasas no Vale), 2 (O Caminho dos Faróis), 3 (A Capital de Solmarch), 4 (A Costa das Marés), 5 (As Montanhas do Norte) e 6 (O Vale Cinzento)** estão completos e jogáveis do início ao fim. O arco jogável termina com seis dos Sete Faróis acesos, o Corvin fugindo ferido para o fim do mapa e o Novo Jogo+. A primeira metade do **Capítulo 7 (O Último Farol)** já abre pelo título: no portão do Farol do Sol, quem tem laço forte com o Corvin pode trazê-lo de volta. O resto do Cap. 7 está em construção.
 
 O que já existe:
 

@@ -544,6 +544,35 @@ const sanctuary = await page.evaluate(() => {
 if (!sanctuary.vela || sanctuary.vela === 'player' || !sanctuary.talk) fail(`Cap. 6, Fase 3 inesperada: ${JSON.stringify(sanctuary)}`);
 await shot('17g-c6s3-sanctuary');
 
+// --- Capítulo 7 (#48): no portão do Farol do Sol, o laço B semeado (Aren–Corvin) traz o Corvin de volta ---
+await page.goto(`${url}/?stage=c7s3&seed=3`);
+await until(idle, null, 25000, 'Cap. 7, Fase 3 pronta');
+const gate = await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  const b = sc.battle;
+  const corvin = b.units.find((u) => u.characterId === 'corvin');
+  const aren = b.units.find((u) => u.characterId === 'aren');
+  const wren = b.units.find((u) => u.characterId === 'wren');
+  const free = (p) => b.map.inBounds(p) && b.map.moveCost(p, 'foot') !== null && !b.unitAt(p);
+  const around = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => ({ x: corvin.x + dx, y: corvin.y + dy })).filter(free);
+  aren.moveTo(around[0]);
+  wren.moveTo(around[1]);
+  const opts = (u) => sc.eventEngine.talkOptions(u).filter(([e]) => e.rejoinId === 'corvin').length;
+  return { faction: corvin.faction, aren: opts(aren), wren: opts(wren) };
+});
+if (gate.faction !== 'enemy' || gate.aren !== 1 || gate.wren !== 0) fail(`no portão, só o Aren (laço B) deveria conversar com o Corvin: ${JSON.stringify(gate)}`);
+await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  const aren = sc.battle.units.find((u) => u.characterId === 'aren');
+  const [[talk]] = sc.eventEngine.talkOptions(aren).filter(([e]) => e.rejoinId === 'corvin');
+  void sc.executeTalk(aren, talk);
+});
+await page.waitForTimeout(600);
+await until(idle, null, 15000, 'volta do Corvin');
+const rejoined = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Battle').battle.units.find((u) => u.characterId === 'corvin').faction);
+if (rejoined !== 'player') fail(`a conversa deveria trazer o Corvin de volta: ${rejoined}`);
+await shot('17h-c7s3-rejoin');
+
 // --- Capítulo 2: câmera, recrutamento, promoção e transição de capítulo ---
 await page.goto(`${url}/?stage=c2s1&seed=3`);
 await until(idle, null, 20000, 'Cap. 2, Fase 1 pronta');

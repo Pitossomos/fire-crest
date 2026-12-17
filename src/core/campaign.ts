@@ -12,6 +12,7 @@ import { STAT_KEYS } from './leveling';
 import { createUnitFor, difficultyOf } from './difficulty';
 import { applyArmor } from './equipment';
 import { recordSeen } from './codex';
+import { bondKey } from './bonds';
 
 export const SAVE_VERSION = 4;
 export { PROMOTION_LEVEL, cycleOf };
@@ -33,7 +34,8 @@ export function newCampaignAt(mode: GameMode, chapterId: string, db: GameDatabas
     // Quem já saiu do time na história (o Corvin no Cap. 6) chega ausente e sem itens.
     return m.away ? { ...entry, items: [], away: true } : entry;
   });
-  return { ...newCampaign(mode, chapterId), roster };
+  const bonds = Object.fromEntries((chapter.premadeBonds ?? []).map((b) => [bondKey(b.a, b.b), { points: b.points, rank: b.rank }]));
+  return { ...newCampaign(mode, chapterId), roster, ...(chapter.premadeBonds ? { bonds } : {}) };
 }
 
 /** Entrada de roster de um herói no nível pedido (sem rolagens: crescimento médio). */
@@ -130,8 +132,9 @@ export function buildStageUnits(stage: StageDef, save: SaveData, db: GameDatabas
   const slots: (Unit | null | undefined)[] = stage.units.map((p, i) => {
     if (!p.characterId) return undefined;
     const entry = save.roster.find((r) => r.characterId === p.characterId);
-    // Ausente: fora do time; num lugar que não é de herói, vem do roster (o Corvin inimigo).
-    if (entry?.away) return p.faction === 'player' ? null : awayUnit(p, entry, db, i);
+    // Ausente: fora do time; num lugar que não é de herói, vem do roster (o Corvin
+    // inimigo). Perdido no Cinzento, não aparece mais.
+    if (entry?.away) return p.faction === 'player' || entry.lost ? null : awayUnit(p, entry, db, i);
     if (entry) return entry.alive ? heroUnit(p, entry, db, i) : null;
     if (p.faction !== 'player') return undefined;
     return firstStage || p.joins ? createUnit(p, db, i) : null;
@@ -155,14 +158,14 @@ export function canNewGamePlus(save: SaveData, db: GameDatabase): boolean {
  * Novo Jogo+: a jornada recomeça no Cap. 1, Fase 1, com o time como está
  * (níveis, classes, armas, itens), o baú, os laços, o bestiário e as
  * estatísticas. No Clássico, os caídos continuam caídos. Os inimigos sobem
- * de nível pelo time (`enemyFloor`). Quem saiu do time (`away`) volta, e
- * a arma que era dele sai do baú.
+ * de nível pelo time (`enemyFloor`). Quem saiu do time (`away`) volta, mesmo
+ * perdido no Cinzento (`lost`), e a arma que era dele sai do baú.
  */
 export function newGamePlus(save: SaveData, db: GameDatabase): SaveData {
   let weapons = save.convoy.weapons;
   const roster = save.roster.map((r) => {
     if (!r.away) return r;
-    const { away: _, ...back } = r;
+    const { away: _, lost: _lost, ...back } = r;
     if (back.alive) weapons = withoutOne(weapons, back.weaponId);
     return back;
   });
@@ -180,13 +183,15 @@ function withoutOne<T>(list: T[], id: T): T[] {
 
 /**
  * Destino de um herói que saiu do time por história: `away` (vivo, longe do
- * time) ou `hollowed` (caiu no Clássico: o Cinzento ergue o corpo, a
- * variante Esvaída). `undefined` se ele não saiu.
+ * time), `lost` (derrubado do outro lado sem voltar: perdido no Cinzento) ou
+ * `hollowed` (caiu no Clássico: o Cinzento ergue o corpo, a variante
+ * Esvaída). `undefined` se ele não saiu.
  */
-export function awayFate(save: SaveData, characterId: string): 'away' | 'hollowed' | undefined {
+export function awayFate(save: SaveData, characterId: string): 'away' | 'lost' | 'hollowed' | undefined {
   const entry = save.roster.find((r) => r.characterId === characterId);
   if (!entry?.away) return undefined;
-  return entry.alive ? 'away' : 'hollowed';
+  if (!entry.alive) return 'hollowed';
+  return entry.lost ? 'lost' : 'away';
 }
 
 /**
@@ -234,8 +239,26 @@ function toEntry(u: Unit, alive: boolean): RosterEntry {
 export function applyVictory(save: SaveData, state: BattleState): SaveData {
   const roster = new Map(save.roster.map((r) => [r.characterId, r]));
   const recruitOnClear = new Set(state.stage.recruitOnClear ?? []);
+  const lostOnDefeat = new Set(state.stage.lostOnDefeat ?? []);
+  let convoyWeapons = [...save.convoy.weapons];
   for (const u of state.units) {
     if (!u.characterId) continue;
+    const before = roster.get(u.characterId);
+    // Derrubado do outro lado sem voltar: perdido no Cinzento (não morto).
+    if (u.faction !== 'player' && !u.isAlive() && before?.away && before.alive && lostOnDefeat.has(u.characterId)) {
+      roster.set(u.characterId, { ...before, lost: true });
+      continue;
+    }
+    // De volta ao time pela conversa: o baú devolve a arma que era dele (senão, fica com a da fase).
+    if (u.faction === 'player' && before?.away) {
+      const entry = toEntry(u, u.isAlive() || save.mode === 'casual');
+      const own = before.weaponId;
+      if (convoyWeapons.includes(own)) {
+        convoyWeapons = withoutOne(convoyWeapons, own);
+        roster.set(u.characterId, { ...entry, weaponId: own });
+      } else roster.set(u.characterId, entry);
+      continue;
+    }
     const isMember = u.faction === 'player';
     const clearRecruit = !isMember && recruitOnClear.has(u.characterId) && u.isAlive();
     if (!isMember && !clearRecruit) continue;
@@ -265,7 +288,7 @@ export function applyVictory(save: SaveData, state: BattleState): SaveData {
     records: mergeRecords(save.records, state),
     convoy: {
       items: [...save.convoy.items, ...state.found.items, ...left.items],
-      weapons: [...save.convoy.weapons, ...state.found.weapons, ...left.weapons],
+      weapons: [...convoyWeapons, ...state.found.weapons, ...left.weapons],
       armors: [...save.convoy.armors, ...state.found.armors, ...left.armors],
     },
   };
