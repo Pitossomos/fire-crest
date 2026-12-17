@@ -452,8 +452,8 @@ const retry = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Ba
 if (retry !== 'c1s4') fail(`"Tentar de novo" deveria reabrir a Fase 4, veio ${retry}`);
 
 // --- Névoa do Cinzento (#43): ?fog=1 liga a névoa em qualquer fase ---
-await page.goto(`${url}/?stage=c1s1&seed=1&fog=1`);
-await until(idle, null, 20000, 'Fase 1 com névoa pronta');
+await page.goto(`${url}/?stage=c2s1&seed=3&fog=1`);
+await until(idle, null, 20000, 'Cap. 2, Fase 1 com névoa pronta');
 const fog = await page.evaluate(() => {
   const sc = window.__FIRE_CREST__.scene.getScene('Battle');
   const b = sc.battle;
@@ -482,10 +482,10 @@ if (fog.hiddenSprites > 0 || fog.shownSprites > 0) fail(`sprites fora de sintoni
 if (fog.fogTiles === 0) fail('a névoa deveria escurecer os tiles fora da visão');
 if (fog.panel !== '') fail(`o painel não deveria mostrar um inimigo escondido: ${fog.panel}`);
 await shot('17b-fog');
-// Escaramuça com névoa: o braseiro ilumina em volta dele.
+// Escaramuça com névoa (com o time do Cap. 2): o braseiro ilumina em volta dele.
 const brazier = await page.evaluate(async (seed) => {
   const sc = window.__FIRE_CREST__.scene.getScene('Battle');
-  sc.scene.restart({ skirmish: seed });
+  sc.scene.restart({ skirmish: seed, save: sc.save });
   await new Promise((r) => setTimeout(r, 1500));
   const s2 = window.__FIRE_CREST__.scene.getScene('Battle');
   const rows = s2.battle.stage.map.rows;

@@ -35,6 +35,10 @@ const FIXED_TERMS: GlossaryTerm[] = [
     id: 'danger', topic: 'combat', term: 'Zona de perigo',
     text: 'Mostra, somadas, todas as casas que os inimigos alcançam para atacar no próximo turno deles. Bom para saber onde parar.',
   },
+  {
+    id: 'fog', topic: 'combat', term: 'Névoa do Cinzento',
+    text: 'Em algumas fases, a névoa esconde os inimigos que os heróis não veem. Cada herói enxerga 3 casas em volta; arqueiros e batedores, 4. Braseiros e Faróis acesos iluminam a área deles, e quem luta fica à vista até o fim do próximo turno do jogador. A zona de perigo só mostra os inimigos à vista.',
+  },
   // --- Atributos ---
   { id: 'stat-hp', topic: 'stats', term: 'HP', text: 'Pontos de vida. Em 0, a unidade cai.' },
   { id: 'stat-str', topic: 'stats', term: 'FOR (Força)', text: 'Soma ao dano das armas físicas.' },
@@ -97,7 +101,8 @@ const MOVE_NAME: Record<MoveType, string> = { foot: 'a pé', mounted: 'montados'
 
 /** Texto de um terreno, montado a partir dos dados (custo, defesa, esquiva, cura). */
 export function terrainText(t: TerrainDef): string {
-  if (t.moveCost === null) return 'Intransponível.';
+  const lit = t.light ? ` Na névoa, ilumina ${t.light} casas em volta.` : '';
+  if (t.moveCost === null) return `Intransponível.${lit}`;
   const parts = [`Custo de movimento ${t.moveCost}`];
   for (const [kind, cost] of Object.entries(t.costs ?? {}) as [MoveType, number | null][]) {
     parts.push(cost === null ? `intransponível para ${MOVE_NAME[kind]}` : `${cost} para ${MOVE_NAME[kind]}`);
@@ -107,7 +112,7 @@ export function terrainText(t: TerrainDef): string {
   if (t.avoid) bonus.push(`${t.avoid > 0 ? '+' : ''}${t.avoid} de esquiva`);
   if (t.heal) bonus.push(`cura ${t.heal}% do HP no início do turno`);
   if (t.searchable) bonus.push('pode ser investigado');
-  return `${parts.join(', ')}.${bonus.length ? ` ${bonus.join(', ').replace(/^./, (c) => c.toUpperCase())}.` : ' Sem bônus.'}`;
+  return `${parts.join(', ')}.${bonus.length ? ` ${bonus.join(', ').replace(/^./, (c) => c.toUpperCase())}.` : ' Sem bônus.'}${lit}`;
 }
 
 /** Todos os termos: os fixos e um por terreno (gerado de `TERRAIN`). */

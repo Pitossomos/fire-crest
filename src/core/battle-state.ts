@@ -127,6 +127,11 @@ export class BattleState {
   readonly support: SupportFn;
   /** Laços liberados no último fim de fase do jogador (para a cena avisar). */
   bondsReadyAtPhaseEnd: string[] = [];
+  /**
+   * Névoa: ids de quem lutou, revelados até o fim da próxima fase do jogador
+   * (quem ataca da névoa fica à vista no turno em que o jogador responde).
+   */
+  readonly revealed = new Set<string>();
 
   constructor(stage: StageDef, db: GameDatabase, opts: BattleOptions = {}) {
     this.stage = stage;
@@ -247,8 +252,14 @@ export class BattleState {
       exp.push({ unit: u, amount, levelUps: gainExp(u, amount, this.rng) });
     }
     attacker.hasActed = true;
+    this.reveal(attacker, defender);
     const bondsReady = [attacker, defender].filter((u) => u.isAlive()).flatMap((u) => this.bonds.afterCombat(u, this.livingUnits));
     return { result, exp, bondsReady };
+  }
+
+  /** Névoa: deixa à vista quem vai lutar (até o fim da próxima fase do jogador). */
+  reveal(...units: Unit[]): void {
+    for (const u of units) this.revealed.add(u.id);
   }
 
   /** Aliados feridos que a unidade pode curar com o cajado da posição atual. */
@@ -361,6 +372,7 @@ export class BattleState {
    */
   endPhase(): Faction {
     this.bondsReadyAtPhaseEnd = this.phase === 'player' ? this.bonds.endPlayerPhase(this.livingUnits) : [];
+    if (this.phase === 'player') this.revealed.clear();
     let idx = PHASE_ORDER.indexOf(this.phase);
     for (let i = 0; i < PHASE_ORDER.length; i++) {
       idx = (idx + 1) % PHASE_ORDER.length;

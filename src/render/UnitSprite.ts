@@ -89,7 +89,8 @@ export class UnitSprite {
   /** Anima o deslocamento tile a tile ao longo do caminho. */
   async walk(path: Point[], msPerTile = 90): Promise<void> {
     for (const p of path.slice(1)) {
-      dust(this.scene, this.container.x + TILE / 2, this.container.y + TILE - 4);
+      // Quem anda na névoa não levanta poeira à vista.
+      if (!this.fogHidden) dust(this.scene, this.container.x + TILE / 2, this.container.y + TILE - 4);
       await new Promise<void>((resolve) => {
         this.scene.tweens.add({
           targets: this.container, x: p.x * TILE, y: p.y * TILE,
@@ -147,6 +148,24 @@ export class UnitSprite {
         onComplete: () => { this.container.setVisible(false); this.container.setAlpha(1); resolve(); },
       });
     });
+  }
+
+  /** Escondido na Névoa do Cinzento. */
+  private fogHidden = false;
+
+  /** Aparece no mapa (vivo e fora da névoa; lido por testes de ponta a ponta). */
+  get onMap(): boolean {
+    return this.container.visible && !this.fogHidden;
+  }
+
+  /** Some na névoa ou reaparece dela (num esmaecimento curto, sem ele com animações reduzidas). */
+  setFogHidden(hidden: boolean): void {
+    if (hidden === this.fogHidden) return;
+    this.fogHidden = hidden;
+    this.container.setVisible(!hidden);
+    if (hidden || MOTION.reduced) return;
+    this.container.setAlpha(0);
+    this.scene.tweens.add({ targets: this.container, alpha: 1, duration: 220 });
   }
 
   setSelected(selected: boolean): void {

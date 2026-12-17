@@ -41,12 +41,14 @@ export function scoreAttack(state: BattleState, unit: Unit, from: Point, target:
  * - `stationary`: ataca sem se mover, se houver alvo no alcance;
  * - `guard`: só se move se puder atacar neste turno;
  * - `aggressive`: ataca o melhor alvo ou se aproxima do inimigo mais próximo.
+ * `canSee` limita os alvos (o jogador simulado não mira quem está na névoa);
+ * a IA inimiga enxerga tudo.
  */
-export function planAction(state: BattleState, unit: Unit): AiPlan {
+export function planAction(state: BattleState, unit: Unit, canSee: (u: Unit) => boolean = () => true): AiPlan {
   const stay: AiPlan = { unit, moveTo: unit.position, score: 0 };
   const range = state.rangeFor(unit);
   const destinations = unit.ai === 'stationary' ? [unit.position] : range.move;
-  const hostiles = state.livingUnits.filter((t) => areHostile(unit.faction, t.faction));
+  const hostiles = state.livingUnits.filter((t) => areHostile(unit.faction, t.faction) && canSee(t));
   if (hostiles.length === 0) return stay;
 
   let best: AiPlan | undefined;

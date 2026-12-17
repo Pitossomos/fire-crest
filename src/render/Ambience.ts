@@ -98,6 +98,23 @@ export class Ambience {
         .setDisplaySize(MAP_AREA.width * 1.25, MAP_AREA.height * 1.35).setScrollFactor(0).setDepth(17));
     }
 
+    // Fontes de luz (braseiros, Faróis acesos) brilham a qualquer hora, com o
+    // halo do tamanho do raio que iluminam na névoa.
+    const glow = radial(scene, 'fx-glow', [[0, 'rgba(255,255,255,0.9)'], [0.35, 'rgba(255,255,255,0.35)'], [1, 'rgba(255,255,255,0)']]);
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        const r = map.terrainAt({ x, y }).light;
+        if (!r) continue;
+        const light = scene.add.image(x * TILE + TILE / 2, y * TILE + TILE / 2, glow)
+          .setDisplaySize(TILE * (1 + r), TILE * (1 + r)).setTint(0xffa040).setAlpha(0.35).setDepth(16)
+          .setBlendMode(Phaser.BlendModes.ADD);
+        this.add(light);
+        if (!MOTION.reduced) {
+          this.tween({ targets: light, alpha: 0.22, duration: 380 + hash2(x, y) * 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        }
+      }
+    }
+
     if (MOTION.reduced) return;
 
     // Sombras de nuvens atravessando o mapa (não há sombra à noite).

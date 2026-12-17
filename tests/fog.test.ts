@@ -76,9 +76,10 @@ describe('Névoa do Cinzento: visão', () => {
     expect(DEFAULT_LEGEND['L']).toBe('beacon');
     expect(TERRAIN.beacon.light!).toBeGreaterThan(TERRAIN.brazier.light!);
     const rows = open();
-    rows[4] = '..........L....';
+    rows[4] = '........L......';
     const vis = visibleTiles(state(rows, [aren]))!;
-    expect(sees(vis, 10 + TERRAIN.beacon.light!, 4)).toBe(true);
+    expect(sees(vis, 8 + TERRAIN.beacon.light!, 4)).toBe(true);
+    expect(sees(vis, 8, 4 - TERRAIN.beacon.light! + 1)).toBe(true);
   });
 
   it('quem lutou fica revelado (raio de 1) até o fim da próxima fase do jogador', () => {

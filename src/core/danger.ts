@@ -22,10 +22,16 @@ export function threatenedTiles(state: BattleState, unit: Unit): Set<string> {
   return out;
 }
 
-/** Zona de perigo: tudo que as unidades de `faction` conseguem atacar no próximo turno. */
-export function dangerZone(state: BattleState, faction: Faction = 'enemy'): Set<string> {
+/**
+ * Zona de perigo: tudo que as unidades de `faction` conseguem atacar no
+ * próximo turno. `only` filtra quem conta (na névoa, só os inimigos à vista).
+ */
+export function dangerZone(state: BattleState, faction: Faction = 'enemy', only?: (u: Unit) => boolean): Set<string> {
   const zone = new Set<string>();
-  for (const unit of state.unitsOf(faction)) for (const key of threatenedTiles(state, unit)) zone.add(key);
+  for (const unit of state.unitsOf(faction)) {
+    if (only && !only(unit)) continue;
+    for (const key of threatenedTiles(state, unit)) zone.add(key);
+  }
   return zone;
 }
 

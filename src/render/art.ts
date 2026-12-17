@@ -685,8 +685,46 @@ const RUINS: readonly string[] = [
 ];
 const RUINS_PALETTE = { s: '#9a948a', S: '#76706a', r: '#b4aea2', m: '#5a7a3a' };
 
+const BRAZIER: readonly string[] = [
+  '................',
+  '................',
+  '................',
+  '.......y........',
+  '......yY........',
+  '.....yYYy.......',
+  '.....yYwYy......',
+  '....yYwwYy......',
+  '....iiiiiiii....',
+  '....IiiiiiiI....',
+  '.....IiiiiI.....',
+  '......IiiI......',
+  '.......ii.......',
+  '......iiii......',
+  '.....IIIIII.....',
+];
+const BRAZIER_PALETTE = { y: '#e8641e', Y: '#ffb02e', w: '#fff0a8', i: '#4a4450', I: '#2e2a34' };
+
+const BEACON: readonly string[] = [
+  '......wwww......',
+  '.....wWWWWw.....',
+  '.....wWyyWw.....',
+  '....rrrrrrrr....',
+  '.....ssssss.....',
+  '.....sRRRRs.....',
+  '.....ssssss.....',
+  '....ssSsssss....',
+  '....sRRRRRRs....',
+  '....ssssssSs....',
+  '...sssSsssssS...',
+  '...sRRRRRRRRs...',
+  '...ssssssssss...',
+  '..ssSsssssSsss..',
+  '..oooooooooooo..',
+];
+const BEACON_PALETTE = { w: '#ffd34d', W: '#fff0a8', y: '#ffffff', r: '#8a2a1e', s: '#d9d2c4', S: '#b0a898', R: '#a8402e', o: '#5a5a62' };
+
 /** Quadros de animação por terreno (os demais são estáticos). */
-export const TERRAIN_FRAMES: Record<string, number> = { water: 3, bridge: 3, forest: 2, swamp: 2 };
+export const TERRAIN_FRAMES: Record<string, number> = { water: 3, bridge: 3, forest: 2, swamp: 2, brazier: 2, beacon: 2 };
 
 /** Desenha o tile 16×16 do terreno (com variação por `variant` e quadro de animação `frame`). */
 export function drawTerrain(terrainId: string, variant: number, frame = 0): PixelCanvas {
@@ -762,6 +800,18 @@ export function drawTerrain(terrainId: string, variant: number, frame = 0): Pixe
       }
       if (frame === 1) c.set(Math.floor(hash2(variant, 4) * 12) + 2, Math.floor(hash2(4, variant) * 12) + 2, '#8aa0a8');
       for (let i = 0; i < 5; i++) c.set(Math.floor(hash2(i + 3, variant) * N), Math.floor(hash2(variant, i + 7) * N), '#6a8a3a');
+      break;
+    case 'brazier':
+      c.fill('#6e6670');
+      for (let i = 0; i < 6; i++) c.set(Math.floor(hash2(i, variant, 4) * N), Math.floor(hash2(variant, i, 8) * N), '#7a7280');
+      // A chama tremula: no segundo quadro ela se inclina 1 px.
+      c.stamp(BRAZIER.slice(0, 8), BRAZIER_PALETTE, frame === 1 ? 1 : 0, 1);
+      c.stamp(BRAZIER.slice(8), BRAZIER_PALETTE, 0, 9);
+      break;
+    case 'beacon':
+      c.fill('#3a5a7a');
+      for (let i = 0; i < 8; i++) c.set(Math.floor(hash2(i, variant, 3) * N), Math.floor(hash2(variant, i, 7) * N), '#4a6e8e');
+      c.stamp(BEACON, frame === 1 ? { ...BEACON_PALETTE, w: '#ffb02e', W: '#ffd34d' } : BEACON_PALETTE, 0, 1);
       break;
     case 'pillar':
       c.fill('#6e6670');

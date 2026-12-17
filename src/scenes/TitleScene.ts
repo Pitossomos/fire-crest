@@ -17,12 +17,12 @@ import { deleteSlot, exportSave, readSlots, slotFileName } from '../save/slots';
 import { canRestore } from '../core/suspend';
 import type { BattleData, CampData, GlossaryData, JourneyData } from './scene-data';
 
-/** Lê parâmetros de desenvolvimento da URL (?stage=c1s3&seed=42). */
-export function urlParams(): { stage?: string; seed?: number } {
+/** Lê parâmetros de desenvolvimento da URL (?stage=c1s3&seed=42&fog=1). */
+export function urlParams(): { stage?: string; seed?: number; fog?: boolean } {
   try {
     const q = new URLSearchParams(window.location.search);
     const seed = q.get('seed');
-    return { stage: q.get('stage') ?? undefined, seed: seed ? Number(seed) : undefined };
+    return { stage: q.get('stage') ?? undefined, seed: seed ? Number(seed) : undefined, fog: q.get('fog') === '1' || undefined };
   } catch {
     return {};
   }
@@ -79,7 +79,7 @@ export class TitleScene extends Phaser.Scene {
     const params = urlParams();
     if (params.stage && DB.stages[params.stage]) {
       const save = devSaveForStage(params.stage, DB);
-      this.time.delayedCall(50, () => this.scene.start('Battle', { save, seed: params.seed }));
+      this.time.delayedCall(50, () => this.scene.start('Battle', { save, seed: params.seed, fog: params.fog }));
       return;
     }
 
