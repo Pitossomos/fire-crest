@@ -2,13 +2,15 @@ import type { ChapterDef, StageDef } from '../types';
 import { C5_STAGE_1 } from './stage1';
 import { C5_STAGE_2 } from './stage2';
 import { C5_STAGE_3 } from './stage3';
+import { C5_STAGE_4 } from './stage4';
+import { C5_STAGE_5 } from './stage5';
 
 export const CHAPTER_5: ChapterDef = {
   id: 'c5',
   order: 5,
   name: 'As Montanhas do Norte',
-  stageIds: [C5_STAGE_1.id, C5_STAGE_2.id, C5_STAGE_3.id],
-  ending: 'O Mestre da Matilha caiu, e os lobos do Passo voltaram a ser lobos. Mas a névoa ainda espera no alto da montanha.',
+  stageIds: [C5_STAGE_1.id, C5_STAGE_2.id, C5_STAGE_3.id, C5_STAGE_4.id, C5_STAGE_5.id],
+  ending: 'O Farol da Geada acendeu: cinco dos Sete Faróis brilham. Mas a brasa sumiu na névoa, e o Corvin com ela.',
   // Time para começar o Capítulo 5 direto do título: os onze do Cap. 4, todos em classes mestras.
   premade: [
     { characterId: 'aren', classId: 'solar_king', level: 5 },
@@ -25,4 +27,4 @@ export const CHAPTER_5: ChapterDef = {
   ],
 };
 
-export const CHAPTER_5_STAGES: StageDef[] = [C5_STAGE_1, C5_STAGE_2, C5_STAGE_3];
+export const CHAPTER_5_STAGES: StageDef[] = [C5_STAGE_1, C5_STAGE_2, C5_STAGE_3, C5_STAGE_4, C5_STAGE_5];

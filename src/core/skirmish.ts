@@ -3,7 +3,7 @@ import { DEFAULT_LEGEND } from '../data/terrain';
 import type { ClassDef, SaveData, StageDef, UnitPlacement, WeaponDef } from '../data/types';
 import type { BattleState } from './battle-state';
 import { applyVictory } from './campaign';
-import { rosterClassId, scaledLevel } from './roster';
+import { isActiveMember, rosterClassId, scaledLevel } from './roster';
 
 export { scaledLevel };
 import { Rng } from './rng';
@@ -43,7 +43,7 @@ export function teamLevel(save: SaveData, heroIds: string[], db: GameDatabase): 
 
 /** Heróis do treino: vivos, o lorde primeiro e depois os de nível mais alto. */
 export function skirmishHeroes(save: SaveData, db: GameDatabase): string[] {
-  const alive = save.roster.filter((r) => r.alive);
+  const alive = save.roster.filter(isActiveMember);
   const isLord = (id: string) => db.classes[rosterClassId(alive.find((r) => r.characterId === id)!, db)]?.isLord === true;
   return alive
     .map((r) => r.characterId)

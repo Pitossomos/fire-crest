@@ -4,6 +4,11 @@ import type { ClassDef, RosterEntry } from '../data/types';
 /** Nível mínimo para promover (ao fim da fase, se o jogador quiser). */
 export const PROMOTION_LEVEL = 5;
 
+/** Membro que luta e acampa com o time: vivo e não ausente. */
+export function isActiveMember(entry: RosterEntry): boolean {
+  return entry.alive && !entry.away;
+}
+
 /** Classe atual de um membro do roster. */
 export function rosterClassId(entry: RosterEntry, db: GameDatabase): string {
   return entry.classId ?? lookup(db.characters, entry.characterId, 'Personagem').classId;

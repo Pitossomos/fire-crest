@@ -35,7 +35,7 @@ Abra http://localhost:5173.
 
 ## Estado atual
 
-Os **Capítulos 1 (Brasas no Vale), 2 (O Caminho dos Faróis), 3 (A Capital de Solmarch) e 4 (A Costa das Marés)** estão completos e jogáveis do início ao fim. O primeiro arco termina com quatro dos Sete Faróis acesos e o Novo Jogo+. O **Capítulo 5 (As Montanhas do Norte)** está em construção: as três primeiras fases já abrem pelo título, com o time pronto.
+Os **Capítulos 1 (Brasas no Vale), 2 (O Caminho dos Faróis), 3 (A Capital de Solmarch), 4 (A Costa das Marés) e 5 (As Montanhas do Norte)** estão completos e jogáveis do início ao fim. O arco jogável termina com cinco dos Sete Faróis acesos, a traição do Corvin e o Novo Jogo+; os Capítulos 6 e 7 estão em construção.
 
 O que já existe:
 

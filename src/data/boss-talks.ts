@@ -344,4 +344,33 @@ export const BOSS_TALKS: BossTalk[] = [
       { speakerId: 'corvin', side: 'left', text: '...Eu não ouço nada. Sai da frente.', mood: 'sad' },
     ],
   },
+  // --- Cap. 5: Isarn, o Guardião da Geada ---
+  {
+    bossId: 'isarn',
+    lines: [
+      { speakerId: 'isarn', side: 'right', text: 'O frio não dói mais. A névoa tirou a dor. Deixem que ela tire a de vocês também.', mood: 'neutral' },
+    ],
+  },
+  {
+    bossId: 'isarn', heroId: 'corvin',
+    lines: [
+      { speakerId: 'isarn', side: 'right', text: 'Você ouve a voz, alquimista. Eu ouvi também. No começo ela pede pouco.', mood: 'happy' },
+      { speakerId: 'corvin', side: 'left', text: 'E depois?', mood: 'sad' },
+      { speakerId: 'isarn', side: 'right', text: 'Depois ela pede tudo. E você dá, porque ela é a única que responde.', mood: 'neutral' },
+    ],
+  },
+  {
+    bossId: 'isarn', heroId: 'hadric',
+    lines: [
+      { speakerId: 'hadric', side: 'left', text: 'Guardião de Farol para guardião de Farol: você vigiou bem. Pode descansar agora.', mood: 'sad' },
+      { speakerId: 'isarn', side: 'right', text: 'Descansar... Faz tanto tempo que ninguém me deixa descansar.', mood: 'sad' },
+    ],
+  },
+  {
+    bossId: 'isarn', heroId: 'runa',
+    lines: [
+      { speakerId: 'runa', side: 'left', text: 'Isarn! Sou eu, a Runa! Você me ensinou a ler o vento no Passo!', mood: 'sad' },
+      { speakerId: 'isarn', side: 'right', text: 'Runa... a menina do Geadal. A névoa não deixa eu lembrar do seu rosto.', mood: 'sad' },
+    ],
+  },
 ];

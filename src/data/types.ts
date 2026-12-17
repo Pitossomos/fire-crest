@@ -278,6 +278,13 @@ export interface StageDef {
   events: EventTrigger[];
   /** Aliados NPC que entram no time se sobreviverem até o fim da fase. */
   recruitOnClear?: Ref<CharacterDef>[];
+  /**
+   * Heróis que saem do time ao fim da fase (a traição do Corvin): o roster os
+   * guarda como ausentes (`away`), e as armas, armaduras e itens deles vão para o baú.
+   */
+  leavesOnClear?: Ref<CharacterDef>[];
+  /** Fim alternativo, quando quem sairia do time (`leavesOnClear`) já caiu no Clássico. */
+  postDialogueFallen?: DialogueLine[];
   /** Esconderijos nas construções da fase. */
   caches?: CacheDef[];
   /** Hora do dia (cor do mapa, luzes e partículas); padrão: dia. */
@@ -323,6 +330,12 @@ export interface RosterEntry {
   armorId?: Ref<ArmorDef>;
   items: InventorySlot[];
   alive: boolean;
+  /**
+   * Fora do time por história (saiu com `leavesOnClear`): não luta, não acampa
+   * e não promove até voltar. `weaponId` lembra a arma que era dele (está no baú).
+   * Ausente e caído (`alive: false`) no Clássico = a variante Esvaída.
+   */
+  away?: boolean;
 }
 
 /** @entity Baú do grupo: itens e armas guardados entre as fases. */

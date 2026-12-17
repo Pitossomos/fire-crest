@@ -173,6 +173,13 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     bio: 'Caçador do norte que vendeu os lobos da montanha à Ordem do Ocaso. Com o cinza nos olhos, os lobos obedecem a ele, e ele obedece a uma voz que vem da névoa.',
     look: { hairStyle: 'long', hairColor: '#d8d8e0', skin: '#d0a888', eyes: '#9aa8b4', outfit: '#3a3a44', trim: '#8a8a94', beardColor: '#d8d8e0', accessories: ['beard', 'scar', 'hood'] },
   },
+  isarn: {
+    id: 'isarn', villain: true, name: 'Isarn', title: 'Guardião da Geada', classId: 'ash_sentinel', level: 16,
+    stats: stats(70, 20, 0, 14, 8, 6, 20, 13), growths: stats(85, 50, 0, 25, 10, 5, 45, 5),
+    weaponId: 'rime_axe',
+    bio: 'Guardião do Farol da Geada. Descia à aldeia dos caçadores todo inverno, com sal e lenha, até o ano em que a névoa subiu a montanha e ele não desceu mais.',
+    look: { hairStyle: 'short', hairColor: '#c8d4dc', skin: '#b8c0c8', eyes: '#9aa8b4', outfit: '#4a5a6a', trim: '#c8d4dc', beardColor: '#c8d4dc', accessories: ['beard', 'pauldrons'] },
+  },
   teodora: {
     id: 'teodora', villain: true, name: 'Almirante Teodora Vass', title: 'Senhora da Frota do Ocaso', classId: 'admiral', level: 16,
     stats: stats(56, 18, 4, 15, 13, 8, 14, 9), growths: stats(80, 50, 10, 45, 40, 30, 35, 25),

@@ -1,5 +1,5 @@
 import type { GameDatabase } from '../data';
-import type { ClassDef, DialogueLine, MoveType, SaveData, SeenRecord, StatKey, WeaponType } from '../data/types';
+import type { ClassDef, DialogueLine, MoveType, RosterEntry, SaveData, SeenRecord, StatKey, WeaponType } from '../data/types';
 import { supportLog } from './bonds';
 import { rosterClassId } from './roster';
 import { heroRecord } from './records';
@@ -104,6 +104,12 @@ export function bestiaryEntries(seen: SeenRecord | undefined, db: GameDatabase):
   return [...named, ...classes];
 }
 
+/** Situação do herói no subtítulo da ficha: no time, caído, longe do time ou Esvaído. */
+function heroStatus(entry: RosterEntry): string {
+  if (entry.away) return entry.alive ? ' · partiu na névoa' : ' · Esvaído';
+  return entry.alive ? '' : ' · caído';
+}
+
 /** Ficha de cada herói do time, na ordem do roster: classe, nível e estatísticas. */
 export function heroEntries(save: SaveData | undefined, db: GameDatabase): CodexEntry[] {
   return (save?.roster ?? []).map((entry): CodexEntry => {
@@ -113,7 +119,7 @@ export function heroEntries(save: SaveData | undefined, db: GameDatabase): Codex
     return {
       id: `hero-${entry.characterId}`,
       title: ch.name,
-      subtitle: `${className}, nível ${entry.level}${entry.alive ? '' : ' · caído'}`,
+      subtitle: `${className}, nível ${entry.level}${heroStatus(entry)}`,
       lines: [
         `Batalhas ${r.battles} · Destaques ${r.mvps}`,
         `Abates ${r.kills} · Dano causado ${r.damageDealt} · Dano sofrido ${r.damageTaken}`,
