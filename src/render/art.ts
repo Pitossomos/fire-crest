@@ -535,6 +535,8 @@ export function drawUnit(spec: UnitArtSpec): PixelCanvas {
     Object.assign(palette, { c: BASE_PALETTE.k, d: BASE_PALETTE.k });
   }
   if (spec.classId === 'ash_sentinel') Object.assign(palette, { c: '#5d6670', d: '#3e454d' });
+  // Arauto Cinzento: o manto do monge, desbotado pela névoa, e a pele sem cor dos Esvaídos.
+  if (spec.classId === 'grey_herald') Object.assign(palette, { s: '#a7b0b8', c: '#8d949c', d: '#5d6670' });
   palette.q = spec.classId === 'dusk_knight' ? '#2a2230' : '#8a5a32';
   palette.Q = spec.classId === 'dusk_knight' ? '#140f18' : '#5b3a1e';
   if (spec.hair) palette.h = spec.hair;

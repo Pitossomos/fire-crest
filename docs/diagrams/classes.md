@@ -1094,6 +1094,7 @@ classDiagram
     class mod_core_hero_unit["hero-unit.ts"] {
       <<module>>
       +heroUnit(p: UnitPlacement, entry: RosterEntry, db: GameDatabase, index: number) Unit
+      +awayUnit(p: UnitPlacement, entry: RosterEntry, db: GameDatabase, index: number) Unit
     }
     class LevelUp {
       <<interface>>
@@ -1548,6 +1549,7 @@ classDiagram
       +characterId: Ref~CharacterDef~
       +level: number
       +classId?: Ref~ClassDef~
+      +away?: boolean
     }
     class ChapterDef {
       <<interface>>

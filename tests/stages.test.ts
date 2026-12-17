@@ -19,7 +19,7 @@ describe('Capítulo 1', () => {
 
 describe('capítulos', () => {
   it('estão em ordem, encadeados e com fases existentes', () => {
-    expect(DB.chapterOrder).toEqual(['c1', 'c2', 'c3', 'c4', 'c5']);
+    expect(DB.chapterOrder).toEqual(['c1', 'c2', 'c3', 'c4', 'c5', 'c6']);
     expect(DB.chapters.c1.nextChapterId).toBe('c2');
     expect(DB.chapters.c2.nextChapterId).toBe('c3');
     expect(DB.chapters.c3.nextChapterId).toBe('c4');
@@ -28,7 +28,8 @@ describe('capítulos', () => {
     expect(DB.chapters.c5.nextChapterId).toBeUndefined();
     for (const id of DB.chapterOrder) {
       const ch = DB.chapters[id];
-      expect(ch.stageIds, id).toHaveLength(5);
+      // O Cap. 6 ganha as fases 4 e 5 na parte 2 (#47).
+      expect(ch.stageIds, id).toHaveLength(id === 'c6' ? 3 : 5);
       for (const sid of ch.stageIds) expect(DB.stages[sid]?.chapterId, sid).toBe(id);
       for (const m of ch.premade ?? []) expect(DB.characters[m.characterId], m.characterId).toBeDefined();
     }

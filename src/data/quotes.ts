@@ -110,4 +110,13 @@ export const QUOTES: Record<string, BattleQuotes> = {
     death: ['Me levem... de volta... pro mar...'],
     retreat: ['Volto pra Salgema a nado, se precisar.'],
   },
+  vela_guardian: {
+    characterId: 'vela_guardian',
+    crit: ['Pela luz que me trouxe de volta!', 'O bosque não esquece!'],
+    bossAttack: ['Eu conheço a sua corrente. Ela quebra aqui.', 'Volte para a névoa sozinho!'],
+    levelUp: ['Cada dia longe da névoa, um pouco mais de mim.', 'Eu me lembro disso! E disso também!'],
+    lowHp: ['O frio... não... de novo não...'],
+    death: ['Pelo menos... morro lembrando... do meu nome...'],
+    retreat: ['Vou buscar a luz. Já volto.'],
+  },
 };

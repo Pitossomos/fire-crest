@@ -1,5 +1,5 @@
 import { PROMOTION_LEVEL, isActiveMember, rosterClassId } from './roster';
-import { heroUnit } from './hero-unit';
+import { awayUnit, heroUnit } from './hero-unit';
 import { cycleOf, enemyFloor } from './ngplus';
 import { mergeRecords } from './records';
 import type { GameDatabase } from '../data';
@@ -28,9 +28,11 @@ export function newCampaign(mode: GameMode, chapterId = 'c1'): SaveData {
  */
 export function newCampaignAt(mode: GameMode, chapterId: string, db: GameDatabase): SaveData {
   const chapter = lookup(db.chapters, chapterId, 'Capítulo');
-  const roster = (chapter.premade ?? []).map((m) => (m.classId
-    ? promotedPremadeEntry(m.characterId, m.classId, m.level, db)
-    : premadeEntry(m.characterId, m.level, db)));
+  const roster = (chapter.premade ?? []).map((m) => {
+    const entry = m.classId ? promotedPremadeEntry(m.characterId, m.classId, m.level, db) : premadeEntry(m.characterId, m.level, db);
+    // Quem já saiu do time na história (o Corvin no Cap. 6) chega ausente e sem itens.
+    return m.away ? { ...entry, items: [], away: true } : entry;
+  });
   return { ...newCampaign(mode, chapterId), roster };
 }
 
@@ -128,8 +130,8 @@ export function buildStageUnits(stage: StageDef, save: SaveData, db: GameDatabas
   const slots: (Unit | null | undefined)[] = stage.units.map((p, i) => {
     if (!p.characterId) return undefined;
     const entry = save.roster.find((r) => r.characterId === p.characterId);
-    // Ausente: fora do time; num lugar que não é de herói (o Corvin inimigo), vem da fase.
-    if (entry?.away) return p.faction === 'player' ? null : undefined;
+    // Ausente: fora do time; num lugar que não é de herói, vem do roster (o Corvin inimigo).
+    if (entry?.away) return p.faction === 'player' ? null : awayUnit(p, entry, db, i);
     if (entry) return entry.alive ? heroUnit(p, entry, db, i) : null;
     if (p.faction !== 'player') return undefined;
     return firstStage || p.joins ? createUnit(p, db, i) : null;

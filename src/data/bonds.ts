@@ -340,4 +340,48 @@ export const BONDS: BondDef[] = [
       ),
     ],
   },
+  // --- Cap. 6: a Guardiã Vela ---
+  {
+    a: 'wren', b: 'vela_guardian',
+    talks: [
+      talk(
+        ['wren', 'neutral', 'Você segura o arco igualzinho. O polegar por fora.'],
+        ['vela_guardian', 'happy', 'E você ainda fecha o olho esquerdo. Eu falei mil vezes pra não fechar.'],
+        ['wren', 'sad', 'Eu fechei por seis anos. Achando que você tinha morrido.'],
+        ['vela_guardian', 'sad', 'Eu também achava. A névoa é boa nisso.'],
+      ),
+      talk(
+        ['vela_guardian', 'sad', 'No santuário, você parou na minha frente sem arma. Por quê?'],
+        ['wren', 'neutral', 'Porque você me ensinou: quem atira sem olhar o alvo acerta o que não devia.'],
+        ['vela_guardian', 'happy', 'Eu ensinei isso? Eu era melhor professora do que lembrava.'],
+      ),
+      talk(
+        ['wren', 'happy', 'Quando tudo acabar, a gente volta pro bosque. Planta as árvores que queimaram.'],
+        ['vela_guardian', 'neutral', 'Árvore demora. Cinquenta anos pra fazer sombra.'],
+        ['wren', 'happy', 'Então a gente começa amanhã cedo.'],
+        ['vela_guardian', 'happy', 'Sem fechar o olho esquerdo.'],
+      ),
+    ],
+  },
+  {
+    a: 'hadric', b: 'vela_guardian',
+    talks: [
+      talk(
+        ['hadric', 'neutral', 'Guardiã do Bosque. Eu guardei o Farol de Brasalva por trinta anos.'],
+        ['vela_guardian', 'sad', 'Então o senhor sabe. A vigília pesa mais à noite.'],
+        ['hadric', 'sad', 'Pesa. E pesa mais quando a gente falha.'],
+      ),
+      talk(
+        ['vela_guardian', 'sad', 'Eu deixei a névoa entrar no bosque. Abri o portão, achando que era gente pedindo abrigo.'],
+        ['hadric', 'neutral', 'E eu dormi na noite da Chuva de Brasas. Cada guardião tem a sua noite.'],
+        ['vela_guardian', 'neutral', 'O que o senhor fez depois?'],
+        ['hadric', 'happy', 'Acordei. E fiquei acordado. É o que dá pra fazer.'],
+      ),
+      talk(
+        ['hadric', 'happy', 'Quando acenderem os sete, os Faróis vão precisar de guardiões de novo.'],
+        ['vela_guardian', 'surprised', 'O senhor está me oferecendo um posto?'],
+        ['hadric', 'neutral', 'Estou oferecendo companhia na vigília. O posto vem junto.'],
+      ),
+    ],
+  },
 ];

@@ -88,6 +88,13 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     look: { hairStyle: 'ponytail', skin: '#e0b896', eyes: '#3a6a8a', outfit: '#5a6a7a', trim: '#e9e2cc', accent: '#8a3a2a', accessories: ['feather', 'scar'] },
   },
   // --- Antagonistas ---
+  vela_guardian: {
+    id: 'vela_guardian', hair: '#e8c878', name: 'Vela', title: 'Guardiã do Bosque', classId: 'dawnherald', level: 8,
+    stats: stats(34, 6, 14, 13, 12, 8, 8, 14), growths: stats(60, 15, 50, 45, 40, 35, 20, 45),
+    weaponId: 'dawn_tome', items: ['potion'],
+    bio: 'Guardiã do Bosque dos Sussurros e mestra da Wren no arco. A névoa a levou e a fez Vela Mortiça; no santuário do Vale Cinzento, a luz da Crista e a voz da Wren a trouxeram de volta, com o nome e quase todas as lembranças.',
+    look: { hairStyle: 'long', skin: '#e8c4a0', eyes: '#5a8a4a', outfit: '#3f6a44', trim: '#e8d48a', accessories: ['feather'] },
+  },
   grull: {
     id: 'grull', villain: true, name: 'Grull', title: 'o Rasga-Cercas', classId: 'bandit', level: 5,
     stats: stats(30, 10, 0, 4, 5, 2, 5, 1), growths: stats(80, 50, 0, 20, 30, 15, 20, 5),

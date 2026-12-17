@@ -80,6 +80,12 @@ export const CLASSES: Record<string, ClassDef> = {
     id: 'frost_wolf', name: 'Lobo da Geada', move: 6, weaponTypes: ['claw'], sprite: 'unit_frost_wolf',
     baseStats: stats(24, 7, 0, 6, 9, 2, 4, 1), growths: stats(75, 45, 0, 35, 55, 15, 20, 10),
   },
+  // --- Capítulo 6: o Vale Cinzento ---
+  grey_herald: {
+    id: 'grey_herald', name: 'Arauto Cinzento', move: 5, weaponTypes: ['dark'], sprite: 'unit_grey_herald',
+    artBase: 'dusk_monk',
+    baseStats: stats(22, 0, 8, 6, 6, 2, 4, 7), growths: stats(60, 0, 55, 40, 35, 15, 25, 45),
+  },
   ash_sentinel: {
     id: 'ash_sentinel', name: 'Sentinela Cinzenta', move: 4, weaponTypes: ['axe'], sprite: 'unit_ash_sentinel', movement: 'armored',
     baseStats: stats(30, 8, 0, 3, 1, 0, 12, 0), growths: stats(85, 50, 0, 25, 10, 5, 45, 5),

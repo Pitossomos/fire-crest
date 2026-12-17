@@ -14,7 +14,8 @@ function camp(characterId: string, segment: CampSegment, ...lines: [Mood, string
  * c1b (fim do Capítulo 1), c2a (começo do Capítulo 2), c2b (fim do Capítulo 2),
  * c3a (chegada à Capital), c3b (depois do mercado e dos aquedutos),
  * c4a (chegada à Costa das Marés), c4b (diante do dique), c5a (o Passo da
- * Geada) e c5b (antes da Ponte de Gelo).
+ * Geada), c5b (antes da Ponte de Gelo), c6a (a entrada do Vale Cinzento) e
+ * c6b (depois da aldeia dos Esvaídos).
  */
 export const CAMP_TALKS: CampTalk[] = [
   camp('aren', 'c1a', ['sad', 'Ainda sinto o cheiro de fumaça de Brasalva na roupa.'], ['neutral', 'Mas a Crista... quando eu fecho a mão, ela fica quentinha. Como se dissesse "continua".']),
@@ -148,4 +149,42 @@ export const CAMP_TALKS: CampTalk[] = [
   camp('runa', 'c4b', ['neutral', 'A maré é igual a avalanche: avisa antes, mas ninguém escuta.'], ['happy', 'A Iara escuta. Gosto dela.']),
   camp('runa', 'c5a', ['happy', 'Bem-vindos ao Passo da Geada. Pisem onde eu piso.'], ['sad', 'E não sigam os lobos. Não esses.']),
   camp('runa', 'c5b', ['sad', 'Minha aldeia aguentou três dias. A de vocês, uma noite.'], ['neutral', 'Na ponte, a névoa engrossa. Olhem pros braseiros: onde tem fogo, tem caminho.']),
+  // --- Cap. 6: O Vale Cinzento ---
+  camp('aren', 'c6a', ['sad', 'O lugar do Corvin na fogueira ainda está vazio. Ninguém senta ali.'], ['angry', 'Ninguém precisa. Ele volta. Eu trago ele de volta.']),
+  camp('aren', 'c6b', ['neutral', 'Ele estava lá, no meio dos Esvaídos. E não atirou em mim. Atirou do meu lado.'], ['sad', 'Acho que ainda tem um Corvin ali dentro. Tem que ter.']),
+  camp('mira', 'c6a', ['neutral', 'Nenhum mapa mostra este vale. A névoa come as bordas do papel.'], ['angry', 'E o Corvin levou o compasso dele. Sem querer, espero.']),
+  camp('mira', 'c6b', ['sad', 'Ele riu da minha letra no primeiro mapa que fiz. Era o único que lia.'], ['neutral', 'Vou guardar um canto do mapa pra ele assinar quando voltar.']),
+  camp('hadric', 'c6a', ['sad', 'Vigiei um Farol a vida inteira. Nunca vi alguém roubar a luz de dentro.'], ['neutral', 'Mas também nunca vi o frio que esse rapaz sentia. Devia ter visto.']),
+  camp('hadric', 'c6b', ['neutral', 'A Vela foi guardiã como eu. A névoa pegou ela, e a luz trouxe de volta.'], ['happy', 'Se trouxe ela, traz o rapaz. Velho teimoso acredita nisso.']),
+  camp('kaira', 'c6a', ['angry', 'Eu fiz as luvas dele. Para não queimar os dedos com o fogo.'], ['sad', 'Agora ele carrega um fogo que não queima ninguém. Só esfria.']),
+  camp('kaira', 'c6b', ['neutral', 'Estou forjando uma lâmina nova. Não para ele.'], ['angry', 'Para quem mandou aquela voz pra dentro da cabeça dele.']),
+  camp('ilian', 'c6a', ['sad', 'Dentro da névoa, até as minhas preces voltam mais baixas.'], ['neutral', 'Mas a luz ainda acende. Pouca, mas acende. Isso basta pra caminhar.']),
+  camp('ilian', 'c6b', ['happy', 'A Vela reza diferente de mim. Sem palavras: só olhando o fogo.'], ['neutral', 'Acho que o Corvin rezava assim também, sem saber.']),
+  camp('wren', 'c6a', ['sad', 'O santuário da Vela fica neste vale. Ela me ensinou a atirar lá.'], ['angry', 'Se a névoa ainda tiver ela, eu vou buscar. E depois busco o Corvin.']),
+  camp('wren', 'c6b', ['happy', 'Ela lembrou do meu nome. Errou a idade, mas lembrou do nome.'], ['neutral', 'Então dá pra voltar da névoa. Ouviu, Corvin? Dá pra voltar.']),
+  camp('lys', 'c6a', ['sad', 'Eu ouvi a voz também, na Ordem. Ela promete que não vai doer.'], ['angry', 'Mente. Dói sim. Só que depois você esquece que doeu.']),
+  camp('lys', 'c6b', ['neutral', 'Na aldeia, ele me olhou. Só por um instante, mas olhou.'], ['happy', 'Quem ainda olha ainda está ali. Eu sei, porque eu também voltei.']),
+  camp('corvin', 'c6a', ['neutral', '(Longe da fogueira deles, o frio não incomoda. Nada incomoda.)'], ['sad', '(A voz diz que isso é paz. Por que parece tanto com estar sozinho?)']),
+  camp('corvin', 'c6b', ['sad', '(A Wren gritou meu nome no meio da aldeia. A voz demorou a cobrir o grito.)'], ['neutral', '(Mais duas brasas e o frio acaba. Mais duas. Depois eu penso no resto.)']),
+  camp('brielle', 'c6a', ['angry', 'A Estrela não quer entrar no vale. Cavalo sente o que a gente finge não sentir.'], ['neutral', 'Eu vou a pé, então. Cavaleira também anda.']),
+  camp('brielle', 'c6b', ['neutral', 'Solmarch me ensinou a caçar traidores.'], ['sad', 'Ninguém me ensinou a querer um de volta. Estou aprendendo.']),
+  camp('sorrel', 'c6a', ['neutral', 'Contrabandista conhece névoa. Esconde barco, esconde carga, esconde gente.'], ['sad', 'Esta aqui esconde gente de si mesma. Dessa eu não gosto.']),
+  camp('sorrel', 'c6b', ['happy', 'Roubei o mapa do Arauto. Mostra onde o Corvin dorme.'], ['neutral', 'Não roubei pra caçar ele. Roubei pra saber se ele dorme.']),
+  camp('iara', 'c6a', ['neutral', 'No mar, a cerração passa com a maré. Aqui ela não tem maré.'], ['angry', 'Então a gente faz a maré. Com fogo.']),
+  camp('iara', 'c6b', ['sad', 'Meu avô dizia: quem some na cerração sempre acha o caminho pela luz do Farol.'], ['happy', 'Por isso a gente acende todos. Pro Corvin enxergar a volta.']),
+  camp('runa', 'c6a', ['sad', 'Os lobos fugiram deste vale antes de qualquer gente. Isso diz tudo.'], ['neutral', 'Andem juntos. Quem fica para trás aqui, a névoa adota.']),
+  camp('runa', 'c6b', ['neutral', 'Eu mal conheci o alquimista. Mas ele dividiu o chá comigo na ponte.'], ['happy', 'Quem divide chá no frio não é mau. Está só perdido.']),
+  // --- A Guardiã Vela (curada no Cap. 6; no Novo Jogo+, viaja com o time desde o começo) ---
+  camp('vela_guardian', 'c1a', ['neutral', 'Faz tempo que eu não sento perto de uma fogueira sem querer apagá-la.'], ['happy', 'O calor faz cócegas. Tinha esquecido disso.']),
+  camp('vela_guardian', 'c1b', ['sad', 'O meu bosque fica perto daqui. Não quero voltar lá ainda.'], ['neutral', 'Primeiro, os Faróis. Depois, as árvores.']),
+  camp('vela_guardian', 'c2a', ['neutral', 'A Wren atira melhor do que eu ensinei. Alguém andou treinando escondido.'], ['happy', 'Bom. Mestre que não é superada ensinou errado.']),
+  camp('vela_guardian', 'c2b', ['angry', 'O Ocaso usa a névoa como corrente. Eu sei. Já usei essa corrente.'], ['neutral', 'Agora eu sei onde ela aperta, e onde quebra.']),
+  camp('vela_guardian', 'c3a', ['surprised', 'Tanta gente numa cidade só. Ninguém se lembra do nome de ninguém?'], ['sad', 'No bosque, eu sabia o nome de cada árvore.']),
+  camp('vela_guardian', 'c3b', ['happy', 'Cantaram o hino dos Faróis na praça. Eu ainda sei a letra.'], ['neutral', 'A névoa leva muita coisa. Música, ela não consegue levar.']),
+  camp('vela_guardian', 'c4a', ['neutral', 'O mar é a névoa que deu certo: vai e volta, e não leva ninguém sem avisar.'], ['happy', 'A Iara disse que isso é a coisa mais bonita que ela já ouviu de alguém do mato.']),
+  camp('vela_guardian', 'c4b', ['sad', 'Quatro Faróis. Eu guardei um, antes de me perder.'], ['neutral', 'Não guardei bem. Agora eu ajudo a acender os outros.']),
+  camp('vela_guardian', 'c5a', ['neutral', 'Na neve, as pegadas contam histórias. Estas aqui contam que alguém vigia a gente.'], ['angry', 'Fiquem perto da luz.']),
+  camp('vela_guardian', 'c5b', ['sad', 'O alquimista fala sozinho à noite. Eu conheço essa voz.'], ['neutral', 'Alguém precisa ficar acordado com ele. Hoje sou eu.']),
+  camp('vela_guardian', 'c6a', ['sad', 'Eu me lembro deste vale. Da névoa por dentro. Do silêncio.'], ['angry', 'Não vou voltar pra ele. Nem deixar mais ninguém entrar.']),
+  camp('vela_guardian', 'c6b', ['neutral', 'A luz do Farol me achou no escuro. Foi a Wren que segurou a lanterna.'], ['happy', 'Agora é a minha vez de segurar a lanterna. Pelo alquimista.']),
 ];
