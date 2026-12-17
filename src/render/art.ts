@@ -467,6 +467,30 @@ const WEAPON_LAYERS: Record<string, readonly string[]> = {
   ],
 };
 
+/**
+ * Lobo da Geada: corpo de quatro patas no lugar do corpo humano (sem camada
+ * de arma). A coleira e a crina do dorso levam a cor da facção.
+ */
+const WOLF: readonly string[] = [
+  '................',
+  '................',
+  '................',
+  '.....oo...oo....',
+  '....ogoooogo....',
+  '....oggggggo....',
+  '...ogeggggego...',
+  '...oggggggggo...',
+  '....oggknggo....',
+  '..occcccccco....',
+  '..oggggggggooo..',
+  '..ogggddddgggo..',
+  '..oggggggggggo..',
+  '..ogo.ogo.ogo...',
+  '..ogo.ogo.ogo...',
+  '..oo..oo..oo....',
+];
+const WOLF_FUR = { g: '#dfe6ec', n: '#8a9aa8', k: '#141018', e: '#7fd4ff' };
+
 /** Arma desenhada pela Inquisidora no lugar do tomo: rosário de contas de cinza. */
 const ROSARY: readonly string[] = [
   '................',
@@ -514,6 +538,10 @@ export function drawUnit(spec: UnitArtSpec): PixelCanvas {
   palette.q = spec.classId === 'dusk_knight' ? '#2a2230' : '#8a5a32';
   palette.Q = spec.classId === 'dusk_knight' ? '#140f18' : '#5b3a1e';
   if (spec.hair) palette.h = spec.hair;
+  if (spec.classId === 'frost_wolf') {
+    canvas.stamp(WOLF, { ...palette, ...WOLF_FUR });
+    return canvas;
+  }
   canvas.stamp(spec.mounted ? MOUNTED_BODY : BODY, palette);
   const layer = LAYERS[spec.layerOf ?? spec.classId];
   if (layer) canvas.stamp(layer, palette);
@@ -531,6 +559,7 @@ export const ALL_TEMPLATES: Record<string, readonly string[]> = {
   promoted: PROMOTED_OVERLAY,
   master: MASTER_OVERLAY,
   rosary: ROSARY,
+  wolf: WOLF,
   ...Object.fromEntries(Object.entries(LAYERS).map(([k, v]) => [`layer:${k}`, v])),
   ...Object.fromEntries(Object.entries(WEAPON_LAYERS).map(([k, v]) => [`weapon:${k}`, v])),
 };
@@ -800,6 +829,26 @@ export function drawTerrain(terrainId: string, variant: number, frame = 0): Pixe
       }
       if (frame === 1) c.set(Math.floor(hash2(variant, 4) * 12) + 2, Math.floor(hash2(4, variant) * 12) + 2, '#8aa0a8');
       for (let i = 0; i < 5; i++) c.set(Math.floor(hash2(i + 3, variant) * N), Math.floor(hash2(variant, i + 7) * N), '#6a8a3a');
+      break;
+    case 'snow':
+      c.fill('#e8eef4');
+      for (let i = 0; i < 10; i++) c.set(Math.floor(hash2(i, variant, 12) * N), Math.floor(hash2(variant, i, 14) * N), '#cfd9e4');
+      for (let i = 0; i < 5; i++) c.set(Math.floor(hash2(i + 4, variant, 2) * N), Math.floor(hash2(variant, i + 6, 3) * N), '#ffffff');
+      // Montinhos de neve.
+      c.rect(2 + (variant % 4), 10, 5, 1, '#cfd9e4');
+      c.rect(9 - (variant % 3), 4, 4, 1, '#cfd9e4');
+      break;
+    case 'ice':
+      c.fill('#a8d4ea');
+      for (let i = 0; i < 4; i++) {
+        const sx = Math.floor(hash2(i, variant, 6) * 12);
+        const sy = Math.floor(hash2(variant, i, 5) * 14);
+        c.rect(sx, sy, 4, 1, '#d8f0ff');
+      }
+      // Rachaduras do gelo.
+      c.rect(3, 6 + (variant % 3), 1, 4, '#7ab4d4');
+      c.rect(4, 9 + (variant % 3), 4, 1, '#7ab4d4');
+      c.set(11, 3 + (variant % 4), '#7ab4d4');
       break;
     case 'brazier':
       c.fill('#6e6670');

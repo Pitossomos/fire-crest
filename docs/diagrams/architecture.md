@@ -18,7 +18,7 @@ flowchart TB
   scenes["<b>scenes/ — cenas Phaser (controladores)</b><br/>10 módulo(s)"]:::layer_scenes
   render["<b>render/ — componentes visuais</b><br/>24 módulo(s)"]:::layer_render
   core["<b>core/ — regras do jogo (puro)</b><br/>31 módulo(s)"]:::layer_core
-  data["<b>data/ — definições e conteúdo</b><br/>40 módulo(s)"]:::layer_data
+  data["<b>data/ — definições e conteúdo</b><br/>44 módulo(s)"]:::layer_data
   save["<b>save/ — persistência</b><br/>4 módulo(s)"]:::layer_save
   ext_phaser[("phaser")]:::external
   app -->|"1 import(s)"| ext_phaser
@@ -165,6 +165,10 @@ flowchart TB
     src_data_chapter4_stage3_ts["chapter4/stage3.ts"]
     src_data_chapter4_stage4_ts["chapter4/stage4.ts"]
     src_data_chapter4_stage5_ts["chapter4/stage5.ts"]
+    src_data_chapter5_index_ts["chapter5/index.ts"]
+    src_data_chapter5_stage1_ts["chapter5/stage1.ts"]
+    src_data_chapter5_stage2_ts["chapter5/stage2.ts"]
+    src_data_chapter5_stage3_ts["chapter5/stage3.ts"]
     src_data_characters_ts["characters.ts"]
     src_data_classes_ts["classes.ts"]
     src_data_glossary_ts["glossary.ts"]
@@ -292,6 +296,12 @@ flowchart TB
   src_data_chapter4_stage3_ts --> src_data_terrain_ts
   src_data_chapter4_stage4_ts --> src_data_terrain_ts
   src_data_chapter4_stage5_ts --> src_data_terrain_ts
+  src_data_chapter5_index_ts --> src_data_chapter5_stage1_ts
+  src_data_chapter5_index_ts --> src_data_chapter5_stage2_ts
+  src_data_chapter5_index_ts --> src_data_chapter5_stage3_ts
+  src_data_chapter5_stage1_ts --> src_data_terrain_ts
+  src_data_chapter5_stage2_ts --> src_data_terrain_ts
+  src_data_chapter5_stage3_ts --> src_data_terrain_ts
   src_data_characters_ts --> src_data_stats_ts
   src_data_classes_ts --> src_data_stats_ts
   src_data_glossary_ts --> src_data_terrain_ts
@@ -303,6 +313,7 @@ flowchart TB
   src_data_index_ts --> src_data_chapter2_index_ts
   src_data_index_ts --> src_data_chapter3_index_ts
   src_data_index_ts --> src_data_chapter4_index_ts
+  src_data_index_ts --> src_data_chapter5_index_ts
   src_data_index_ts --> src_data_characters_ts
   src_data_index_ts --> src_data_classes_ts
   src_data_index_ts --> src_data_glossary_ts

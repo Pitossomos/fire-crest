@@ -35,10 +35,12 @@ Abra http://localhost:5173.
 
 ## Estado atual
 
-Os **Capítulos 1 (Brasas no Vale), 2 (O Caminho dos Faróis), 3 (A Capital de Solmarch) e 4 (A Costa das Marés)** estão completos e jogáveis do início ao fim. O primeiro arco termina com quatro dos Sete Faróis acesos e o Novo Jogo+:
+Os **Capítulos 1 (Brasas no Vale), 2 (O Caminho dos Faróis), 3 (A Capital de Solmarch) e 4 (A Costa das Marés)** estão completos e jogáveis do início ao fim. O primeiro arco termina com quatro dos Sete Faróis acesos e o Novo Jogo+. O **Capítulo 5 (As Montanhas do Norte)** está em construção: as três primeiras fases já abrem pelo título, com o time pronto.
+
+O que já existe:
 
 - 5 fases com objetivos diferentes: derrotar todos, tomar o portão, sobreviver, derrotar o chefe;
-- 10 personagens jogáveis (cada um com uma cor de cabelo), com recrutamento por conversa, por evento e por sobrevivência;
+- 12 personagens jogáveis (cada um com uma cor de cabelo), com recrutamento por conversa, por evento e por sobrevivência;
 - combate com previsão, triângulo de armas, críticos, ataque duplo e contra-ataque;
 - zona de perigo (tecla Q): mostra tudo que os inimigos alcançam no próximo turno;
 - Névoa do Cinzento: em algumas fases, os inimigos fora da visão dos heróis ficam escondidos; braseiros e Faróis acesos iluminam a área;

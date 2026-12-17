@@ -316,4 +316,32 @@ export const BOSS_TALKS: BossTalk[] = [
       { speakerId: 'aren', side: 'left', text: 'Ele te deu uma frota pra proteger a costa. Eu vim cobrar.', mood: 'angry' },
     ],
   },
+  // --- Vargo Brancalva (Capítulo 5, Fase 3) ---
+  {
+    bossId: 'vargo',
+    lines: [
+      { speakerId: 'vargo', side: 'right', text: 'A ponte é da matilha. E a matilha obedece à névoa.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'vargo', heroId: 'runa',
+    lines: [
+      { speakerId: 'vargo', side: 'right', text: 'A filha do velho Geadal. Seus lobos me seguem agora, menina. Eles nem lembram do seu cheiro.', mood: 'happy' },
+      { speakerId: 'runa', side: 'left', text: 'Eles lembram. Por isso não olham pra mim. Hoje eu tiro o cinza dos olhos deles.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'vargo', heroId: 'wren',
+    lines: [
+      { speakerId: 'vargo', side: 'right', text: 'Uma arqueira do bosque. Aqui em cima o vento é meu.', mood: 'neutral' },
+      { speakerId: 'wren', side: 'left', text: 'Dois dedos à direita. Uma amiga me ensinou.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'vargo', heroId: 'corvin',
+    lines: [
+      { speakerId: 'vargo', side: 'right', text: 'Você ouve também, não ouve, alquimista? A voz no frio.', mood: 'happy' },
+      { speakerId: 'corvin', side: 'left', text: '...Eu não ouço nada. Sai da frente.', mood: 'sad' },
+    ],
+  },
 ];

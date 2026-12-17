@@ -195,15 +195,25 @@ export class TitleScene extends Phaser.Scene {
         else begin(n);
       }, narrow ? 44 : 38, { fontSize, initial: `new:${lastSlot()}`, onCancel: from });
     };
-    // Começar direto num capítulo (a partir do 2º), com o time pré-montado.
-    const showChapters = (): void => {
+    // Começar direto num capítulo (a partir do 2º), com o time pré-montado:
+    // primeiro o capítulo, depois o modo (assim a lista cabe com todos os capítulos).
+    const showChapters = (initial?: string): void => {
       this.menu?.destroy();
-      const list: TextMenuOption[] = DB.chapterOrder.slice(1).flatMap((cid) => [
+      const list: TextMenuOption[] = DB.chapterOrder.slice(1).map((cid) => (
+        { id: `chap:${cid}`, label: `Capítulo ${DB.chapters[cid].order} — ${DB.chapters[cid].name}` }
+      ));
+      list.push({ id: 'back', label: 'Voltar' });
+      this.menu = new TextMenu(this, cx, menuY, list, onPick, narrow ? 44 : 38, { fontSize: narrow ? 17 : 20, initial, onCancel: showMain });
+    };
+    const showChapterMode = (cid: string): void => {
+      this.menu?.destroy();
+      const back = (): void => showChapters(`chap:${cid}`);
+      const list: TextMenuOption[] = [
         { id: `ch:${cid}:classic`, label: `Capítulo ${DB.chapters[cid].order} — Clássico` },
         { id: `ch:${cid}:casual`, label: `Capítulo ${DB.chapters[cid].order} — Casual` },
-      ]);
-      list.push({ id: 'back', label: 'Voltar' });
-      this.menu = new TextMenu(this, cx, menuY, list, onPick, narrow ? 44 : 32, { fontSize: narrow ? 17 : 20, onCancel: showMain });
+        { id: 'chap:back', label: 'Voltar' },
+      ];
+      this.menu = new TextMenu(this, cx, menuY, list, (id) => (id === 'chap:back' ? back() : onPick(id)), narrow ? 44 : 38, { fontSize: narrow ? 17 : 20, onCancel: back });
     };
     // Depois de escolher o modo (e o capítulo), a dificuldade: vale para a campanha toda.
     let pending: { mode: GameMode; chapterId: string; from: () => void } | undefined;
@@ -274,9 +284,11 @@ export class TitleScene extends Phaser.Scene {
         writeSave(save);
         // Com o time já formado, a pausa entre fases é no acampamento.
         this.start(save, save.roster.length > 0 ? 'Camp' : 'Journey');
+      } else if (id.startsWith('chap:')) {
+        showChapterMode(id.slice(5));
       } else if (id.startsWith('ch:')) {
         const [, cid, m] = id.split(':');
-        showDifficulty(m as GameMode, cid, showChapters);
+        showDifficulty(m as GameMode, cid, () => showChapterMode(cid));
       } else {
         showDifficulty(id as GameMode, 'c1', showMain);
       }

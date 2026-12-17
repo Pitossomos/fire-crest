@@ -247,4 +247,97 @@ export const BONDS: BondDef[] = [
       ),
     ],
   },
+  // --- Capítulo 5: laços novos com o Corvin (um deles o traz de volta no Cap. 7) e com a guia Runa ---
+  {
+    a: 'aren', b: 'corvin',
+    talks: [
+      talk(
+        ['corvin', 'happy', 'Aren! Fica parado. Só um minuto. Quero ver se a Crista esquenta mais perto do fogo ou longe dele.'],
+        ['aren', 'surprised', 'Você trouxe uma balança, um termômetro e... isso é uma colher?'],
+        ['corvin', 'neutral', 'A colher é para a sopa. O resto é para a ciência.'],
+        ['aren', 'happy', 'Tá bom. Um minuto. Mas a sopa é minha.'],
+      ),
+      talk(
+        ['aren', 'neutral', 'Você nunca dorme perto da fogueira. Fica sempre na beirada, olhando o escuro.'],
+        ['corvin', 'sad', 'No inverno em que eu nasci, o sol quase não subiu. Minha aldeia queimou os móveis, depois as portas, depois os livros.'],
+        ['corvin', 'sad', 'Minha mãe guardou um só: um tratado sobre o fogo. Eu aprendi a ler nele. Tenho medo do frio desde então.'],
+        ['aren', 'neutral', 'Então senta mais perto. A fogueira é de todo mundo.'],
+      ),
+      talk(
+        ['corvin', 'neutral', 'Aren, se um dia eu fizer uma conta errada... uma das grandes... você me avisa?'],
+        ['aren', 'neutral', 'Eu aviso. E se você não ouvir, eu vou atrás de você.'],
+        ['corvin', 'surprised', 'Até onde?'],
+        ['aren', 'happy', 'Até onde precisar. Você me ensinou que todo problema tem solução. Inclusive você.'],
+        ['corvin', 'happy', 'Isso foi quase um elogio. Vou anotar.'],
+      ),
+    ],
+  },
+  {
+    a: 'lys', b: 'corvin',
+    talks: [
+      talk(
+        ['lys', 'angry', 'Mostra as mãos. De novo queimadas, Corvin?'],
+        ['corvin', 'happy', 'Queimaduras de primeiro grau! Quase de segundo! Foi por uma boa causa.'],
+        ['lys', 'neutral', 'Toda causa sua é boa até explodir. Fica quieto que eu passo o unguento.'],
+      ),
+      talk(
+        ['corvin', 'neutral', 'Lys, o Salmo do Sono... o que ele prometia, exatamente?'],
+        ['lys', 'sad', 'Que o frio ia acabar. A fome, a dor, o medo. Tudo. Bastava parar de lutar e dormir.'],
+        ['corvin', 'sad', 'Às vezes isso não me parece tão ruim.'],
+        ['lys', 'angry', 'Parece bom porque é mentira. O Sono não acaba com a dor. Acaba com quem sente.'],
+      ),
+      talk(
+        ['lys', 'neutral', 'Corvin. Promete uma coisa.'],
+        ['corvin', 'neutral', 'Depende. Envolve parar de fazer experimentos?'],
+        ['lys', 'neutral', 'Se um dia você ouvir uma voz prometendo o fim do frio sem custo nenhum, me chama. Eu conheço essa voz.'],
+        ['corvin', 'sad', 'E se eu não conseguir chamar?'],
+        ['lys', 'happy', 'Então eu vou te achar e cantar mais alto que ela. Eu canto mal. Funciona.'],
+      ),
+    ],
+  },
+  {
+    a: 'wren', b: 'runa',
+    talks: [
+      talk(
+        ['runa', 'neutral', 'Você pisa como caçadora de bosque. Na neve, isso deixa rastro de urso.'],
+        ['wren', 'angry', 'Na neve, a sua flecha cai antes do alvo. Eu vi.'],
+        ['runa', 'happy', 'Vento do norte. Ele empurra para a esquerda. Mira dois dedos à direita.'],
+        ['wren', 'neutral', '...Funcionou. Ensina mais.'],
+      ),
+      talk(
+        ['wren', 'sad', 'Minha mestra virou Esvaída. Eu tive que... no Bosque dos Sussurros.'],
+        ['runa', 'sad', 'Os lobos da minha aldeia também. A Ordem pôs o cinza nos olhos deles, e eles não me reconheceram mais.'],
+        ['wren', 'neutral', 'Dói menos com o tempo?'],
+        ['runa', 'neutral', 'Não. Mas a gente aprende a carregar. Igual aljava cheia.'],
+      ),
+      talk(
+        ['runa', 'happy', 'Quando isso acabar, vem caçar comigo no Passo da Geada. Só nós duas e o vento.'],
+        ['wren', 'happy', 'Só se eu puder ensinar você a andar em silêncio no bosque.'],
+        ['runa', 'happy', 'Trato feito, caçadora.'],
+        ['wren', 'happy', 'Trato feito, guia.'],
+      ),
+    ],
+  },
+  {
+    a: 'brielle', b: 'runa',
+    talks: [
+      talk(
+        ['brielle', 'angry', 'Minha égua afunda até o joelho nessa neve. Como vocês viajam por aqui?'],
+        ['runa', 'neutral', 'A pé. E devagar. Cavalo é coisa de quem tem estrada.'],
+        ['brielle', 'neutral', 'Então me ensina o caminho mais firme. Eu não vou deixar a Estrela para trás.'],
+      ),
+      talk(
+        ['runa', 'neutral', 'Os cavaleiros de Solmarch nunca subiram o Passo. Nem quando a Ordem chegou.'],
+        ['brielle', 'sad', 'Eu sei. O rei achava que o norte não valia a viagem. Desculpa, Runa.'],
+        ['runa', 'surprised', 'Uma cavaleira pedindo desculpa? Isso nunca aconteceu aqui em cima.'],
+        ['brielle', 'neutral', 'Então que seja a primeira vez de muitas coisas.'],
+      ),
+      talk(
+        ['brielle', 'happy', 'Olha só: a Estrela aprendeu a andar no gelo. Escorregou só três vezes hoje.'],
+        ['runa', 'happy', 'Três! Quando eu cheguei aqui, eu escorregava dez.'],
+        ['brielle', 'neutral', 'Quando a guerra acabar, Solmarch vai abrir uma estrada até o Passo. Eu prometo.'],
+        ['runa', 'happy', 'Então eu guio o primeiro cavalo. E aviso onde a neve é funda.'],
+      ),
+    ],
+  },
 ];

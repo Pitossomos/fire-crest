@@ -58,9 +58,8 @@ export function premadeEntry(characterId: string, level: number, db: GameDatabas
  */
 export function promotedPremadeEntry(characterId: string, classId: string, level: number, db: GameDatabase): RosterEntry {
   const ch = lookup(db.characters, characterId, 'Personagem');
-  const path: string[] = [];
-  for (let c: string | undefined = classId; c && c !== ch.classId; c = parentClass(c, db)) path.unshift(c);
-  if (path.length === 0 || parentClass(path[0], db) !== ch.classId) throw new Error(`${characterId} não promove para ${classId}`);
+  const path = promotionPath(ch.classId, classId, db);
+  if (!path) throw new Error(`${characterId} não promove para ${classId}`);
   const entry = premadeEntry(characterId, PROMOTION_LEVEL, db);
   const stats = { ...entry.stats };
   for (const c of path) {
@@ -73,8 +72,20 @@ export function promotedPremadeEntry(characterId: string, classId: string, level
   return { ...entry, classId, level: Math.max(1, level), stats };
 }
 
-function parentClass(id: string, db: GameDatabase): string | undefined {
-  return Object.values(db.classes).find((c) => c.promotesTo?.includes(id))?.id;
+/**
+ * Classes do caminho de promoção de `from` até `to` (sem `from`), ou
+ * `undefined` se não houver. Uma classe mestra pode vir de duas promovidas
+ * (o Grão-Paladino, do Baluarte ou da Arpoadora): a busca segue a árvore a
+ * partir da classe do personagem.
+ */
+function promotionPath(from: string, to: string, db: GameDatabase): string[] | undefined {
+  if (from === to) return undefined;
+  for (const next of db.classes[from]?.promotesTo ?? []) {
+    if (next === to) return [to];
+    const rest = promotionPath(next, to, db);
+    if (rest) return [next, ...rest];
+  }
+  return undefined;
 }
 
 export function currentChapter(save: SaveData, db: GameDatabase): ChapterDef {

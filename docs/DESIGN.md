@@ -450,6 +450,7 @@ Nas fases com `fog: true` (a partir do Cap. 5), a névoa esconde os inimigos que
 | C28 | Capítulo 4, parte 1: Estrada do Sal, Porto de Salgema (Capitão Brann Mordaz) e Dique da Maré Baixa; corsários, areia e cais; Iara Salmar, a Arpoadora; acampamento c4a/c4b; Baía de Salgema na jornada; time pré-montado com as classes mestras | ✅ |
 | C29 | Capítulo 4, parte 2: A Maré Cheia (a volta e a queda da Seraphine) e O Farol das Marés (Almirante Teodora Vass, trilha própria); o Cap. 3 segue para o Cap. 4, e o fim do arco e o Novo Jogo+ vão para o fim do Cap. 4 | ✅ |
 | C30 | Névoa do Cinzento: visão por herói (arqueiros e batedores enxergam mais), braseiros e Faróis acesos iluminam, quem luta aparece, inimigos escondidos fora do mapa, do painel e da zona de perigo, simulador que joga na névoa, escaramuças na névoa e `?fog=1` | ✅ |
+| C31 | Capítulo 5, parte 1: As Montanhas do Norte — O Passo Nevado (a guia Runa entra no time), A Aldeia Sitiada (sobreviver) e A Ponte de Gelo (a primeira névoa; Vargo, o Mestre da Matilha); terrenos Neve e Gelo, Lobo da Geada, laços novos com o Corvin (Aren e Lys) e da Runa, acampamento c5a/c5b com os sinais da crise do Corvin e o título que escolhe o capítulo e depois o modo | ✅ |
 
 ### Desvios do plano original
 
@@ -460,4 +461,6 @@ Nas fases com `fog: true` (a partir do Cap. 5), a névoa esconde os inimigos que
 - **Tela de preparação:** cortada (era opcional). Os itens iniciais vêm dos personagens e o roster passa de fase em fase.
 - **UIScene:** dividida em componentes de `render/` (painel, menus, previsão, efeitos) usados pela `BattleScene`.
 - **Novo Jogo+:** o plano previa inimigos no nível do time − 1. A simulação (`-t NG`) mostrou o Aren caindo no 1º turno da Fase 4 em metade das sementes, porque o piso nivela os capangas fracos da fase com os líderes. Com − 2, o NG+ fecha o Cap. 1 no Normal em 8 de 8 sementes e no Difícil em 6 de 8.
+- **Cap. 5 antes de ligar:** na parte 1 o Cap. 4 ainda fecha o arco (sem `nextChapterId`), e o Cap. 5 só abre pelo título, com o time pré-montado. A jornada põe um capítulo solto depois do último ligado.
+- **Runa na Fase 1:** a guia começava no canto nordeste, cercada pela matilha, e o simulador a perdia em quase todas as sementes. Ela agora desce o passo ao encontro do time (na mata, perto dele).
 - **Ordem:** o motor de eventos foi antecipado para o M4 (dicas de tutorial), e a campanha/save para o M6 (simulação de balanceamento).
