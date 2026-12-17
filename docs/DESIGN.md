@@ -397,6 +397,18 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 - **Heróis:** o lorde e os vivos de nível mais alto, até 6. **Inimigos:** um a mais que os heróis, das classes já vistas no bestiário (Bandido se ainda não houver nenhuma), no nível médio do time ±1. O nível conta as promoções (cada tier soma 5).
 - **Vitória:** grava EXP, níveis, laços e achados, sem avançar a fase. Os caídos sempre voltam, mesmo no Clássico. A derrota não muda nada. O resultado volta ao acampamento e a batalha não é suspensa.
 
+## Névoa do Cinzento
+
+Nas fases com `fog: true` (a partir do Cap. 5), a névoa esconde os inimigos que os heróis não veem. A lógica é pura, em `src/core/fog.ts`:
+- **Visão:** cada herói e aliado NPC ilumina 3 casas em volta (`DEFAULT_VISION`, distância em casas como o movimento, sem bloqueio por paredes). Arqueiros e batedores (e as classes promovidas deles) enxergam 4 (`ClassDef.vision`).
+- **Luz:** terrenos com `light` iluminam a área deles: o Braseiro (`*`, raio 3, transponível) e o Farol aceso (`L`, raio 5, intransponível). Os dois brilham no mapa a qualquer hora (`src/render/Ambience.ts`).
+- **Quem luta aparece:** atacante e alvo ficam revelados, com 1 casa de luz em volta, até o fim da próxima fase do jogador (`BattleState.revealed`, guardado na batalha suspensa). Quem ataca da névoa aparece antes do golpe.
+- **Na tela:** os inimigos escondidos somem do mapa, do painel do cursor, da lista de alvos e da zona de perigo. Os tiles fora da visão escurecem, com uma penumbra na borda; a troca é um esmaecimento curto (instantânea com animações reduzidas). Um inimigo escondido que anda não levanta poeira nem puxa a câmera.
+- **A IA inimiga vê tudo.** O jogador simulado (`tests/simulate.ts`) não: só mira e só teme os inimigos à vista e avança rumo aos últimos vistos.
+- **Treino:** uma em cada três escaramuças é na névoa (`skirmishFog`), com dois braseiros no miolo.
+- **Atalho de desenvolvimento:** `?fog=1` junto de `?stage=` abre a fase na névoa.
+- **Simplificação:** um inimigo escondido ainda bloqueia o caminho, então o alcance de movimento mostra um buraco onde ele está (não há emboscada que interrompa o movimento).
+
 ## Roadmap
 
 | Marco | Conteúdo | Status |
@@ -437,6 +449,7 @@ Tela **Consulta** (`GlossaryScene`), aberta pelo título e pelo acampamento, com
 | C27 | Slots de save: 3 slots (o 1 lê o save antigo), suspensão por slot, último slot lembrado, resumo de cada slot, exportar e importar arquivo | ✅ |
 | C28 | Capítulo 4, parte 1: Estrada do Sal, Porto de Salgema (Capitão Brann Mordaz) e Dique da Maré Baixa; corsários, areia e cais; Iara Salmar, a Arpoadora; acampamento c4a/c4b; Baía de Salgema na jornada; time pré-montado com as classes mestras | ✅ |
 | C29 | Capítulo 4, parte 2: A Maré Cheia (a volta e a queda da Seraphine) e O Farol das Marés (Almirante Teodora Vass, trilha própria); o Cap. 3 segue para o Cap. 4, e o fim do arco e o Novo Jogo+ vão para o fim do Cap. 4 | ✅ |
+| C30 | Névoa do Cinzento: visão por herói (arqueiros e batedores enxergam mais), braseiros e Faróis acesos iluminam, quem luta aparece, inimigos escondidos fora do mapa, do painel e da zona de perigo, simulador que joga na névoa, escaramuças na névoa e `?fog=1` | ✅ |
 
 ### Desvios do plano original
 

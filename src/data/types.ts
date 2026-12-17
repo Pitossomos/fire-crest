@@ -50,6 +50,8 @@ export interface TerrainDef {
   costs?: Partial<Record<MoveType, number | null>>;
   /** Construção que pode ser investigada (casa, fortaleza). */
   searchable?: boolean;
+  /** Fonte de luz na Névoa do Cinzento: raio iluminado em volta do tile (braseiro, Farol aceso). */
+  light?: number;
 }
 
 /** @entity Arma, tomo ou cajado. */
@@ -125,6 +127,8 @@ export interface ClassDef {
   promotionBonus?: Stats;
   /** Classe cujo desenho serve de base (classes promovidas). */
   artBase?: Ref<ClassDef>;
+  /** Raio de visão na Névoa do Cinzento (padrão: `DEFAULT_VISION`, em `src/core/fog.ts`). */
+  vision?: number;
 }
 
 /** @entity Personagem nomeado (jogável ou chefe). */
@@ -280,6 +284,8 @@ export interface StageDef {
   timeOfDay?: TimeOfDay;
   /** Trilha própria do chefe: toca nas duas vezes (jogador e inimigos) enquanto ele vive. */
   bossTheme?: TrackId;
+  /** Névoa do Cinzento: inimigos fora da visão dos heróis ficam escondidos. */
+  fog?: boolean;
 }
 
 /** @entity Herói de um time pré-montado (começar um capítulo sem save anterior). */
@@ -470,4 +476,6 @@ export interface SuspendData {
   tally?: Record<string, HeroTally>;
   /** Piso de nível efetivo dos inimigos no Novo Jogo+ (vale para os reforços). Ausente = 0. */
   enemyFloor?: number;
+  /** Névoa: ids das unidades reveladas por terem lutado (ausente = nenhuma). */
+  revealed?: string[];
 }

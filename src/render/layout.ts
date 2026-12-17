@@ -194,6 +194,8 @@ export const COLORS = {
   attack: 0xef4444,
   /** Zona de perigo (alcance somado dos inimigos). */
   danger: 0xff5a1f,
+  /** Névoa do Cinzento sobre os tiles fora da visão. */
+  fog: 0x1a1c26,
   heal: 0x22c55e,
   cursor: 0xffd34d,
   hpPlayer: 0x4ade80,

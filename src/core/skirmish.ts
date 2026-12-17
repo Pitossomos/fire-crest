@@ -24,6 +24,13 @@ const WATER_MIN_X = 3;
 const WATER_MAX_X = 11;
 const PLAYER_MAX_X = 2;
 const ENEMY_MIN_X = 12;
+/** Braseiros espalhados no miolo de uma escaramuça com névoa. */
+export const SKIRMISH_BRAZIERS = 2;
+
+/** Uma em cada três escaramuças é na Névoa do Cinzento (sempre as mesmas pela semente). */
+export function skirmishFog(seed: number): boolean {
+  return ((seed % 3) + 3) % 3 === 2;
+}
 
 /** Média dos níveis efetivos dos heróis escalados (arredondada). */
 export function teamLevel(save: SaveData, heroIds: string[], db: GameDatabase): number {
@@ -107,6 +114,13 @@ export function generateSkirmishMap(seed: number): string[] {
     const [x, yy] = spots.splice(rng.int(spots.length), 1)[0];
     tiles[yy][x] = ch;
   }
+  // Na névoa, braseiros iluminam pontos do miolo (no lugar de planícies livres).
+  if (skirmishFog(seed)) {
+    for (let i = 0; i < SKIRMISH_BRAZIERS && spots.length; i++) {
+      const [x, yy] = spots.splice(rng.int(spots.length), 1)[0];
+      tiles[yy][x] = '*';
+    }
+  }
   // Bolsões cercados de água viram água: todo tile transponível fica ligado à estrada.
   const start = tiles.findIndex((row) => row[0] === '=');
   const seen = new Set<number>([start * W]);
@@ -166,7 +180,7 @@ export function generateSkirmish(seed: number, save: SaveData, db: GameDatabase)
     id: SKIRMISH_STAGE_ID,
     chapterId: save.chapterId,
     order: 0,
-    name: 'Escaramuça (treino)',
+    name: skirmishFog(seed) ? 'Escaramuça na névoa (treino)' : 'Escaramuça (treino)',
     objective: { kind: 'rout', description: 'Derrote todos os inimigos (treino).' },
     map: { rows, legend: DEFAULT_LEGEND },
     units,
@@ -174,6 +188,7 @@ export function generateSkirmish(seed: number, save: SaveData, db: GameDatabase)
     postDialogue: [],
     events: [],
     timeOfDay: (['dawn', 'day', 'dusk'] as const)[seed % 3],
+    ...(skirmishFog(seed) ? { fog: true } : {}),
   };
 }
 

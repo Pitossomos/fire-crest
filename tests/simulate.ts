@@ -4,6 +4,7 @@ import { BattleState } from '../src/core/battle-state';
 import { canPromote, promote, promotionOptions } from '../src/core/campaign';
 import { forecast, inWeaponRange } from '../src/core/combat';
 import { threatAt } from '../src/core/danger';
+import { isHidden, visibleTiles } from '../src/core/fog';
 import { EventEngine, activeEvents } from '../src/core/events';
 import { type Point, pointKey, samePoint } from '../src/core/grid';
 import { evaluate } from '../src/core/objectives';
@@ -13,11 +14,27 @@ import type { Unit } from '../src/core/unit';
 import type { GameDatabase } from '../src/data';
 import type { SaveData } from '../src/data/types';
 
-/** Joga como o "jogador" de forma simples: lorde cauteloso, curandeira cura, poções quando fraco. */
-function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
+/**
+ * Joga como o "jogador" de forma simples: lorde cauteloso, curandeira cura,
+ * poções quando fraco. Na Névoa do Cinzento, só mira e só teme os inimigos à
+ * vista, e avança rumo aos últimos vistos (`lastSeen`).
+ */
+function playerTurn(s: BattleState, ev: EventEngine, u: Unit, lastSeen: Map<string, Point>): void {
+  const vis = visibleTiles(s);
+  const canSee = (e: Unit) => !isHidden(e, vis);
+  const hidden = s.livingUnits.filter((e) => !canSee(e));
+  for (const e of s.unitsOf('enemy')) if (canSee(e)) lastSeen.set(e.id, e.position);
   // Os tiles ameaçados por cada inimigo não mudam enquanto esta unidade decide.
   const cache = new Map<Unit, Set<string>>();
-  const threat = (p: Point, ignore: Unit[] = [], mode: 'worst' | 'expected' = 'worst') => threatAt(s, u, p, ignore, mode, cache);
+  const threat = (p: Point, ignore: Unit[] = [], mode: 'worst' | 'expected' = 'worst') => threatAt(s, u, p, [...ignore, ...hidden], mode, cache);
+  // Rumo dos inimigos: os à vista; senão, onde foram vistos por último; sem
+  // nenhum visto ainda, o lado do mapa onde eles estão (o jogador conhece a fase).
+  const enemyGoals = (): Point[] => {
+    const seen = s.unitsOf('enemy').filter(canSee);
+    if (seen.length) return seen.map((e) => e.position);
+    const remembered = s.unitsOf('enemy').map((e) => lastSeen.get(e.id)).filter((p): p is Point => !!p && !samePoint(p, u.position));
+    return remembered.length ? remembered : s.unitsOf('enemy').map((e) => e.position);
+  };
   const range = s.rangeFor(u);
   const o = s.stage.objective;
   // Conversas de recrutamento: vai até o interlocutor e conversa (como o jogador faria).
@@ -76,7 +93,7 @@ function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
     s.useItem(u, 0);
     return;
   }
-  const plan: { moveTo: Point; target?: Unit } = planAction(s, u);
+  const plan: { moveTo: Point; target?: Unit } = planAction(s, u, canSee);
   if (u.isLord && plan.target) {
     const f = forecast(s.map, u, plan.target, plan.moveTo);
     const counter = f.defenderStats.damage * f.defenderStats.strikes;
@@ -92,7 +109,7 @@ function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
       // Arriscado: recua, a menos que só sobrem inimigos que não vêm até o
       // grupo; aí avança com cuidado (abaixo) em vez de esperar para sempre.
       if (s.unitsOf('enemy').some((e) => e.ai === 'aggressive')) {
-        retreat(s, u, range.move, cache);
+        retreat(s, u, range.move, cache, hidden);
         return;
       }
       plan.target = undefined;
@@ -105,23 +122,23 @@ function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
     // inimiga não o mata.
     // `guard` só reage a quem entra na área dele; quem vem até o grupo é o `aggressive`.
     if (s.unitsOf('enemy').some((e) => e.ai === 'aggressive')) {
-      if (threat(u.position) >= u.hp) retreat(s, u, range.move, cache);
+      if (threat(u.position) >= u.hp) retreat(s, u, range.move, cache, hidden);
       return;
     }
-    const goals = o.kind === 'seize' ? [{ x: o.x!, y: o.y! }] : s.unitsOf('enemy').map((e) => e.position);
+    const goals = o.kind === 'seize' ? [{ x: o.x!, y: o.y! }] : enemyGoals();
     // Ao tomar um tile, também não encosta em inimigos: o tile ao lado de quem
     // guarda o objetivo é de quem vai atacá-lo.
-    const foes = o.kind === 'seize' ? s.unitsOf('enemy') : [];
+    const foes = o.kind === 'seize' ? s.unitsOf('enemy').filter(canSee) : [];
     const apart = (p: Point) => !foes.some((e) => Math.abs(e.x - p.x) + Math.abs(e.y - p.y) === 1);
     const safe = [u.position, ...range.move].filter((p) => apart(p) && threat(p) < u.hp);
     if (safe.length > 0) approach(s, u, safe, goals);
-    else retreat(s, u, range.move, cache);
+    else retreat(s, u, range.move, cache, hidden);
     return;
   }
   if (!u.isLord) {
     // Como um jogador faria: entre todos os tiles e alvos ao alcance, o melhor
     // ataque que não é suicida (derrubar > dano esperado > menos contra-ataque).
-    const best = bestSafeAttack(s, u, range.move, threat);
+    const best = bestSafeAttack(s, u, range.move, threat, canSee);
     if (best) {
       if (!samePoint(best.from, u.position)) s.moveUnit(u, best.from);
       ev.tileReached(u);
@@ -133,7 +150,7 @@ function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
   if (!u.isLord && !s.unitsOf('enemy').some((e) => e.ai === 'aggressive')) {
     // Só sobram inimigos parados ou de guarda: ninguém vem até o grupo, então
     // avança rumo ao objetivo (ou aos inimigos) só por tiles que não matam.
-    const goals = o.kind === 'seize' ? [{ x: o.x!, y: o.y! }] : s.unitsOf('enemy').map((e) => e.position);
+    const goals = o.kind === 'seize' ? [{ x: o.x!, y: o.y! }] : enemyGoals();
     // O tile a tomar fica livre para o lorde.
     const free = (p: Point) => o.kind !== 'seize' || p.x !== o.x || p.y !== o.y;
     const safe = [u.position, ...range.move].filter((p) => free(p) && threat(p) < u.hp);
@@ -148,7 +165,7 @@ function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
     const kills = killChance(f.attackerStats, plan.target.hp) >= 0.9;
     const counter = kills ? 0 : (f.defenderStats.damage * f.defenderStats.strikes * f.defenderStats.hit) / 100;
     if (counter + threat(plan.moveTo, kills ? [plan.target] : [], 'expected') >= u.hp) {
-      retreat(s, u, range.move, cache);
+      retreat(s, u, range.move, cache, hidden);
       return;
     }
   }
@@ -167,9 +184,10 @@ function playerTurn(s: BattleState, ev: EventEngine, u: Unit): void {
 function bestSafeAttack(
   s: BattleState, u: Unit, moves: Point[],
   threat: (p: Point, ignore?: Unit[], mode?: 'worst' | 'expected') => number,
+  canSee: (t: Unit) => boolean,
 ): { from: Point; target: Unit } | undefined {
   let best: { from: Point; target: Unit; score: number } | undefined;
-  const foes = s.livingUnits.filter((t) => t.faction === 'enemy');
+  const foes = s.livingUnits.filter((t) => t.faction === 'enemy' && canSee(t));
   for (const from of [u.position, ...moves]) {
     for (const t of foes) {
       if (!inWeaponRange(u, from, t.position)) continue;
@@ -194,12 +212,12 @@ function killChance(st: { damage: number; hit: number; strikes: number }, hp: nu
   return 0;
 }
 
-/** Vai para o tile menos ameaçado do alcance (empate: fica onde está). */
-function retreat(s: BattleState, u: Unit, moves: Point[], cache?: Map<Unit, Set<string>>): void {
+/** Vai para o tile menos ameaçado do alcance (empate: fica onde está); `hidden` são os inimigos que ele não vê. */
+function retreat(s: BattleState, u: Unit, moves: Point[], cache?: Map<Unit, Set<string>>, hidden: Unit[] = []): void {
   let best = u.position;
-  let bestThreat = threatAt(s, u, u.position, [], 'worst', cache);
+  let bestThreat = threatAt(s, u, u.position, hidden, 'worst', cache);
   for (const p of moves) {
-    const t = threatAt(s, u, p, [], 'worst', cache);
+    const t = threatAt(s, u, p, hidden, 'worst', cache);
     if (t < bestThreat) { best = p; bestThreat = t; }
   }
   if (!samePoint(best, u.position)) s.moveUnit(u, best);
@@ -216,12 +234,13 @@ export type SimResult = { result: 'victory' | 'defeat' | 'timeout'; turn: number
 /** Simula a fase inteira (IA dos dois lados). */
 export function simulate(s: BattleState, maxTurns = 25): SimResult {
   const ev = new EventEngine(s);
+  const lastSeen = new Map<string, Point>();
   ev.turnStart();
   for (;;) {
     for (const u of actionOrder(s, s.unitsOf(s.phase))) {
       if (!u.isAlive() || !u.canAct()) continue;
       if (u.faction === 'player') {
-        playerTurn(s, ev, u);
+        playerTurn(s, ev, u, lastSeen);
       } else {
         const plan = planAction(s, u);
         if (!samePoint(plan.moveTo, u.position)) s.moveUnit(u, plan.moveTo);

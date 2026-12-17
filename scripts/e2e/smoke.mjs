@@ -8,6 +8,8 @@ import { join } from 'node:path';
 
 const url = process.env.GAME_URL ?? 'http://localhost:5173';
 const shots = process.env.SHOTS_DIR ?? 'e2e-shots';
+/** Semente de uma escaramuça com névoa (`skirmishFog` em src/core/skirmish.ts). */
+const FOG_SKIRMISH_SEED = 2;
 mkdirSync(shots, { recursive: true });
 
 // require() respeita NODE_PATH (Playwright instalado globalmente); localmente: npm i -D playwright.
@@ -448,6 +450,53 @@ await press('Enter', 600); // Tentar de novo
 await until(idle, null, 20000, 'fase reiniciada');
 const retry = await page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Battle').battle.stage.id);
 if (retry !== 'c1s4') fail(`"Tentar de novo" deveria reabrir a Fase 4, veio ${retry}`);
+
+// --- Névoa do Cinzento (#43): ?fog=1 liga a névoa em qualquer fase ---
+await page.goto(`${url}/?stage=c2s1&seed=3&fog=1`);
+await until(idle, null, 20000, 'Cap. 2, Fase 1 com névoa pronta');
+const fog = await page.evaluate(() => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  const b = sc.battle;
+  const hidden = b.units.filter((u) => u.isAlive() && sc.fogHidden(u));
+  const shown = b.units.filter((u) => u.isAlive() && !sc.fogHidden(u));
+  const out = {
+    fog: b.stage.fog === true,
+    hidden: hidden.length,
+    hiddenSprites: hidden.filter((u) => sc.sprites.get(u.id).onMap).length,
+    shownSprites: shown.filter((u) => !sc.sprites.get(u.id).onMap).length,
+    fogTiles: sc.mapView.fogTiles,
+  };
+  // O cursor sobre um inimigo escondido não mostra o painel dele.
+  sc.setCursor(hidden[0].position);
+  out.panel = sc.panel.unitTitle.text;
+  // A zona de perigo só mostra quem está à vista.
+  sc.dangerOn = true;
+  sc.refreshDanger();
+  out.danger = sc.mapView.dangerTiles;
+  sc.dangerOn = false;
+  sc.refreshDanger();
+  return out;
+});
+if (!fog.fog || fog.hidden === 0) fail(`a névoa deveria esconder inimigos distantes: ${JSON.stringify(fog)}`);
+if (fog.hiddenSprites > 0 || fog.shownSprites > 0) fail(`sprites fora de sintonia com a névoa: ${JSON.stringify(fog)}`);
+if (fog.fogTiles === 0) fail('a névoa deveria escurecer os tiles fora da visão');
+if (fog.panel !== '') fail(`o painel não deveria mostrar um inimigo escondido: ${fog.panel}`);
+await shot('17b-fog');
+// Escaramuça com névoa (com o time do Cap. 2): o braseiro ilumina em volta dele.
+const brazier = await page.evaluate(async (seed) => {
+  const sc = window.__FIRE_CREST__.scene.getScene('Battle');
+  sc.scene.restart({ skirmish: seed, save: sc.save });
+  await new Promise((r) => setTimeout(r, 1500));
+  const s2 = window.__FIRE_CREST__.scene.getScene('Battle');
+  const rows = s2.battle.stage.map.rows;
+  const y = rows.findIndex((r) => r.includes('*'));
+  if (y < 0) return { fog: s2.battle.stage.fog, lit: false };
+  const x = rows[y].indexOf('*');
+  return { fog: s2.battle.stage.fog, lit: s2.fogVisible.has(`${x},${y}`) };
+}, FOG_SKIRMISH_SEED);
+if (!brazier.fog || !brazier.lit) fail(`o braseiro da escaramuça com névoa deveria iluminar: ${JSON.stringify(brazier)}`);
+await until(idle, null, 20000, 'escaramuça com névoa pronta');
+await shot('17c-fog-brazier');
 
 // --- Capítulo 2: câmera, recrutamento, promoção e transição de capítulo ---
 await page.goto(`${url}/?stage=c2s1&seed=3`);

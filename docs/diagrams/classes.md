@@ -112,6 +112,9 @@ classDiagram
     class mod_core_faction["faction.ts"] {
       <<module>>
     }
+    class mod_core_fog["fog.ts"] {
+      <<module>>
+    }
     class Point {
       <<interface>>
     }
@@ -767,7 +770,7 @@ classDiagram
     class mod_core_ai["ai.ts"] {
       <<module>>
       +scoreAttack(state: BattleState, unit: Unit, from: Point, target: Unit) number
-      +planAction(state: BattleState, unit: Unit) AiPlan
+      +planAction(state: BattleState, unit: Unit, canSee: Function) AiPlan
       +actionOrder(state: BattleState, units: Unit[]) Unit[]
     }
     class BattleMap {
@@ -802,6 +805,7 @@ classDiagram
       +bonds: BondTracker
       +support: SupportFn
       +bondsReadyAtPhaseEnd: string[]
+      +revealed: Set~string~
       +spawnIndex: number
       +livingUnits: Unit[]
       +unitAt(p: Point) Unit | undefined
@@ -813,6 +817,7 @@ classDiagram
       -nearestFree(start: Point) Point
       +targetsInRange(unit: Unit) Unit[]
       +attack(attacker: Unit, defender: Unit) AttackOutcome
+      +reveal(units: Unit[]) void
       +healTargets(unit: Unit) Unit[]
       +healUnit(healer: Unit, target: Unit) HealOutcome
       +useItem(unit: Unit, index: number) number
@@ -1018,7 +1023,7 @@ classDiagram
     class mod_core_danger["danger.ts"] {
       <<module>>
       +threatenedTiles(state: BattleState, unit: Unit) Set~string~
-      +dangerZone(state: BattleState, faction: Faction) Set~string~
+      +dangerZone(state: BattleState, faction: Faction, only: Function) Set~string~
       +threatAt(state: BattleState, target: Unit, at: Point, ignore: readonly Unit[], mode: worst | expected, cache: Map~Unit, Set~string~~) number
     }
     class mod_core_difficulty["difficulty.ts"] {
@@ -1060,6 +1065,13 @@ classDiagram
     class mod_core_faction["faction.ts"] {
       <<module>>
       +areHostile(a: Faction, b: Faction) boolean
+    }
+    class mod_core_fog["fog.ts"] {
+      <<module>>
+      +visionOf(unit: Unit) number
+      +visibleTiles(state: BattleState) Set~string~ | undefined
+      +isHidden(unit: Unit, visible: ReadonlySet~string~ | undefined) boolean
+      +hiddenUnits(state: BattleState, visible: any) Unit[]
     }
     class Point {
       <<interface>>
@@ -1178,6 +1190,7 @@ classDiagram
     }
     class mod_core_skirmish["skirmish.ts"] {
       <<module>>
+      +skirmishFog(seed: number) boolean
       +teamLevel(save: SaveData, heroIds: string[], db: GameDatabase) number
       +skirmishHeroes(save: SaveData, db: GameDatabase) string[]
       +skirmishClasses(save: SaveData, db: GameDatabase) string[]
@@ -1346,6 +1359,7 @@ classDiagram
       +heal: number
       +costs?: Partial~Record~MoveType, number | null~~
       +searchable?: boolean
+      +light?: number
     }
     class WeaponDef {
       <<interface>>
@@ -1400,6 +1414,7 @@ classDiagram
       +blurb?: string
       +promotionBonus?: Stats
       +artBase?: Ref~ClassDef~
+      +vision?: number
     }
     class CharacterDef {
       <<interface>>
@@ -1519,6 +1534,7 @@ classDiagram
       +caches?: CacheDef[]
       +timeOfDay?: TimeOfDay
       +bossTheme?: TrackId
+      +fog?: boolean
     }
     class PremadeMember {
       <<interface>>
@@ -1657,6 +1673,7 @@ classDiagram
       +bondsGained: Record~string, number~
       +tally?: Record~string, HeroTally~
       +enemyFloor?: number
+      +revealed?: string[]
     }
   }
   BattleQuotes --> CharacterDef : characterId
@@ -1893,6 +1910,9 @@ classDiagram
       -dangerLayer: Phaser.GameObjects.Graphics
       -pathLayer: Phaser.GameObjects.Graphics
       -cursor: Phaser.GameObjects.Graphics
+      -fogLayer: Phaser.GameObjects.Graphics
+      +fogTiles: number
+      +dangerTiles: number
       -cursorTween: Phaser.Tweens.Tween
       -scrollTween: Phaser.Tweens.Tween
       -animTimer: Phaser.Time.TimerEvent
@@ -1906,6 +1926,7 @@ classDiagram
       +toTile(screenX: number, screenY: number) Point | null
       +showRanges(move: Point[], attack: Point[], attackKind: HighlightKind) void
       +showDanger(keys: ReadonlySet~string~ | undefined) void
+      +showFog(visible: ReadonlySet~string~ | undefined) void
       +clearRanges() void
       +showPath(path: Point[]) void
       +clearPath() void
@@ -2128,6 +2149,8 @@ classDiagram
       -breath: Phaser.Tweens.Tween
       -hpBar: Phaser.GameObjects.Graphics
       -scene: Phaser.Scene
+      -fogHidden: boolean
+      +onMap: boolean
       +applyTexture() void
       +fadeIn() Promise~void~
       +refresh() void
@@ -2139,6 +2162,7 @@ classDiagram
       +dissolve() Promise~void~
       +dodge() void
       +fadeOut() Promise~void~
+      +setFogHidden(hidden: boolean) void
       +setSelected(selected: boolean) void
       +destroy() void
     }
@@ -2263,6 +2287,7 @@ classDiagram
       -skirmish: number
       -turbo: boolean
       -awaitingInput: boolean
+      +fogVisible: Set~string~
       +battle: BattleState
       +create(data: BattleData) void
       -resumeIntro() Promise~void~
@@ -2316,6 +2341,9 @@ classDiagram
       -showForecast(attacker: Unit, defender: Unit) void
       -refreshPanel() void
       -refreshSprites() void
+      -visibleUnitAt(p: Point) Unit | undefined
+      +fogHidden(unit: Unit) boolean
+      -refreshFog() void
     }
     class Targeting {
       <<interface>>
@@ -2530,6 +2558,7 @@ classDiagram
       +seed?: number
       +resume?: SuspendData
       +skirmish?: number
+      +fog?: boolean
     }
     class CampData {
       <<interface>>

@@ -37,6 +37,8 @@ export interface BattleData {
   resume?: SuspendData;
   /** Escaramuça de treino com esta semente (mapa gerado; não é suspensa). */
   skirmish?: number;
+  /** Atalho de desenvolvimento (?fog=1): liga a Névoa do Cinzento na fase. */
+  fog?: boolean;
 }
 
 /** Acampamento entre as fases. */

@@ -24,6 +24,11 @@ export class MapView {
   private readonly dangerLayer: Phaser.GameObjects.Graphics;
   private readonly pathLayer: Phaser.GameObjects.Graphics;
   private readonly cursor: Phaser.GameObjects.Graphics;
+  /** Névoa atual (camada escura fora da visão); some em transição ao mudar. */
+  private fogLayer?: Phaser.GameObjects.Graphics;
+  /** Tiles escurecidos pela névoa e tiles da zona de perigo (lidos por testes de ponta a ponta). */
+  fogTiles = 0;
+  dangerTiles = 0;
   private cursorTween?: Phaser.Tweens.Tween;
   private scrollTween?: Phaser.Tweens.Tween;
   private animTimer?: Phaser.Time.TimerEvent;
@@ -138,6 +143,7 @@ export class MapView {
   showDanger(keys: ReadonlySet<string> | undefined): void {
     const g = this.dangerLayer;
     g.clear();
+    this.dangerTiles = keys?.size ?? 0;
     if (!keys || keys.size === 0) return;
     g.fillStyle(COLORS.danger, 0.24);
     g.lineStyle(2, COLORS.danger, 0.85);
@@ -152,6 +158,40 @@ export class MapView {
       if (edge(-1, 0)) g.lineBetween(x + 1, y, x + 1, y + TILE);
       if (edge(1, 0)) g.lineBetween(x + TILE - 1, y, x + TILE - 1, y + TILE);
     }
+  }
+
+  /**
+   * Névoa do Cinzento: escurece os tiles fora de `visible` (ausente = sem
+   * névoa). As bordas da visão ficam numa penumbra mais clara. A troca é um
+   * esmaecimento curto (instantânea com animações reduzidas).
+   */
+  showFog(visible: ReadonlySet<string> | undefined): void {
+    const old = this.fogLayer;
+    this.fogLayer = undefined;
+    this.fogTiles = 0;
+    if (visible) {
+      const g = this.scene.add.graphics().setDepth(0.45);
+      for (let y = 0; y < this.map.height; y++) {
+        for (let x = 0; x < this.map.width; x++) {
+          if (visible.has(pointKey({ x, y }))) continue;
+          const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => visible.has(pointKey({ x: x + dx, y: y + dy })));
+          g.fillStyle(COLORS.fog, edge ? 0.42 : 0.7);
+          g.fillRect(x * TILE, y * TILE, TILE, TILE);
+          this.fogTiles++;
+        }
+      }
+      this.fogLayer = g;
+      if (old && !MOTION.reduced) {
+        g.setAlpha(0);
+        this.scene.tweens.add({ targets: g, alpha: 1, duration: 260 });
+      }
+    }
+    if (!old) return;
+    if (MOTION.reduced) {
+      old.destroy();
+      return;
+    }
+    this.scene.tweens.add({ targets: old, alpha: 0, duration: 260, onComplete: () => old.destroy() });
   }
 
   clearRanges(): void {

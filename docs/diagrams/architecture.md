@@ -17,7 +17,7 @@ flowchart TB
   ui["<b>ui/ — controles de toque (DOM)</b><br/>3 módulo(s)"]:::layer_ui
   scenes["<b>scenes/ — cenas Phaser (controladores)</b><br/>10 módulo(s)"]:::layer_scenes
   render["<b>render/ — componentes visuais</b><br/>24 módulo(s)"]:::layer_render
-  core["<b>core/ — regras do jogo (puro)</b><br/>30 módulo(s)"]:::layer_core
+  core["<b>core/ — regras do jogo (puro)</b><br/>31 módulo(s)"]:::layer_core
   data["<b>data/ — definições e conteúdo</b><br/>40 módulo(s)"]:::layer_data
   save["<b>save/ — persistência</b><br/>4 módulo(s)"]:::layer_save
   ext_phaser[("phaser")]:::external
@@ -32,7 +32,7 @@ flowchart TB
   render -->|"1 import(s), 2 só tipos"| save
   save -->|"1 import(s)"| core
   save -.->|"3 só tipos"| data
-  scenes -->|"29 import(s), 3 só tipos"| core
+  scenes -->|"30 import(s), 3 só tipos"| core
   scenes -->|"11 import(s), 8 só tipos"| data
   scenes -->|"9 import(s)"| ext_phaser
   scenes -->|"43 import(s), 1 só tipos"| render
@@ -118,6 +118,7 @@ flowchart TB
     src_core_equipment_ts["equipment.ts"]
     src_core_events_ts["events.ts"]
     src_core_faction_ts["faction.ts"]
+    src_core_fog_ts["fog.ts"]
     src_core_grid_ts["grid.ts"]
     src_core_hero_unit_ts["hero-unit.ts"]
     src_core_leveling_ts["leveling.ts"]
@@ -224,6 +225,8 @@ flowchart TB
   src_core_difficulty_ts --> src_core_roster_ts
   src_core_difficulty_ts --> src_core_unit_factory_ts
   src_core_events_ts --> src_core_grid_ts
+  src_core_fog_ts --> src_core_faction_ts
+  src_core_fog_ts --> src_core_grid_ts
   src_core_hero_unit_ts --> src_core_equipment_ts
   src_core_hero_unit_ts --> src_core_unit_factory_ts
   src_core_hero_unit_ts --> src_core_unit_ts
@@ -388,6 +391,7 @@ flowchart TB
   src_scenes_BattleScene_ts --> src_core_danger_ts
   src_scenes_BattleScene_ts --> src_core_difficulty_ts
   src_scenes_BattleScene_ts --> src_core_events_ts
+  src_scenes_BattleScene_ts --> src_core_fog_ts
   src_scenes_BattleScene_ts --> src_core_grid_ts
   src_scenes_BattleScene_ts --> src_core_ngplus_ts
   src_scenes_BattleScene_ts --> src_core_objectives_ts

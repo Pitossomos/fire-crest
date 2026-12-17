@@ -12,6 +12,7 @@ import { showPhaseBanner } from '../render/PhaseBanner';
 import { ForecastPanel } from '../render/ForecastPanel';
 import { floatText, levelUpPopup, outcomeBanner } from '../render/effects';
 import { dangerZone } from '../core/danger';
+import { isHidden, visibleTiles } from '../core/fog';
 import { actionOrder, planAction } from '../core/ai';
 import { evaluate } from '../core/objectives';
 import { type EventEffects, EventEngine } from '../core/events';
@@ -122,6 +123,8 @@ export class BattleScene extends Phaser.Scene {
   private turbo = false;
   /** Um painel que fecha com qualquer tecla está aberto (ex.: level-up). */
   private awaitingInput = false;
+  /** Névoa do Cinzento: tiles à vista (ausente = fase sem névoa; lido por testes de ponta a ponta). */
+  fogVisible?: Set<string>;
 
   constructor() {
     super('Battle');
@@ -141,9 +144,11 @@ export class BattleScene extends Phaser.Scene {
       this.state = back.state;
       this.eventEngine = back.events;
     } else {
-      const stage = data.skirmish !== undefined
+      const picked = data.skirmish !== undefined
         ? generateSkirmish(data.skirmish, this.save, DB)
         : lookup(DB.stages, currentStageId(this.save, DB) ?? data.stageId ?? 'c1s1', 'Fase');
+      // ?fog=1 (desenvolvimento): a mesma fase, na névoa.
+      const stage = data.fog ? { ...picked, fog: true } : picked;
       const units = buildStageUnits(stage, this.save, DB);
       // O treino já escala os inimigos pelo time; o piso do NG+ é só da campanha.
       const floor = data.skirmish !== undefined ? 0 : enemyFloor(units.filter((u) => u.faction === 'player'), this.save);
@@ -180,6 +185,8 @@ export class BattleScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.UPDATE, this.applySpeed, this);
 
     const lord = this.state.unitsOf('player').find((u) => u.isLord) ?? this.state.unitsOf('player')[0];
+    this.fogVisible = undefined;
+    this.refreshFog();
     if (lord) this.mapView.centerOn(lord.position);
     this.setCursor(lord ? lord.position : { x: 0, y: 0 });
     this.bindInput();
@@ -222,6 +229,9 @@ export class BattleScene extends Phaser.Scene {
       for (const u of fx.spawned) {
         const sprite = new UnitSprite(this, u);
         this.sprites.set(u.id, sprite);
+        this.refreshFog();
+        // Reforços que chegam na névoa não se anunciam.
+        if (this.fogHidden(u)) continue;
         this.mapView.ensureVisible(u.position, 2, false);
         await sprite.fadeIn();
       }
@@ -336,7 +346,7 @@ export class BattleScene extends Phaser.Scene {
     const p = this.cursor;
     switch (this.mode) {
       case 'idle': {
-        const u = this.state.unitAt(p);
+        const u = this.visibleUnitAt(p);
         if (u && u.faction === this.state.phase && u.faction === 'player' && u.canAct()) this.select(u);
         else if (u) this.inspect(u);
         else this.openMapMenu();
@@ -344,7 +354,7 @@ export class BattleScene extends Phaser.Scene {
       }
       case 'selected': {
         const sel = this.selection!;
-        const other = this.state.unitAt(p);
+        const other = this.visibleUnitAt(p);
         if (sel.moveKeys.has(pointKey(p))) {
           void this.moveSelected(p);
         } else if (other && other !== sel.unit && other.faction === 'player' && other.canAct()) {
@@ -418,13 +428,14 @@ export class BattleScene extends Phaser.Scene {
     const path = this.state.moveUnit(sel.unit, to);
     if (path.length > 1) playSfx(this, 'move');
     await this.sprites.get(sel.unit.id)?.walk(path);
+    this.refreshFog();
     this.openUnitMenu(sel);
   }
 
   private openUnitMenu(sel: Selection): void {
     const u = sel.unit;
     const options: MenuOption[] = [];
-    const targets = this.state.targetsInRange(u);
+    const targets = this.state.targetsInRange(u).filter((t) => !this.fogHidden(t));
     const healable = this.state.healTargets(u);
     const talks = this.eventEngine.talkOptions(u);
     if (this.state.canSeize(u)) options.push({ id: 'seize', label: 'Tomar' });
@@ -657,6 +668,7 @@ export class BattleScene extends Phaser.Scene {
   private undoMove(sel: Selection): void {
     this.state.undoMove(sel.unit, sel.origin);
     this.sprites.get(sel.unit.id)?.snap();
+    this.refreshFog();
     this.setCursor(sel.origin);
     this.select(sel.unit);
   }
@@ -724,11 +736,16 @@ export class BattleScene extends Phaser.Scene {
       const plan = planAction(this.state, unit);
       const sprite = this.sprites.get(unit.id)!;
       if (!samePoint(plan.moveTo, unit.position)) {
-        this.mapView.ensureVisible(unit.position, 2, false);
+        // Na névoa, a câmera só acompanha quem está à vista.
+        if (!this.fogHidden(unit)) this.mapView.ensureVisible(unit.position, 2, false);
         const path = this.state.moveUnit(unit, plan.moveTo);
-        await sprite.walk(path, 70);
+        await sprite.walk(path, this.fogHidden(unit) ? 0 : 70);
+        this.refreshFog();
       }
       if (plan.target) {
+        // Quem ataca da névoa aparece antes do golpe.
+        this.state.reveal(unit, plan.target);
+        this.refreshFog();
         this.mapView.moveCursor(plan.target.position);
         this.mapView.ensureVisible(plan.target.position, 2, false);
         this.showForecast(unit, plan.target);
@@ -852,7 +869,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private refreshDanger(): void {
-    this.mapView.showDanger(this.dangerOn ? dangerZone(this.state) : undefined);
+    this.mapView.showDanger(this.dangerOn ? dangerZone(this.state, 'enemy', (u) => !this.fogHidden(u)) : undefined);
   }
 
   private setMode(mode: Mode): void {
@@ -910,6 +927,8 @@ export class BattleScene extends Phaser.Scene {
     this.ambience = new Ambience(this, this.state.map, stage.timeOfDay);
     this.sprites.clear();
     for (const u of this.state.units) if (u.isAlive()) this.sprites.set(u.id, new UnitSprite(this, u));
+    this.fogVisible = undefined;
+    this.refreshFog();
     this.panel = new SidePanel(this, stage.name, stage.objective.description);
     this.panel.setTurn(this.state.turn, this.state.phase);
     this.menu = new ActionMenu(this);
@@ -940,11 +959,35 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private refreshPanel(): void {
-    this.panel.setUnit(this.state.unitAt(this.cursor) ?? this.selection?.unit);
+    this.panel.setUnit(this.visibleUnitAt(this.cursor) ?? this.selection?.unit);
   }
 
   private refreshSprites(): void {
     for (const s of this.sprites.values()) s.refresh();
+    this.refreshFog();
     this.refreshDanger();
+  }
+
+  /** Unidade no tile, se o jogador a vê (inimigos na névoa contam como tile vazio). */
+  private visibleUnitAt(p: Point): Unit | undefined {
+    const u = this.state.unitAt(p);
+    return u && !this.fogHidden(u) ? u : undefined;
+  }
+
+  /** O inimigo está escondido na névoa agora? */
+  fogHidden(unit: Unit): boolean {
+    return isHidden(unit, this.fogVisible);
+  }
+
+  /** Recalcula a visão: escurece o que está fora dela e esconde os inimigos na névoa. */
+  private refreshFog(): void {
+    if (!this.state.stage.fog) return;
+    const vis = visibleTiles(this.state)!;
+    const same = this.fogVisible && vis.size === this.fogVisible.size && [...vis].every((k) => this.fogVisible!.has(k));
+    if (!same) {
+      this.fogVisible = vis;
+      this.mapView.showFog(vis);
+    }
+    for (const u of this.state.livingUnits) this.sprites.get(u.id)?.setFogHidden(this.fogHidden(u));
   }
 }

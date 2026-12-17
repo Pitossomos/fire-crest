@@ -115,6 +115,9 @@ function master(
 // Linhas que vestem armaduras pesadas (os promovidos herdam).
 Object.assign(CLASSES.lancer, { heavyArmor: true });
 Object.assign(CLASSES.axefighter, { heavyArmor: true });
+// Na Névoa do Cinzento, arqueiros e batedores enxergam uma casa a mais (os promovidos herdam).
+Object.assign(CLASSES.archer, { vision: 4 });
+Object.assign(CLASSES.scout, { vision: 4 });
 
 for (const c of [
   promoted('bearer', 'sunlord', 'Lorde Solar', 6, stats(4, 2, 1, 2, 2, 1, 2, 2)),

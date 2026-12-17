@@ -98,6 +98,7 @@ erDiagram
     string blurb "opcional"
     Stats promotionBonus "opcional"
     string artBase FK "-> ClassDef; opcional"
+    number vision "opcional"
   }
   Convoy {
     list items "InventorySlot[]"
@@ -221,6 +222,7 @@ erDiagram
     list caches "opcional; CacheDef[]"
     TimeOfDay timeOfDay "opcional"
     TrackId bossTheme "opcional"
+    boolean fog "opcional"
   }
   SuspendData {
     object version "1"
@@ -240,6 +242,7 @@ erDiagram
     map bondsGained "Record<string, number>"
     map tally "opcional; Record<string, HeroTally>"
     number enemyFloor "opcional"
+    list revealed "opcional; string[]"
   }
   SuspendedUnit {
     string id PK
@@ -270,6 +273,7 @@ erDiagram
     number heal
     object costs "opcional; Partial<Record<MoveType, number | null>>"
     boolean searchable "opcional"
+    number light "opcional"
   }
   UnitPlacement {
     string characterId FK "-> CharacterDef; opcional"
