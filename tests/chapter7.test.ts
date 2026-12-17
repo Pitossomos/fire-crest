@@ -203,6 +203,24 @@ describe('sem laço forte: o Corvin se perde no Cinzento', () => {
     expect(isActiveMember(corvin)).toBe(true);
   });
 
+  it('a fala de perdido só dispara se ele cair do outro lado, não depois de voltar', () => {
+    const lostTalk = DB.stages.c7s3.events.find((e) => e.on === 'unitDefeated' && e.unitId === 'corvin');
+    expect(lostTalk?.faction).toBe('enemy');
+    const save = c7Save({ [bondKey('aren', 'corvin')]: { points: 20, rank: 2 } });
+    const state = gateBattle(save);
+    const ev = new EventEngine(state);
+    const aren = besideCorvin(state, 'aren');
+    ev.talk(aren, rejoinOptions(ev, aren)[0][0]);
+    const corvin = state.units.find((u) => u.characterId === 'corvin')!;
+    corvin.hp = 0;
+    expect(ev.unitDefeated(corvin)).toEqual([]);
+    // Do outro lado, a fala aparece.
+    const other = gateBattle(c7Save({}));
+    const enemy = other.units.find((u) => u.characterId === 'corvin')!;
+    enemy.hp = 0;
+    expect(new EventEngine(other).unitDefeated(enemy).map((fx) => fx.event.id)).toEqual([lostTalk!.id]);
+  });
+
   it('nas fases sem `lostOnDefeat` (o Farol da Névoa), derrubá-lo não o perde', () => {
     expect(DB.stages.c6s5.lostOnDefeat ?? []).toEqual([]);
   });
