@@ -14,7 +14,7 @@ import { campStep, simulate, type SimResult } from './simulate';
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8];
 
-interface StageRun { stage: string; result: SimResult['result']; turn: number; lordDiedTurn1: boolean }
+interface StageRun { stage: string; result: SimResult['result']; turn: number; lordDiedTurn1: boolean; fallen: string[] }
 
 /**
  * Joga um capítulo inteiro com o jogador simulado (modo Casual), parando na
@@ -27,7 +27,8 @@ function playChapter(stages: StageDef[], fresh: () => SaveData, seed: number): S
     const state = new BattleState(stage, DB, { seed, units: buildStageUnits(stage, save, DB) });
     const r = simulate(state);
     const lord = state.units.find((u) => u.isLord);
-    runs.push({ stage: stage.id, result: r.result, turn: r.turn, lordDiedTurn1: r.result === 'defeat' && r.turn === 1 && !lord?.isAlive() });
+    const fallen = state.units.filter((u) => u.faction === 'player' && !u.isAlive() && u.characterId).map((u) => u.characterId!);
+    runs.push({ stage: stage.id, result: r.result, turn: r.turn, lordDiedTurn1: r.result === 'defeat' && r.turn === 1 && !lord?.isAlive(), fallen });
     if (r.result !== 'victory') break;
     save = campStep(applyVictory(save, r.state), DB);
   }
@@ -45,6 +46,14 @@ const CHAPTERS: Array<[string, StageDef[], () => SaveData, number]> = [
   ['Capítulo 7 (time pré-montado)', CHAPTER_7_STAGES, () => newCampaignAt('casual', 'c7', DB), 5],
 ];
 
+/**
+ * Heróis que o jogador simulado perdia em quase toda semente (o Sir Hadric
+ * avançando sozinho até o Corvin no portão): sobrevivem em pelo menos `min` de 8.
+ */
+const SURVIVAL: Array<[stageId: string, heroId: string, min: number]> = [
+  ['c7s3', 'hadric', 5],
+];
+
 for (const [label, stages, fresh, minWins] of CHAPTERS) {
   describe(`balanceamento do ${label} (jogador simulado)`, () => {
     const all = SEEDS.map((seed) => playChapter(stages, fresh, seed));
@@ -53,6 +62,13 @@ for (const [label, stages, fresh, minWins] of CHAPTERS) {
     for (const stage of stages) {
       it(`${stage.id} (${stage.name}): vitória em pelo menos ${minWins} de 8 sementes`, () => {
         expect(wins(stage.id)).toBeGreaterThanOrEqual(minWins);
+      });
+    }
+
+    for (const [stageId, heroId, min] of SURVIVAL.filter(([id]) => stages.some((st) => st.id === id))) {
+      it(`${stageId}: ${DB.characters[heroId].name} sobrevive em pelo menos ${min} de 8 sementes`, () => {
+        const won = all.map((runs) => runs.find((r) => r.stage === stageId)).filter((r) => r?.result === 'victory');
+        expect(won.filter((r) => !r!.fallen.includes(heroId)).length).toBeGreaterThanOrEqual(min);
       });
     }
 

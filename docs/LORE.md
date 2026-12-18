@@ -10,7 +10,7 @@ Os primeiros portadores fundaram o **Reino de Solmarch** e acenderam os **Sete F
 
 - **A Ordem do Ocaso** (antagonistas): uma igreja que prega que o sol *deve* morrer e que o Cinzento é o "Sono Sagrado", que acabará com todo o sofrimento. Seus inquisidores caçam os portadores da Crista e extraem as brasas para **apagar os Faróis**, um a um.
 - **Solmarch está em ruínas**: o último rei-portador morreu há 20 anos. Os nobres disputam o trono e o povo esqueceu os Faróis. A Ordem cresceu nesse vácuo.
-- **O segredo** (revelado aos poucos, com o desfecho em capítulos futuros): a Crista não é um dom — é o sol se *dividindo* para sobreviver. Se todas as brasas forem reunidas, o sol pode reacender… ou ser consumido por quem as reunir. É exatamente isso que o Grão-Hierofante da Ordem quer.
+- **O segredo** (revelado aos poucos, no Cap. 5, e resolvido no Cap. 7): a Crista não é um dom — é o sol se *dividindo* para sobreviver. Se todas as brasas forem reunidas, o sol pode reacender… ou ser consumido por quem as reunir. É exatamente isso que o Grão-Hierofante da Ordem quer.
 
 ## Personagens jogáveis (Capítulo 1)
 
@@ -128,5 +128,136 @@ As cartas de Malachar levam o grupo à **Capital de Solmarch**, cidade de sete c
 
 Com a água de volta às fontes, os sinos da Torre tocam alarme: a Ordem sabe que o filho do rei está na cidade. Do alto da Torre, Aren vê a luz vermelha da fusão na Catedral Solar.
 
-**Final do arco:** a esfera se parte, e as brasas voltam sozinhas para os Faróis de onde vieram. O Farol da Capital acende: três dos Sete Faróis brilham outra vez. Aren recusa o trono vazio ("o povo precisa de água, pão e luz") e a estrada segue rumo aos quatro Faróis que faltam.
+**Final do capítulo:** a esfera se parte, e as brasas voltam sozinhas para os Faróis de onde vieram. O Farol da Capital acende: três dos Sete Faróis brilham outra vez. Aren recusa o trono vazio ("o povo precisa de água, pão e luz") e a estrada segue rumo aos quatro Faróis que faltam.
+
+---
+
+# Capítulo 4 — A Costa das Marés
+
+Ao sul da Capital, o mar. A frota real de Solmarch, que apodrecia nos estaleiros, foi vendida à Ordem do Ocaso pela própria almirante. A frota fechou o porto de **Salgema**, prendeu os pescadores no dique e apagou o **Farol das Marés**, numa ilha que só se alcança na maré baixa.
+
+## Nova aliada
+
+| Personagem | Classe | Gancho |
+|---|---|---|
+| **Iara Salmar** | Arpoadora (arpão, ataca de perto e de longe) | Pescadora de Salgema que caça peixe-espada desde menina e conhece as marés do dique de cor. Quando a frota tomou o porto, foi para as dunas afundar barcos à noite. Cabelo verde-mar. Entra no time na Fase 1. |
+
+## Novos inimigos
+
+- **Corsários** — marinheiros da frota do Ocaso: rápidos na areia e no cais, com sabre e arpão.
+- **Capitão Brann Mordaz, o Vira-Casaca do Cais** — pescador de Salgema que entregou o porto em troca de um chapéu de capitão. Cobra pedágio até das gaivotas.
+- **Seraphine** volta pela última vez. Sem a Ordem, que caiu com o Hierofante, persegue Aren por conta própria. Cai numa praia, ao pôr do sol.
+- **Almirante Teodora Vass, Senhora da Frota do Ocaso** — comandou a frota real no tempo do avô de Aren. Cansada de ver os navios apodrecerem, vendeu a esquadra à Ordem e tomou a costa para si. Tem trilha própria.
+
+## Fases
+
+| # | Fase | Objetivo | Novidade |
+|---|---|---|---|
+| 1 | **A Estrada do Sal** | Derrotar todos os corsários | Areia e dunas; a Iara entra no time |
+| 2 | **O Porto de Salgema** | Derrotar o Capitão Brann | Cais (terreno), barcos e armazéns |
+| 3 | **O Dique da Maré Baixa** | Tomar o Portão da Ilha | Caminho estreito no alto do dique |
+| 4 | **A Maré Cheia** | Resistir 8 turnos na ilha | Desembarques pelos flancos; a última luta da Seraphine |
+| 5 | **O Farol das Marés** | Derrotar a Almirante | O convés da nau capitânia; trilha própria |
+
+**Final do capítulo:** a Almirante cai, e o Farol das Marés acende: quatro dos Sete Faróis brilham. Os pescadores voltam ao mar. Os três Faróis que faltam ficam além das montanhas do norte, onde o mapa termina.
+
+---
+
+# Capítulo 5 — As Montanhas do Norte
+
+Os passos nevados do norte levam ao **Farol da Geada**. É ali que o **Cinzento**, até agora só uma névoa no caminho, fala pela primeira vez. É também ali que o Corvin, lendo os registros dos primeiros portadores, descobre o segredo da Crista.
+
+## Nova aliada
+
+| Personagem | Classe | Gancho |
+|---|---|---|
+| **Runa Geadal** | Guia (arco, anda bem na neve) | Guia dos Passos do Norte, criada numa aldeia de caçadores no alto do Passo da Geada. Lê a neve como um livro e fala com os lobos — os que ainda são lobos. Entra no time na Fase 1. |
+
+## Novos inimigos e terrenos
+
+- **Neve** (anda devagar, pior para montados e armaduras) e **Gelo** (escorrega: menos esquiva).
+- **Lobos da Geada** — os lobos da montanha, com o cinza nos olhos.
+- **Vargo Brancalva, o Mestre da Matilha** — caçador que vendeu os lobos à Ordem. Obedece a uma voz que vem da névoa.
+- **Isarn, o Guardião da Geada** — guardião do Farol, que descia à aldeia todo inverno com sal e lenha, até o ano em que a névoa subiu a montanha e ele não desceu mais.
+
+## A Névoa do Cinzento
+
+A partir da Ponte de Gelo, algumas fases ficam na **névoa**: cada herói só enxerga um raio em volta de si (arqueiros e batedores, um pouco mais). Braseiros e Faróis acesos abrem clarões, e quem luta aparece por um instante. Os inimigos, não: a névoa é deles.
+
+## Fases
+
+| # | Fase | Objetivo | Novidade |
+|---|---|---|---|
+| 1 | **O Passo Nevado** | Derrotar a matilha | Neve, lobos; a Runa entra no time |
+| 2 | **A Aldeia Sitiada** | Resistir 8 turnos | Defender a aldeia dos caçadores até o amanhecer |
+| 3 | **A Ponte de Gelo** | Tomar a saída da ponte | A primeira névoa; Vargo |
+| 4 | **As Ruínas dos Portadores** | Limpar as ruínas | Na névoa; o Corvin lê os registros dos primeiros portadores |
+| 5 | **O Farol da Geada** | Derrotar Isarn | O guardião tomado pela névoa |
+
+**O segredo revelado:** nas ruínas, o Corvin lê o que os primeiros portadores escreveram. A Crista é o sol se partindo para não morrer. Juntas, as brasas podem reacender o sol, ou consumi-lo. O Cinzento sussurra para ele: *reúna as brasas, e o frio acaba*.
+
+**Final do capítulo — a traição:** o Farol da Geada acende, cinco dos Sete Faróis brilham. Mas, antes que o time desça a escada, o Corvin rouba a brasa e some na névoa. Deixa para trás as armas e os itens. No Clássico, se o Corvin já tinha caído, o fim muda: o Cinzento ergue o corpo dele como **Corvin Esvaído**.
+
+---
+
+# Capítulo 6 — O Vale Cinzento
+
+Atrás das montanhas, o **Vale Cinzento**: o lugar de onde a névoa vem. Quase todas as fases são na névoa. O Corvin aparece do outro lado como **Arauto do Cinzento**, com os atributos que o jogador deu a ele, comandando Esvaídos e acendendo fogos frios.
+
+## Nova aliada
+
+| Personagem | Classe | Gancho |
+|---|---|---|
+| **Vela** | Guardiã (magia da aurora) | A Vela Mortiça do Cap. 1, mestra da Wren no arco. A luz da Crista e a voz da Wren a trazem de volta, com o nome e quase todas as lembranças. Entra no time na Fase 3, pela conversa da Wren. |
+
+## Novos inimigos
+
+- **Arautos Cinzentos** — monges desbotados pela névoa, com o Tomo do Eclipse.
+- **O Corvin, Arauto do Cinzento** — com a **Chama Fria**, um tomo que queima sem calor. No Clássico com o Corvin caído, o Corvin Esvaído. Chefe do Farol da Névoa, com trilha própria: derrotado, não morre, foge ferido.
+
+## Fases
+
+| # | Fase | Objetivo | Novidade |
+|---|---|---|---|
+| 1 | **A Entrada do Vale** | Acender o grande braseiro | Na névoa; o braseiro aceso ilumina a área |
+| 2 | **A Aldeia dos Esvaídos** | Resistir 7 turnos | Esperar a luz do braseiro chegar |
+| 3 | **O Santuário da Vela** | Limpar o santuário | A conversa da Wren traz a Vela de volta |
+| 4 | **A Travessia da Névoa** | Chegar ao portão do Farol | De braseiro em braseiro, na névoa densa |
+| 5 | **O Farol da Névoa** | Derrotar o Corvin | O fogo frio no alto da torre; o Corvin foge ferido |
+
+**Final do capítulo:** o Corvin cai de joelhos, a Chama Fria se apaga, e a névoa o leva escada abaixo. Ele deixa a brasa para trás — de propósito, acha a Kaira. O Farol da Névoa acende: seis dos Sete Faróis brilham. Falta um: o **Farol do Sol**, no fim do mapa, de onde a Chuva de Brasas caiu.
+
+---
+
+# Capítulo 7 — O Último Farol
+
+No fim do mapa, na **planície de cinzas**, fica o sétimo Farol: o **Farol do Sol**. Foi de lá que a Chuva de Brasas caiu, há trezentos anos. Lá em cima, o Cinzento espera a última brasa — a que está na mão do Aren.
+
+## A volta do Corvin
+
+O Corvin guarda o portão do Farol e, se ainda estiver do outro lado, a escada. Só volta ao time quem é chamado por alguém que lutou ao lado dele: um herói com **laço de nível B ou mais** com o Corvin (Aren, Wren, Kaira ou Lys) pode conversar com ele, cada um com a própria fala.
+
+- **Com laço forte:** a Chama Fria fica dourada, o cinza escorre da capa, e o Corvin volta com tudo o que o jogador deu a ele; o baú devolve a arma que era dele.
+- **Sem laço forte:** ele luta até cair e se perde no Cinzento. Não volta mais nesta volta do jogo — o Novo Jogo+ é a segunda chance.
+- **No Clássico, com o Corvin Esvaído:** não há volta. Quem o conhecia pode se despedir, e ele descansa.
+
+## O avatar do Cinzento
+
+No coração do Farol do Sol, o Cinzento veste uma forma de gente feita de cinza, com o rosto de todos que levou. É o chefe final, com classe, arma (o **Fim Cinzento**) e trilha próprias, e fala com quem tem contas a acertar com ele: o Aren, o Corvin, a Wren, a Vela, o Hadric e a Lys.
+
+## Fases
+
+| # | Fase | Objetivo | Novidade |
+|---|---|---|---|
+| 1 | **A Planície de Cinzas** | Derrotar os servos do Cinzento | Na névoa, a céu aberto |
+| 2 | **O Campo das Brasas Caídas** | Resistir 6 turnos | Segurar o círculo de pedras enquanto as brasas são lidas |
+| 3 | **O Portão do Farol do Sol** | Acender o braseiro do portão | O Corvin no portão: a primeira chance de trazê-lo de volta |
+| 4 | **A Escada do Sol** | Chegar ao alto da escada | A espiral até o coração do Farol; a última chance (ou a despedida) |
+| 5 | **O Coração do Sol** | Derrotar o avatar do Cinzento | Chefe final, na névoa; trilha própria |
+
+## O final
+
+A Crista na mão do Aren se abre como uma flor de fogo. As sete brasas sobem juntas e se fundem no alto do Farol do Sol, e pela primeira vez desde a Chuva de Brasas o sol nasce inteiro sobre Aldrenn. Lá embaixo, os Esvaídos lembram o próprio nome. A Crista, afinal, não consumia o sol: só precisava de gente o bastante segurando.
+
+Os **Sete Faróis** acendem no mapa — Brasalva, Vessa, Capital, Marés, Geada, Névoa e Sol — e cada herói ganha um **epílogo** pelo destino dele: vivo, caído no Clássico, perdido no Cinzento ou Esvaído. Os laços que chegaram ao **nível A** ganham uma cena a mais. Depois dos créditos, o **Novo Jogo+** recomeça a jornada no Cap. 1 com o mesmo time, inclusive o Corvin, mesmo perdido.
 

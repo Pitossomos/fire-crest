@@ -16,10 +16,10 @@ export function saveTags(save: SaveData, cycle = cycleOf(save)): string {
 /**
  * Resumo de um save para a lista de slots e o "Continuar":
  * "Cap. 2, Fase 3 · Clássico · Difícil · NG+1". Capítulo vencido mostra o
- * início do próximo (é onde o jogo continua); o arco vencido, "Arco concluído".
+ * início do próximo (é onde o jogo continua); o jogo vencido, "Jogo concluído".
  */
 export function saveSummary(save: SaveData, db: GameDatabase): string {
-  if (canNewGamePlus(save, db)) return `Arco concluído · ${saveTags(save)}`;
+  if (canNewGamePlus(save, db)) return `Jogo concluído · ${saveTags(save)}`;
   const at = isChapterDone(save, db) ? startNextChapter(save, db) ?? save : save;
   return `Cap. ${currentChapter(at, db).order}, Fase ${at.nextStageIndex + 1} · ${saveTags(save)}`;
 }

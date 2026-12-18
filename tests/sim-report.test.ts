@@ -88,13 +88,13 @@ it.skipIf(!process.env.SIM_REPORT)('relatório Normal × Difícil (Cap. 1 e Cap.
   }
 });
 
-/** Uma volta de NG+ no Cap. 1 com o time do Cap. 4 pré-montado: só relatório. */
-it.skipIf(!process.env.SIM_REPORT)('relatório NG+ (Cap. 1 com o time do Cap. 4)', () => {
+/** Uma volta de NG+ no Cap. 1 com o time do Cap. 7 (o fim do jogo) pré-montado: só relatório. */
+it.skipIf(!process.env.SIM_REPORT)('relatório NG+ (Cap. 1 com o time do Cap. 7)', () => {
   for (const difficulty of ['normal', 'hard'] as Difficulty[]) {
     const lines: string[] = [];
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
-      const c4 = newCampaignAt('casual', 'c4', DB);
-      let save: SaveData = newGamePlus({ ...c4, nextStageIndex: DB.chapters.c4.stageIds.length, difficulty }, DB);
+      const c7 = newCampaignAt('casual', 'c7', DB);
+      let save: SaveData = newGamePlus({ ...c7, nextStageIndex: DB.chapters.c7.stageIds.length, difficulty }, DB);
       const row: string[] = [];
       for (const stage of CHAPTER_1_STAGES) {
         const units = buildStageUnits(stage, save, DB);

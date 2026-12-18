@@ -169,6 +169,16 @@ function playerTurn(s: BattleState, ev: EventEngine, u: Unit, lastSeen: Map<stri
       return;
     }
   }
+  if (!u.isLord && !plan.target && threat(plan.moveTo, [], 'expected') >= u.hp) {
+    // Sem alvo, não avança para onde a fase inimiga deve matá-lo (como o
+    // Hadric parando ao alcance do Corvin e da escolta no portão): segura a
+    // linha no tile seguro mais perto dos inimigos.
+    const safe = [u.position, ...range.move].filter((p) => threat(p, [], 'expected') < u.hp);
+    if (safe.length > 0) approach(s, u, safe, enemyGoals());
+    else retreat(s, u, range.move, cache, hidden);
+    ev.tileReached(u);
+    return;
+  }
   if (!samePoint(plan.moveTo, u.position)) s.moveUnit(u, plan.moveTo);
   ev.tileReached(u);
   if (plan.target) {

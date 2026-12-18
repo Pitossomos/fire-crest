@@ -147,11 +147,11 @@ describe('resumo do slot', () => {
     expect(saveSummary(c2, DB)).toBe('Cap. 2, Fase 3 · Clássico · Difícil · NG+1');
   });
 
-  it('capítulo vencido mostra o início do próximo; o arco vencido diz que acabou', () => {
+  it('capítulo vencido mostra o início do próximo; o jogo vencido diz que acabou', () => {
     const doneC1: SaveData = { ...casual(), nextStageIndex: DB.chapters.c1.stageIds.length };
     expect(saveSummary(doneC1, DB)).toBe('Cap. 2, Fase 1 · Casual');
     const last = DB.chapterOrder[DB.chapterOrder.length - 1];
-    const doneArc: SaveData = { ...casual(), chapterId: last, nextStageIndex: DB.chapters[last].stageIds.length };
-    expect(saveSummary(doneArc, DB)).toBe('Arco concluído · Casual');
+    const doneGame: SaveData = { ...casual(), chapterId: last, nextStageIndex: DB.chapters[last].stageIds.length };
+    expect(saveSummary(doneGame, DB)).toBe('Jogo concluído · Casual');
   });
 });
