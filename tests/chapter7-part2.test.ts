@@ -3,7 +3,7 @@ import { BattleState } from '../src/core/battle-state';
 import { battleTrack } from '../src/core/battle-music';
 import { BOND_THRESHOLDS, bondKey } from '../src/core/bonds';
 import {
-  applyVictory, awayFate, buildStageUnits, canNewGamePlus, newCampaignAt, newGamePlus, startNextChapter,
+  applyVictory, awayFate, buildStageUnits, canNewGamePlus, closingDialogue, newCampaignAt, newGamePlus, openingDialogue, startNextChapter,
 } from '../src/core/campaign';
 import { EventEngine, activeEvents } from '../src/core/events';
 import { isActiveMember } from '../src/core/roster';
@@ -87,6 +87,18 @@ describe('a escada: a última chance do Corvin', () => {
     // Vivo (ausente, de volta ou perdido), não há despedida.
     for (const change of [{}, { away: undefined }, { lost: true }]) {
       expect(activeEvents(s4.events, c7At('c7s4', change).roster, {}).some((e) => e.farewellId)).toBe(false);
+    }
+  });
+
+  it('as falas da escada seguem o destino do Corvin: quem não está lá não espera na escada', () => {
+    const s4 = DB.stages.c7s4;
+    expect(openingDialogue(s4, c7At('c7s4'))).toBe(s4.preDialogue);
+    expect(openingDialogue(s4, c7At('c7s4', { alive: false }, {}, 'classic'))).toBe(s4.preDialogueFallen);
+    // De volta, perdido, ou de volta e caído depois (Clássico): nenhum deles está na escada.
+    for (const change of [{ away: undefined }, { lost: true }, { away: undefined, alive: false }]) {
+      const save = c7At('c7s4', change, {}, 'classic');
+      expect(openingDialogue(s4, save), JSON.stringify(change)).not.toBe(s4.preDialogue);
+      expect(closingDialogue(s4, save), JSON.stringify(change)).not.toBe(s4.postDialogue);
     }
   });
 
