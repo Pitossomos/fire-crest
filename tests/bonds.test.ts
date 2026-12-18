@@ -98,7 +98,10 @@ describe('trecho da campanha e jornada', () => {
     // Fim do Cap. 5: a viagem desce ao Vale Cinzento.
     const afterC5 = journeyLeg({ ...s, chapterId: 'c5', nextStageIndex: DB.chapters.c5.stageIds.length }, DB);
     expect(afterC5.to?.stageId).toBe('c6s1');
-    const end = journeyLeg({ ...s, chapterId: 'c6', nextStageIndex: DB.chapters.c6.stageIds.length }, DB);
+    // Fim do Cap. 6: a viagem atravessa a planície de cinzas.
+    const afterC6 = journeyLeg({ ...s, chapterId: 'c6', nextStageIndex: DB.chapters.c6.stageIds.length }, DB);
+    expect(afterC6.to?.stageId).toBe('c7s1');
+    const end = journeyLeg({ ...s, chapterId: 'c7', nextStageIndex: DB.chapters.c7.stageIds.length }, DB);
     expect(end.to).toBeUndefined();
     expect(end.visited).toHaveLength(campaignPath(DB).length);
   });

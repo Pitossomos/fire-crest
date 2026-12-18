@@ -22,20 +22,21 @@ describe('trilha da batalha', () => {
 
   it('a Catedral Solar e os Faróis das Marés e da Névoa têm a trilha do chefe', () => {
     const themed = Object.fromEntries(Object.values(DB.stages).filter((s) => s.bossTheme).map((s) => [s.id, s.bossTheme]));
-    expect(themed).toEqual({ c3s5: 'final', c4s5: 'tide', c6s5: 'herald' });
+    expect(themed).toEqual({ c3s5: 'final', c4s5: 'tide', c6s5: 'herald', c7s5: 'avatar' });
     expect(DB.stages.c3s5.objective).toMatchObject({ kind: 'boss', targetId: 'hierophant' });
     expect(DB.stages.c4s5.objective).toMatchObject({ kind: 'boss', targetId: 'teodora' });
   });
 });
 
 describe('fim de capítulo', () => {
-  it('todo capítulo tem um texto de encerramento, e o Cap. 6 fecha o arco', () => {
+  it('todo capítulo tem um texto de encerramento, e o Cap. 7 fecha o jogo', () => {
     for (const id of DB.chapterOrder) expect(DB.chapters[id].ending, id).toBeTruthy();
     expect(DB.chapters.c3.nextChapterId).toBe('c4');
     expect(DB.chapters.c4.nextChapterId).toBe('c5');
     expect(DB.chapters.c5.nextChapterId).toBe('c6');
-    expect(DB.chapters.c6.nextChapterId).toBeUndefined();
-    for (const [stage, n] of [['c3s5', 3], ['c4s5', 4], ['c5s5', 5], ['c6s5', 6]] as const) {
+    expect(DB.chapters.c6.nextChapterId).toBe('c7');
+    expect(DB.chapters.c7.nextChapterId).toBeUndefined();
+    for (const [stage, n] of [['c3s5', 3], ['c4s5', 4], ['c5s5', 5], ['c6s5', 6], ['c7s5', 7]] as const) {
       const last = DB.stages[stage].postDialogue;
       expect(last[last.length - 1].text, stage).toContain(`Fim do Capítulo ${n}`);
     }

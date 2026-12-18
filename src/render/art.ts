@@ -537,6 +537,8 @@ export function drawUnit(spec: UnitArtSpec): PixelCanvas {
   if (spec.classId === 'ash_sentinel') Object.assign(palette, { c: '#5d6670', d: '#3e454d' });
   // Arauto Cinzento: o manto do monge, desbotado pela névoa, e a pele sem cor dos Esvaídos.
   if (spec.classId === 'grey_herald') Object.assign(palette, { s: '#a7b0b8', c: '#8d949c', d: '#5d6670' });
+  // Avatar do Cinzento: o mesmo manto, quase branco, com a coroa e a capa dos mestres.
+  if (spec.classId === 'grey_avatar') Object.assign(palette, { s: '#c8ccd0', c: '#d8dce0', d: '#8d949c' });
   palette.q = spec.classId === 'dusk_knight' ? '#2a2230' : '#8a5a32';
   palette.Q = spec.classId === 'dusk_knight' ? '#140f18' : '#5b3a1e';
   if (spec.hair) palette.h = spec.hair;
@@ -548,7 +550,7 @@ export function drawUnit(spec: UnitArtSpec): PixelCanvas {
   const layer = LAYERS[spec.layerOf ?? spec.classId];
   if (layer) canvas.stamp(layer, palette);
   if (spec.promoted) canvas.stamp(PROMOTED_OVERLAY, palette);
-  if (spec.master) canvas.stamp(MASTER_OVERLAY, palette);
+  if (spec.master || spec.classId === 'grey_avatar') canvas.stamp(MASTER_OVERLAY, palette);
   const weapon = spec.classId === 'inquisitor' ? ROSARY : WEAPON_LAYERS[spec.weaponType];
   if (weapon) canvas.stamp(weapon, palette);
   return canvas;

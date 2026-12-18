@@ -202,7 +202,7 @@ export class BattleState {
   canSpawn(p: UnitPlacement): boolean {
     const e = p.characterId ? this.roster.find((r) => r.characterId === p.characterId) : undefined;
     if (!e) return true;
-    return e.away ? p.faction !== 'player' && !e.lost : e.alive;
+    return e.away ? p.faction !== 'player' && !e.lost : e.alive && p.faction !== 'enemy';
   }
 
   spawnUnit(p: UnitPlacement): Unit {

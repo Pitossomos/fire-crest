@@ -187,6 +187,13 @@ export const CHARACTERS: Record<string, CharacterDef> = {
     bio: 'Guardião do Farol da Geada. Descia à aldeia dos caçadores todo inverno, com sal e lenha, até o ano em que a névoa subiu a montanha e ele não desceu mais.',
     look: { hairStyle: 'short', hairColor: '#c8d4dc', skin: '#b8c0c8', eyes: '#9aa8b4', outfit: '#4a5a6a', trim: '#c8d4dc', beardColor: '#c8d4dc', accessories: ['beard', 'pauldrons'] },
   },
+  cinzento: {
+    id: 'cinzento', villain: true, name: 'O Cinzento', title: 'A Névoa Desperta', classId: 'grey_avatar', level: 20,
+    stats: stats(88, 0, 22, 17, 12, 0, 16, 20), growths: stats(80, 0, 55, 40, 30, 0, 35, 45),
+    weaponId: 'ashen_end',
+    bio: 'A névoa que apaga fogo, memória e vontade. Dormiu enquanto o sol era inteiro; quando a Chuva de Brasas o partiu, acordou com fome. No coração do Farol do Sol, veste uma forma de gente feita de cinza, com o rosto de todos que levou.',
+    look: { hairStyle: 'long', hairColor: '#d8dce0', skin: '#b8c0c8', eyes: '#f4fbff', outfit: '#3e454d', trim: '#a7b0b8', accessories: ['hood'], hollow: true },
+  },
   teodora: {
     id: 'teodora', villain: true, name: 'Almirante Teodora Vass', title: 'Senhora da Frota do Ocaso', classId: 'admiral', level: 16,
     stats: stats(56, 18, 4, 15, 13, 8, 14, 9), growths: stats(80, 50, 10, 45, 40, 30, 35, 25),

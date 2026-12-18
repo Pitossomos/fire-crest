@@ -17,6 +17,15 @@ export interface ResultData {
   skirmish?: boolean;
 }
 
+/** O final do jogo (depois da última fase). */
+export interface EndingData {
+  save: SaveData;
+  /** Tela de resultado da última fase ("Ver o time"). */
+  result: ResultData;
+  /** Redesenho por troca de orientação: volta à mesma página. */
+  resume?: { stage: 'beacons' | 'epilogues' | 'credits' | 'menu'; page: number };
+}
+
 export interface PartyData {
   save: SaveData;
   /** Para voltar à tela de resultado com o save atualizado. */

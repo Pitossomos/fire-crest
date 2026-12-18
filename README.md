@@ -35,7 +35,7 @@ Abra http://localhost:5173.
 
 ## Estado atual
 
-Os **Capítulos 1 (Brasas no Vale), 2 (O Caminho dos Faróis), 3 (A Capital de Solmarch), 4 (A Costa das Marés), 5 (As Montanhas do Norte) e 6 (O Vale Cinzento)** estão completos e jogáveis do início ao fim. O arco jogável termina com seis dos Sete Faróis acesos, o Corvin fugindo ferido para o fim do mapa e o Novo Jogo+. A primeira metade do **Capítulo 7 (O Último Farol)** já abre pelo título: no portão do Farol do Sol, quem tem laço forte com o Corvin pode trazê-lo de volta. O resto do Cap. 7 está em construção.
+O jogo está **completo**: os **Capítulos 1 (Brasas no Vale), 2 (O Caminho dos Faróis), 3 (A Capital de Solmarch), 4 (A Costa das Marés), 5 (As Montanhas do Norte), 6 (O Vale Cinzento) e 7 (O Último Farol)** são jogáveis do início ao fim. No Cap. 7, quem tem laço forte com o Corvin pode trazê-lo de volta; no alto do Farol do Sol espera o avatar do Cinzento. O final acende os Sete Faróis e traz um epílogo para cada herói, pelo destino dele, cenas extras para os laços no nível A, créditos e o Novo Jogo+.
 
 O que já existe:
 
@@ -51,7 +51,7 @@ O que já existe:
 - laços entre heróis: lutar lado a lado libera conversas de apoio (C, B, A), que podem ser relidas na consulta, e dá bônus em combate;
 - estatísticas de cada herói (abates, dano, cura, quedas) e destaque da fase, na tela de resultado e na consulta;
 - acampamento entre as fases, com fogueira, conversas e gerência do time, e um mapa da jornada em pergaminho mostrando o caminho percorrido;
-- campanha com save automático entre fases e capítulos, nos modos **Clássico** (permadeath) e **Casual**, dificuldade **Normal** ou **Difícil**, **Novo Jogo+** no fim do arco (o time recomeça com os inimigos à altura) batalha suspensa (fechar o jogo no meio de uma fase e continuar do mesmo ponto) e **3 slots de save**, com exportar e importar arquivo para guardar a campanha ou levá-la a outro aparelho;
+- campanha com save automático entre fases e capítulos, nos modos **Clássico** (permadeath) e **Casual**, dificuldade **Normal** ou **Difícil**, **Novo Jogo+** no fim do jogo (o time recomeça com os inimigos à altura) batalha suspensa (fechar o jogo no meio de uma fase e continuar do mesmo ponto) e **3 slots de save**, com exportar e importar arquivo para guardar a campanha ou levá-la a outro aparelho;
 - promoção de classe no nível 5, com dois caminhos à escolha no tier 3 (20 classes mestras); unidades montadas e mapas grandes com câmera (Capítulo 2);
 - investigar casas, fortalezas e ruínas em busca de itens, armas e armaduras, e gerenciar o time entre as fases (trocar itens, baú do grupo, equipar armas e armaduras, promover);
 - trilha sonora chiptune e efeitos sonoros, ambos sintetizados no navegador (tecla M liga e desliga);

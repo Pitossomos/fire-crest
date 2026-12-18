@@ -32,5 +32,6 @@ export const WEAPONS: Record<string, WeaponDef> = {
   cold_flame:  { id: 'cold_flame',  name: 'Chama Fria',        type: 'tome',  might: 12, hit: 85, crit: 5, minRange: 1, maxRange: 2, magic: true },
   rime_axe:    { id: 'rime_axe',    name: 'Machado da Geada',  type: 'axe',   might: 14, hit: 75, crit: 5, minRange: 1, maxRange: 1, magic: false },
   frost_fangs: { id: 'frost_fangs', name: 'Presas de Gelo',    type: 'claw',  might: 9, hit: 80, crit: 10, minRange: 1, maxRange: 1, magic: false },
+  ashen_end:   { id: 'ashen_end',   name: 'Fim Cinzento',      type: 'dark',  might: 13, hit: 85, crit: 5, minRange: 1, maxRange: 2, magic: true },
   claws:       { id: 'claws',       name: 'Garras Cinzentas',  type: 'claw',  might: 6, hit: 75, crit: 0,  minRange: 1, maxRange: 1, magic: false },
 };

@@ -99,6 +99,18 @@ classDiagram
     class mod_core_difficulty["difficulty.ts"] {
       <<module>>
     }
+    class HeroEpilogue {
+      <<interface>>
+    }
+    class PairEpilogue {
+      <<interface>>
+    }
+    class GameEnding {
+      <<interface>>
+    }
+    class mod_core_ending["ending.ts"] {
+      <<module>>
+    }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
     }
@@ -236,6 +248,15 @@ classDiagram
       <<interface>>
     }
     class EventTrigger {
+      <<interface>>
+    }
+    class DialogueVariant {
+      <<interface>>
+    }
+    class EpilogueDef {
+      <<interface>>
+    }
+    class PairEpilogueDef {
       <<interface>>
     }
     class CacheDef {
@@ -435,6 +456,7 @@ classDiagram
     class mod_scenes_DialogueScene["DialogueScene.ts"] {
       <<module>>
     }
+    class EndingScene
     class GlossaryScene
     class GlossaryGeometry {
       <<interface>>
@@ -446,6 +468,9 @@ classDiagram
     }
     class ResultScene
     class ResultData {
+      <<interface>>
+    }
+    class EndingData {
       <<interface>>
     }
     class PartyData {
@@ -599,8 +624,18 @@ classDiagram
   DialogueLine --> CharacterDef : speakerId
   DialogueScene "1" *-- "*" DialogueLine : lines
   DialogueScene --> CharacterDef : speaker
+  DialogueVariant "1" *-- "*" DialogueLine : postDialogue
+  DialogueVariant "1" *-- "*" DialogueLine : preDialogue
+  DialogueVariant --> CharacterDef : characterId
+  EndingData --> ResultData : result
+  EndingData --> SaveData : save
+  EndingScene --> EndingData : data0
+  EndingScene --> GameEnding : ending
+  EndingScene --> TextMenu : menu
+  EpilogueDef --> CharacterDef : characterId
   Event <|-- InstallEvent
   EventEffects "1" *-- "*" DialogueLine : dialogue
+  EventEffects "1" *-- "*" Unit : departed
   EventEffects "1" *-- "*" Unit : recruited
   EventEffects "1" *-- "*" Unit : rejoined
   EventEffects "1" *-- "*" Unit : spawned
@@ -608,6 +643,7 @@ classDiagram
   EventEngine --> BattleState : state
   EventTrigger "1" *-- "*" DialogueLine : dialogue
   EventTrigger "1" *-- "*" UnitPlacement : spawns
+  EventTrigger --> CharacterDef : farewellId
   EventTrigger --> CharacterDef : otherUnitId
   EventTrigger --> CharacterDef : recruitId
   EventTrigger --> CharacterDef : rejoinId
@@ -629,12 +665,16 @@ classDiagram
   GameDatabase "1" *-- "*" ChapterDef : chapters
   GameDatabase "1" *-- "*" CharacterDef : characters
   GameDatabase "1" *-- "*" ClassDef : classes
+  GameDatabase "1" *-- "*" EpilogueDef : epilogues
   GameDatabase "1" *-- "*" GlossaryTerm : glossary
   GameDatabase "1" *-- "*" ItemDef : items
   GameDatabase "1" *-- "*" JourneyNode : journey
+  GameDatabase "1" *-- "*" PairEpilogueDef : pairEpilogues
   GameDatabase "1" *-- "*" StageDef : stages
   GameDatabase "1" *-- "*" TerrainDef : terrain
   GameDatabase "1" *-- "*" WeaponDef : weapons
+  GameEnding "1" *-- "*" HeroEpilogue : heroes
+  GameEnding "1" *-- "*" PairEpilogue : pairs
   GlossaryData --> SaveData : save
   GlossaryScene "1" *-- "*" CodexEntry : entries
   GlossaryScene --> GlossaryData : opened
@@ -661,6 +701,8 @@ classDiagram
   MapView --> BattleMap : map
   MusicPlayer --> Playing : playing
   ObjectiveDef --> CharacterDef : targetId
+  PairEpilogueDef --> CharacterDef : a
+  PairEpilogueDef --> CharacterDef : b
   ParsedTrack "1" *-- "*" ScoreEvent : events
   PartyData --> ResultData : result
   PartyData --> SaveData : save
@@ -673,6 +715,7 @@ classDiagram
   Phaser_Scene <|-- BootScene
   Phaser_Scene <|-- CampScene
   Phaser_Scene <|-- DialogueScene
+  Phaser_Scene <|-- EndingScene
   Phaser_Scene <|-- GlossaryScene
   Phaser_Scene <|-- JourneyScene
   Phaser_Scene <|-- PartyScene
@@ -719,6 +762,7 @@ classDiagram
   StageDef "1" *-- "*" DialogueLine : postDialogueFallen
   StageDef "1" *-- "*" DialogueLine : preDialogue
   StageDef "1" *-- "*" DialogueLine : preDialogueFallen
+  StageDef "1" *-- "*" DialogueVariant : dialogueVariants
   StageDef "1" *-- "*" EventTrigger : events
   StageDef "1" *-- "*" UnitPlacement : units
   StageDef --> ChapterDef : chapterId
@@ -1047,6 +1091,29 @@ classDiagram
       +difficultyLabel(d: Difficulty) string
       +createUnitFor(p: UnitPlacement, db: GameDatabase, index: number, difficulty: Difficulty, floor: any) Unit
     }
+    class HeroEpilogue {
+      <<interface>>
+      +characterId: string
+      +name: string
+      +fate: EndingFate
+      +text: string
+    }
+    class PairEpilogue {
+      <<interface>>
+      +a: string
+      +b: string
+      +text: string
+    }
+    class GameEnding {
+      <<interface>>
+      +beacons: string[]
+      +heroes: HeroEpilogue[]
+      +pairs: PairEpilogue[]
+    }
+    class mod_core_ending["ending.ts"] {
+      <<module>>
+      +gameEnding(save: SaveData, db: GameDatabase) GameEnding
+    }
     class mod_core_equipment["equipment.ts"] {
       <<module>>
       +applyArmor(stats: Stats, armor: ArmorDef | undefined, sign: 1 | -1) Stats
@@ -1065,6 +1132,7 @@ classDiagram
       +talkOptions(unit: Unit) [EventTrigger, Unit][]
       +talk(unit: Unit, event: EventTrigger) EventEffects
       -fire(event: EventTrigger) EventEffects
+      -laidToRest(characterId: string | undefined) Unit[]
       -switchSides(characterId: string | undefined) Unit[]
     }
     class EventEffects {
@@ -1074,6 +1142,7 @@ classDiagram
       +spawned: Unit[]
       +recruited: Unit[]
       +rejoined: Unit[]
+      +departed: Unit[]
     }
     class mod_core_events["events.ts"] {
       <<module>>
@@ -1199,6 +1268,7 @@ classDiagram
     class mod_core_roster["roster.ts"] {
       <<module>>
       +isActiveMember(entry: RosterEntry) boolean
+      +heroFate(roster: readonly RosterEntry[], characterId: string) HeroFate | undefined
       +rosterClassId(entry: RosterEntry, db: GameDatabase) string
       +scaledLevel(level: number, classDef: ClassDef) number
     }
@@ -1298,6 +1368,7 @@ classDiagram
   BattleState --> FoundLoot : found
   BattleState --> Rng : rng
   CombatResult "1" *-- "*" Strike : strikes
+  EventEffects "1" *-- "*" Unit : departed
   EventEffects "1" *-- "*" Unit : recruited
   EventEffects "1" *-- "*" Unit : rejoined
   EventEffects "1" *-- "*" Unit : spawned
@@ -1310,6 +1381,8 @@ classDiagram
   Forecast --> StrikeStats : defenderStats
   Forecast --> Unit : attacker
   Forecast --> Unit : defender
+  GameEnding "1" *-- "*" HeroEpilogue : heroes
+  GameEnding "1" *-- "*" PairEpilogue : pairs
   HealOutcome --> ExpGain : exp
   RangeInfo "1" *-- "*" Point : attack
   RangeInfo "1" *-- "*" Point : move
@@ -1353,6 +1426,9 @@ classDiagram
       +campTalks: CampTalk[]
       +journey: JourneyNode[]
       +glossary: GlossaryTerm[]
+      +epilogues: EpilogueDef[]
+      +pairEpilogues: PairEpilogueDef[]
+      +beacons: string[]
     }
     class mod_data_index["index.ts"] {
       <<module>>
@@ -1531,6 +1607,28 @@ classDiagram
       +rejoinId?: Ref~CharacterDef~
       +faction?: Faction
       +minBond?: number
+      +farewellId?: Ref~CharacterDef~
+    }
+    class DialogueVariant {
+      <<interface>>
+      +characterId: Ref~CharacterDef~
+      +fates: HeroFate[]
+      +preDialogue?: DialogueLine[]
+      +postDialogue?: DialogueLine[]
+    }
+    class EpilogueDef {
+      <<interface>>
+      +characterId: Ref~CharacterDef~
+      +alive: string
+      +fallen?: string
+      +lost?: string
+      +hollowed?: string
+    }
+    class PairEpilogueDef {
+      <<interface>>
+      +a: Ref~CharacterDef~
+      +b: Ref~CharacterDef~
+      +text: string
     }
     class CacheDef {
       <<interface>>
@@ -1557,6 +1655,7 @@ classDiagram
       +leavesOnClear?: Ref~CharacterDef~[]
       +postDialogueFallen?: DialogueLine[]
       +preDialogueFallen?: DialogueLine[]
+      +dialogueVariants?: DialogueVariant[]
       +lostOnDefeat?: Ref~CharacterDef~[]
       +caches?: CacheDef[]
       +timeOfDay?: TimeOfDay
@@ -1737,8 +1836,13 @@ classDiagram
   Convoy "1" *-- "*" InventorySlot : items
   Convoy "1" *-- "*" WeaponDef : weapons
   DialogueLine --> CharacterDef : speakerId
+  DialogueVariant "1" *-- "*" DialogueLine : postDialogue
+  DialogueVariant "1" *-- "*" DialogueLine : preDialogue
+  DialogueVariant --> CharacterDef : characterId
+  EpilogueDef --> CharacterDef : characterId
   EventTrigger "1" *-- "*" DialogueLine : dialogue
   EventTrigger "1" *-- "*" UnitPlacement : spawns
+  EventTrigger --> CharacterDef : farewellId
   EventTrigger --> CharacterDef : otherUnitId
   EventTrigger --> CharacterDef : recruitId
   EventTrigger --> CharacterDef : rejoinId
@@ -1751,9 +1855,11 @@ classDiagram
   GameDatabase "1" *-- "*" ChapterDef : chapters
   GameDatabase "1" *-- "*" CharacterDef : characters
   GameDatabase "1" *-- "*" ClassDef : classes
+  GameDatabase "1" *-- "*" EpilogueDef : epilogues
   GameDatabase "1" *-- "*" GlossaryTerm : glossary
   GameDatabase "1" *-- "*" ItemDef : items
   GameDatabase "1" *-- "*" JourneyNode : journey
+  GameDatabase "1" *-- "*" PairEpilogueDef : pairEpilogues
   GameDatabase "1" *-- "*" StageDef : stages
   GameDatabase "1" *-- "*" TerrainDef : terrain
   GameDatabase "1" *-- "*" WeaponDef : weapons
@@ -1762,6 +1868,8 @@ classDiagram
   JourneyNode --> StageDef : stageId
   MapDef "1" *-- "*" TerrainDef : legend
   ObjectiveDef --> CharacterDef : targetId
+  PairEpilogueDef --> CharacterDef : a
+  PairEpilogueDef --> CharacterDef : b
   PremadeBond --> CharacterDef : a
   PremadeBond --> CharacterDef : b
   PremadeMember --> CharacterDef : characterId
@@ -1787,6 +1895,7 @@ classDiagram
   StageDef "1" *-- "*" DialogueLine : postDialogueFallen
   StageDef "1" *-- "*" DialogueLine : preDialogue
   StageDef "1" *-- "*" DialogueLine : preDialogueFallen
+  StageDef "1" *-- "*" DialogueVariant : dialogueVariants
   StageDef "1" *-- "*" EventTrigger : events
   StageDef "1" *-- "*" UnitPlacement : units
   StageDef --> ChapterDef : chapterId
@@ -2466,6 +2575,27 @@ classDiagram
       <<module>>
       +runDialogue(scene: Phaser.Scene, lines: DialogueLine[]) Promise~void~
     }
+    class EndingScene {
+      +stage: EndingStage
+      +menu: TextMenu
+      -data0: EndingData
+      -ending: GameEnding
+      -pages: Page[]
+      -page: number
+      -layer: Phaser.GameObjects.Container
+      -armedAt: number
+      +relayout() void
+      +create(data: EndingData) void
+      -onKey(ev: KeyboardEvent) void
+      -advance() void
+      -fresh() Phaser.GameObjects.Container
+      -hint(layer: Phaser.GameObjects.Container, text: any) void
+      -showBeacons(instant: boolean) void
+      -showPage(index: number) void
+      -showCredits() void
+      -showMenu() void
+      -go(target: Function) void
+    }
     class GlossaryScene {
       +menu: TextMenu
       +tab: CodexTab
@@ -2590,6 +2720,12 @@ classDiagram
       +fromParty?: boolean
       +skirmish?: boolean
     }
+    class EndingData {
+      <<interface>>
+      +save: SaveData
+      +result: ResultData
+      +resume?: object
+    }
     class PartyData {
       <<interface>>
       +save: SaveData
@@ -2644,6 +2780,8 @@ classDiagram
   }
   BattleScene --> Selection : selection
   BattleScene --> Targeting : targeting
+  EndingData --> ResultData : result
+  EndingScene --> EndingData : data0
   GlossaryScene --> GlossaryData : opened
   GlossaryScene --> GlossaryGeometry : geo
   JourneyScene --> JourneyData : data0
@@ -2655,6 +2793,7 @@ classDiagram
   Phaser_Scene <|-- BootScene
   Phaser_Scene <|-- CampScene
   Phaser_Scene <|-- DialogueScene
+  Phaser_Scene <|-- EndingScene
   Phaser_Scene <|-- GlossaryScene
   Phaser_Scene <|-- JourneyScene
   Phaser_Scene <|-- PartyScene

@@ -1,4 +1,4 @@
-import type { ArmorDef, BattleQuotes, BondDef, BossTalk, CampTalk, ChapterDef, GlossaryTerm, JourneyNode, CharacterDef, ClassDef, ItemDef, StageDef, TerrainDef, WeaponDef } from './types';
+import type { ArmorDef, EpilogueDef, PairEpilogueDef, BattleQuotes, BondDef, BossTalk, CampTalk, ChapterDef, GlossaryTerm, JourneyNode, CharacterDef, ClassDef, ItemDef, StageDef, TerrainDef, WeaponDef } from './types';
 import { CLASSES } from './classes';
 import { WEAPONS } from './weapons';
 import { TERRAIN } from './terrain';
@@ -11,6 +11,7 @@ import { BONDS } from './bonds';
 import { CAMP_TALKS } from './camp-talks';
 import { JOURNEY } from './journey';
 import { GLOSSARY } from './glossary';
+import { EPILOGUES, PAIR_EPILOGUES, SEVEN_BEACONS } from './epilogues';
 import { CHAPTER_1, CHAPTER_1_STAGES } from './chapter1';
 import { CHAPTER_2, CHAPTER_2_STAGES } from './chapter2';
 import { CHAPTER_3, CHAPTER_3_STAGES } from './chapter3';
@@ -50,6 +51,12 @@ export interface GameDatabase {
   journey: JourneyNode[];
   /** Termos do glossário, na ordem de exibição. */
   glossary: GlossaryTerm[];
+  /** Epílogos do fim do jogo, por herói. */
+  epilogues: EpilogueDef[];
+  /** Cenas extras do final para os laços no nível A. */
+  pairEpilogues: PairEpilogueDef[];
+  /** Os Sete Faróis, na ordem em que acendem. */
+  beacons: string[];
 }
 
 export const DB: GameDatabase = {
@@ -68,6 +75,9 @@ export const DB: GameDatabase = {
   campTalks: CAMP_TALKS,
   journey: JOURNEY,
   glossary: GLOSSARY,
+  epilogues: EPILOGUES,
+  pairEpilogues: PAIR_EPILOGUES,
+  beacons: SEVEN_BEACONS,
 };
 
 /** Busca por id lançando erro se não existir (falha cedo em dados inválidos). */

@@ -8,7 +8,7 @@ import { COLORS, CONTENT, FONT_TITLE, FONT_UI, GAME_HEIGHT, GAME_WIDTH, fs, fsiz
 import { TextMenu, type TextMenuOption } from '../render/TextMenu';
 import { writeSave } from '../save/save';
 import { clearSuspend } from '../save/suspend';
-import type { CampData, JourneyData, PartyData, ResultData } from './scene-data';
+import type { CampData, EndingData, JourneyData, PartyData, ResultData } from './scene-data';
 
 export type { ResultData } from './scene-data';
 
@@ -108,11 +108,14 @@ export class ResultScene extends Phaser.Scene {
       if (ready > 0) options.push({ id: 'promote', label: `Promover heróis ✦ (${ready} pronto${ready === 1 ? '' : 's'})` });
       options.push({ id: 'manage', label: 'Gerenciar time (itens, armas, armaduras)' });
     }
-    // Fim do arco: o time recomeça a jornada no Cap. 1, com os inimigos à altura.
-    if (chapterDone && !nextChapter) options.push({ id: 'ngplus', label: `Novo Jogo+ (NG+${cycleOf(save) + 1}): recomeçar com este time` });
+    // Fim do jogo: rever o final, ou recomeçar a jornada no Cap. 1 com os inimigos à altura.
+    if (chapterDone && !nextChapter) {
+      options.push({ id: 'ending', label: 'Rever o final' });
+      options.push({ id: 'ngplus', label: `Novo Jogo+ (NG+${cycleOf(save) + 1}): recomeçar com este time` });
+    }
     options.push({ id: 'title', label: victory && !(chapterDone && !nextChapter) ? 'Salvar e voltar ao título' : 'Voltar ao título' });
 
-    // No fim do arco o menu tem uma linha a mais (Novo Jogo+): fica mais compacto.
+    // No fim do jogo o menu tem duas linhas a mais (o final e o Novo Jogo+): fica mais compacto.
     const spacing = fsize(chapterDone && !nextChapter ? 28 : 32);
     const narrow = CONTENT.width < 700;
     const menuY = CONTENT.y + CONTENT.height - 22 - options.length * spacing;
@@ -125,6 +128,10 @@ export class ResultScene extends Phaser.Scene {
       if (id === 'chapter' && nextChapter) {
         writeSave(nextChapter);
         this.go(() => this.scene.start('Camp', { save: nextChapter } satisfies CampData));
+        return;
+      }
+      if (id === 'ending') {
+        this.go(() => this.scene.start('Ending', { save, result: { ...data, message: undefined } } satisfies EndingData));
         return;
       }
       if (id === 'ngplus') {
@@ -187,9 +194,10 @@ export class ResultScene extends Phaser.Scene {
 
 const COUNT = ['nenhum', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete'];
 
-/** Encerramento do arco jogável: quantos dos Sete Faróis já brilham (um por capítulo). */
+/** Encerramento da campanha: quantos dos Sete Faróis já brilham (um por capítulo). */
 function arcEndText(lit: number): string {
   const n = Math.max(0, Math.min(7, lit));
+  if (n === 7) return 'Os Sete Faróis brilham de novo: obrigado por jogar!';
   const left = 7 - n;
   const rest = left === 1 ? 'O último espera' : `Os outros ${COUNT[left]} esperam`;
   return `Fim do arco: ${COUNT[n]} dos Sete Faróis brilham. ${rest}: obrigado por jogar!`;
