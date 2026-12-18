@@ -121,8 +121,9 @@ export const C7_STAGE_4: StageDef = {
       ],
     },
     {
+      // Perdido no Cinzento, ou de volta no portão e caído depois (Clássico): ninguém na escada.
       characterId: 'corvin',
-      fates: ['lost'],
+      fates: ['lost', 'fallen'],
       preDialogue: [
         { speakerId: 'narrator', side: 'left', text: 'A escada do Farol do Sol sobe em espiral, e a luz lá de cima desce degrau por degrau. Ninguém espera no meio do caminho.' },
         { speakerId: 'wren', side: 'left', text: 'Eu ainda procuro ele em cada sombra da escada.', mood: 'sad' },

@@ -165,7 +165,6 @@ export class EndingScene extends Phaser.Scene {
     const p = this.pages[this.page];
     const layer = this.fresh();
     const cx = CONTENT.x + CONTENT.width / 2;
-    const narrow = CONTENT.width < 700;
     const heroes = this.ending.heroes.length;
     const header = p.kind === 'hero'
       ? `Epílogo · ${this.page + 1} de ${heroes}`
@@ -175,7 +174,7 @@ export class EndingScene extends Phaser.Scene {
     }).setOrigin(0.5));
     const ids = p.kind === 'hero' ? [p.hero.characterId] : [p.a, p.b];
     const portraitTop = CONTENT.y + 60;
-    const scale = narrow ? 3 : 3;
+    const scale = 3;
     ids.forEach((id, i) => {
       const ch = DB.characters[id];
       const fate = p.kind === 'hero' ? p.hero.fate : 'alive';
