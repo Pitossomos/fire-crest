@@ -1,4 +1,4 @@
-import { PROMOTION_LEVEL, isActiveMember, rosterClassId } from './roster';
+import { PROMOTION_LEVEL, heroFate, isActiveMember, rosterClassId } from './roster';
 import { awayUnit, heroUnit } from './hero-unit';
 import { cycleOf, enemyFloor } from './ngplus';
 import { mergeRecords } from './records';
@@ -135,7 +135,8 @@ export function buildStageUnits(stage: StageDef, save: SaveData, db: GameDatabas
     // Ausente: fora do time; num lugar que não é de herói, vem do roster (o Corvin
     // inimigo). Perdido no Cinzento, não aparece mais.
     if (entry?.away) return p.faction === 'player' || entry.lost ? null : awayUnit(p, entry, db, i);
-    if (entry) return entry.alive ? heroUnit(p, entry, db, i) : null;
+    // De volta ao time, o lugar dele do lado inimigo fica vazio (a fase tem os dois).
+    if (entry) return entry.alive && p.faction !== 'enemy' ? heroUnit(p, entry, db, i) : null;
     if (p.faction !== 'player') return undefined;
     return firstStage || p.joins ? createUnit(p, db, i) : null;
   });
@@ -208,12 +209,22 @@ function hasHollowedHero(stage: StageDef, save: SaveData): boolean {
  * alternativo (`postDialogueFallen`) quando o herói ausente da fase já caiu.
  */
 export function closingDialogue(stage: StageDef, save: SaveData): DialogueLine[] {
-  return hasHollowedHero(stage, save) && stage.postDialogueFallen ? stage.postDialogueFallen : stage.postDialogue;
+  if (hasHollowedHero(stage, save) && stage.postDialogueFallen) return stage.postDialogueFallen;
+  return variantFor(stage, save, 'postDialogue') ?? stage.postDialogue;
 }
 
 /** Falas de abertura da fase: a alternativa (`preDialogueFallen`) nas mesmas condições. */
 export function openingDialogue(stage: StageDef, save: SaveData): DialogueLine[] {
-  return hasHollowedHero(stage, save) && stage.preDialogueFallen ? stage.preDialogueFallen : stage.preDialogue;
+  if (hasHollowedHero(stage, save) && stage.preDialogueFallen) return stage.preDialogueFallen;
+  return variantFor(stage, save, 'preDialogue') ?? stage.preDialogue;
+}
+
+/** Falas da primeira variante (`dialogueVariants`) que casa com o destino do herói. */
+function variantFor(stage: StageDef, save: SaveData, which: 'preDialogue' | 'postDialogue'): DialogueLine[] | undefined {
+  return stage.dialogueVariants?.find((v) => {
+    const fate = heroFate(save.roster, v.characterId);
+    return !!v[which] && !!fate && v.fates.includes(fate);
+  })?.[which];
 }
 
 function toEntry(u: Unit, alive: boolean): RosterEntry {

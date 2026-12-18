@@ -86,6 +86,12 @@ export const CLASSES: Record<string, ClassDef> = {
     artBase: 'dusk_monk',
     baseStats: stats(22, 0, 8, 6, 6, 2, 4, 7), growths: stats(60, 0, 55, 40, 35, 15, 25, 45),
   },
+  // --- Capítulo 7: o avatar do Cinzento (chefe final) ---
+  grey_avatar: {
+    id: 'grey_avatar', name: 'Avatar do Cinzento', move: 4, weaponTypes: ['dark'], sprite: 'unit_grey_avatar',
+    artBase: 'dusk_monk',
+    baseStats: stats(40, 0, 14, 10, 8, 0, 10, 12), growths: stats(80, 0, 55, 40, 30, 0, 35, 45),
+  },
   ash_sentinel: {
     id: 'ash_sentinel', name: 'Sentinela Cinzenta', move: 4, weaponTypes: ['axe'], sprite: 'unit_ash_sentinel', movement: 'armored',
     baseStats: stats(30, 8, 0, 3, 1, 0, 12, 0), growths: stats(85, 50, 0, 25, 10, 5, 45, 5),

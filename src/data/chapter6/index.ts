@@ -11,6 +11,7 @@ export const CHAPTER_6: ChapterDef = {
   name: 'O Vale Cinzento',
   stageIds: [C6_STAGE_1.id, C6_STAGE_2.id, C6_STAGE_3.id, C6_STAGE_4.id, C6_STAGE_5.id],
   ending: 'O Farol da Névoa acendeu: seis dos Sete Faróis brilham. O Corvin fugiu, ferido, para o fim do mapa, onde o último espera.',
+  nextChapterId: 'c7',
   // Time para começar o Capítulo 6 direto do título: os doze do Cap. 5, com o Corvin já fora do time.
   premade: [
     { characterId: 'aren', classId: 'solar_king', level: 6 },

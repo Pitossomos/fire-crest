@@ -408,4 +408,53 @@ export const BOSS_TALKS: BossTalk[] = [
       { speakerId: 'corvin', side: 'right', text: 'Uso por hábito. Só por hábito.', mood: 'neutral' },
     ],
   },
+  // --- Cap. 7: o avatar do Cinzento ---
+  {
+    bossId: 'cinzento',
+    lines: [
+      { speakerId: 'cinzento', side: 'right', text: 'Mais uma chama. Tão pequena. Eu apago chamas maiores do que você desde antes do primeiro Farol.', mood: 'neutral' },
+    ],
+  },
+  {
+    bossId: 'cinzento', heroId: 'aren',
+    lines: [
+      { speakerId: 'cinzento', side: 'right', text: 'Portador. A última brasa está na sua mão. Me dê, e ninguém mais sente frio. Ninguém mais sente nada.', mood: 'happy' },
+      { speakerId: 'aren', side: 'left', text: 'Sentir frio é a parte que faz a gente chegar perto da fogueira. Não vou te dar isso.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'cinzento', heroId: 'corvin',
+    lines: [
+      { speakerId: 'cinzento', side: 'right', text: 'Meu arauto voltou. Você leu os registros, alquimista. Sabe que a Crista pode consumir o sol.', mood: 'happy' },
+      { speakerId: 'corvin', side: 'left', text: 'Pode. Também pode acendê-lo. Eu só tinha lido a metade com medo. Agora eu leio a outra, com eles.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'cinzento', heroId: 'wren',
+    lines: [
+      { speakerId: 'cinzento', side: 'right', text: 'A menina do bosque. Eu lembro da sua mãe. Ela não gritou. Ninguém grita na névoa.', mood: 'neutral' },
+      { speakerId: 'wren', side: 'left', text: 'Então eu grito por ela. E não erro.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'cinzento', heroId: 'vela_guardian',
+    lines: [
+      { speakerId: 'cinzento', side: 'right', text: 'Vela. Você foi minha por tantos invernos. Volte. Lá dentro não há saudade.', mood: 'happy' },
+      { speakerId: 'vela_guardian', side: 'left', text: 'Não há nada lá dentro. Foi isso que eu aprendi. Prefiro a saudade.', mood: 'angry' },
+    ],
+  },
+  {
+    bossId: 'cinzento', heroId: 'hadric',
+    lines: [
+      { speakerId: 'hadric', side: 'left', text: 'Cinquenta anos vigiando um Farol para que você não chegasse. Cheguei eu primeiro.', mood: 'angry' },
+      { speakerId: 'cinzento', side: 'right', text: 'O velho guardião. Os Faróis sempre caem, cavaleiro. Eu só espero.', mood: 'neutral' },
+    ],
+  },
+  {
+    bossId: 'cinzento', heroId: 'lys',
+    lines: [
+      { speakerId: 'cinzento', side: 'right', text: 'A noviça que fugiu da Ordem. Eles rezavam para mim sem saber o meu nome.', mood: 'happy' },
+      { speakerId: 'lys', side: 'left', text: 'Então eu rezo contra você, sabendo.', mood: 'angry' },
+    ],
+  },
 ];

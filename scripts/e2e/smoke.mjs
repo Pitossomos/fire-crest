@@ -1153,7 +1153,11 @@ if (finalEnd !== 'victory') fail(`derrotar o avatar deveria vencer a fase: ${fin
 for (let i = 0; i < 60 && !(await sceneActive('Ending')); i++) await press((await dialogueOpen()) ? 'Escape' : 'Enter', 400);
 if (!(await sceneActive('Ending'))) fail('vencer a última fase deveria abrir o final');
 const endingStage = () => page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Ending').stage);
-const endingTexts = () => page.evaluate(() => window.__FIRE_CREST__.scene.getScene('Ending').children.list.filter((o) => o.type === 'Text').map((o) => o.text));
+// Os textos do final ficam dentro de containers (uma página por vez).
+const endingTexts = () => page.evaluate(() => {
+  const walk = (list) => list.flatMap((o) => (o.type === 'Container' ? walk(o.list) : o.type === 'Text' ? [o.text] : []));
+  return walk(window.__FIRE_CREST__.scene.getScene('Ending').children.list);
+});
 await page.waitForTimeout(1500);
 await shot('24s-ending-beacons');
 const seen = new Set();

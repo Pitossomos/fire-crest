@@ -112,6 +112,19 @@ erDiagram
     string text
     Mood mood "opcional"
   }
+  DialogueVariant {
+    string characterId FK "-> CharacterDef"
+    list fates "HeroFate[]"
+    list preDialogue "opcional; DialogueLine[]"
+    list postDialogue "opcional; DialogueLine[]"
+  }
+  EpilogueDef {
+    string characterId FK "-> CharacterDef"
+    string alive
+    string fallen "opcional"
+    string lost "opcional"
+    string hollowed "opcional"
+  }
   EventTrigger {
     string id PK
     EventKind on
@@ -126,6 +139,7 @@ erDiagram
     string rejoinId FK "-> CharacterDef; opcional"
     Faction faction "opcional"
     number minBond "opcional"
+    string farewellId FK "-> CharacterDef; opcional"
   }
   GlossaryTerm {
     string id PK
@@ -165,6 +179,11 @@ erDiagram
     number y "opcional"
     number turns "opcional"
     string targetId FK "-> CharacterDef; opcional"
+  }
+  PairEpilogueDef {
+    string a FK "-> CharacterDef"
+    string b FK "-> CharacterDef"
+    string text
   }
   PortraitLook {
     HairStyle hairStyle
@@ -235,6 +254,7 @@ erDiagram
     list leavesOnClear FK "-> CharacterDef; opcional"
     list postDialogueFallen "opcional; DialogueLine[]"
     list preDialogueFallen "opcional; DialogueLine[]"
+    list dialogueVariants "opcional; DialogueVariant[]"
     list lostOnDefeat FK "-> CharacterDef; opcional"
     list caches "opcional; CacheDef[]"
     TimeOfDay timeOfDay "opcional"
@@ -343,8 +363,13 @@ erDiagram
   Convoy }o--o{ ArmorDef : "armors"
   Convoy }o--o{ WeaponDef : "weapons"
   DialogueLine }o--|| CharacterDef : "speakerId"
+  DialogueVariant ||--o{ DialogueLine : "postDialogue"
+  DialogueVariant ||--o{ DialogueLine : "preDialogue"
+  DialogueVariant }o--|| CharacterDef : "characterId"
+  EpilogueDef }o--|| CharacterDef : "characterId"
   EventTrigger ||--o{ DialogueLine : "dialogue"
   EventTrigger ||--o{ UnitPlacement : "spawns"
+  EventTrigger }o--o| CharacterDef : "farewellId"
   EventTrigger }o--o| CharacterDef : "otherUnitId"
   EventTrigger }o--o| CharacterDef : "recruitId"
   EventTrigger }o--o| CharacterDef : "rejoinId"
@@ -353,6 +378,8 @@ erDiagram
   JourneyNode }o--|| StageDef : "stageId"
   MapDef }o--o{ TerrainDef : "legend"
   ObjectiveDef }o--o| CharacterDef : "targetId"
+  PairEpilogueDef }o--|| CharacterDef : "a"
+  PairEpilogueDef }o--|| CharacterDef : "b"
   PremadeBond }o--|| CharacterDef : "a"
   PremadeBond }o--|| CharacterDef : "b"
   PremadeMember }o--o| ClassDef_ : "classId"
@@ -373,6 +400,7 @@ erDiagram
   StageDef ||--o{ DialogueLine : "postDialogueFallen"
   StageDef ||--o{ DialogueLine : "preDialogue"
   StageDef ||--o{ DialogueLine : "preDialogueFallen"
+  StageDef ||--o{ DialogueVariant : "dialogueVariants"
   StageDef ||--o{ EventTrigger : "events"
   StageDef ||--o{ UnitPlacement : "units"
   StageDef ||--|| MapDef : "map"
@@ -412,6 +440,9 @@ erDiagram
 | `ClassDef` | Classe de unidade: atributos-base, crescimento e armas permitidas. | `src/data/types.ts` |
 | `Convoy` | Baú do grupo: itens e armas guardados entre as fases. | `src/data/types.ts` |
 | `DialogueLine` | Uma fala de diálogo. | `src/data/types.ts` |
+| `DialogueVariant` | Falas de uma fase para um destino de um herói. | `src/data/types.ts` |
+| `EpilogueDef` | Epílogo de um herói no fim do jogo: vivo, e as variantes para quem
+caiu no Clássico, ficou perdido no Cinzento ou virou Esvaído. | `src/data/types.ts` |
 | `EventTrigger` | Evento disparado durante a batalha. | `src/data/types.ts` |
 | `GlossaryTerm` | Termo do glossário (tela de consulta). | `src/data/types.ts` |
 | `HeroRecord` | Estatísticas de um herói ao longo da campanha (aba Heróis da consulta). | `src/data/types.ts` |
@@ -420,6 +451,7 @@ erDiagram
 | `JourneyNode` | Ponto do mapa da jornada (uma fase, num lugar do continente). | `src/data/types.ts` |
 | `MapDef` | Mapa de uma fase em texto: cada caractere é um terreno. | `src/data/types.ts` |
 | `ObjectiveDef` | Condição de vitória de uma fase. | `src/data/types.ts` |
+| `PairEpilogueDef` | Cena extra do final para um laço no nível A, com os dois vivos. | `src/data/types.ts` |
 | `PortraitLook` | Aparência do retrato de um personagem (desenhado proceduralmente). | `src/data/types.ts` |
 | `PremadeBond` | Laço já formado no time pré-montado de um capítulo. | `src/data/types.ts` |
 | `PremadeMember` | Herói de um time pré-montado (começar um capítulo sem save anterior). | `src/data/types.ts` |

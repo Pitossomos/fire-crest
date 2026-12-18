@@ -18,8 +18,10 @@ import { evaluate } from '../core/objectives';
 import { type EventEffects, EventEngine } from '../core/events';
 import { runDialogue } from './DialogueScene';
 import type { ResultData } from './ResultScene';
-import type { BattleData } from './scene-data';
-import { applyVictory, buildStageUnits, closingDialogue, currentStageId, devSaveForStage, openingDialogue } from '../core/campaign';
+import type { BattleData, EndingData } from './scene-data';
+import {
+  applyVictory, buildStageUnits, closingDialogue, currentStageId, devSaveForStage, isChapterDone, openingDialogue, startNextChapter,
+} from '../core/campaign';
 import { applySkirmish, generateSkirmish } from '../core/skirmish';
 import { battleHeroes, highlightText, stageMvp } from '../core/records';
 import { difficultyOf } from '../core/difficulty';
@@ -247,6 +249,11 @@ export class BattleScene extends Phaser.Scene {
         await floatText(this, u.x, u.y, 'Voltou!', '#ffd27a', 18);
       }
       await this.dialogue(fx.dialogue);
+      // A despedida: o Esvaído descansa e some devagar, depois da conversa.
+      for (const u of fx.departed) {
+        this.mapView.ensureVisible(u.position, 2, false);
+        await this.sprites.get(u.id)?.dissolve();
+      }
     }
     this.refreshPanel();
   }
@@ -826,9 +833,15 @@ export class BattleScene extends Phaser.Scene {
     }
     this.cameras.main.fadeOut(300);
     await this.wait(320);
-    this.scene.start('Result', {
+    const resultData: ResultData = {
       result, stageName: this.state.stage.name, save, skirmish: this.skirmish !== undefined || undefined, highlight,
-    } satisfies ResultData);
+    };
+    // A última fase do jogo: o final (Faróis, epílogos e créditos) antes do resumo.
+    if (result === 'victory' && this.skirmish === undefined && isChapterDone(save, DB) && !startNextChapter(save, DB)) {
+      this.scene.start('Ending', { save, result: resultData } satisfies EndingData);
+      return;
+    }
+    this.scene.start('Result', resultData);
   }
 
   private wait(ms: number): Promise<void> {

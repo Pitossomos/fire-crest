@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import { rosterClassId } from '../core/campaign';
 import { journeyLeg } from '../core/camp';
 import { DB } from '../data';
-import { JOURNEY_HORIZON } from '../data/journey';
 import type { JourneyNode, SaveData } from '../data/types';
 import { COLORS, CONTENT, FONT_TITLE, FONT_UI, GAME_HEIGHT, GAME_WIDTH, fs } from '../render/layout';
 import { MOTION } from '../render/motion';
@@ -190,7 +189,6 @@ export class JourneyScene extends Phaser.Scene {
       const walked = i < done;
       dotted(this.at(all[i - 1]), this.at(all[i]), walked ? 0x9a2a1a : INK, walked ? 0.95 : 0.3);
     }
-    dotted(this.at(all[all.length - 1]), this.at(JOURNEY_HORIZON), INK, 0.25);
   }
 
   private drawNodes(visited: JourneyNode[], to?: JourneyNode): void {
@@ -213,10 +211,6 @@ export class JourneyScene extends Phaser.Scene {
         label.setX(Phaser.Math.Clamp(p.x, this.map.x + half + 6, this.map.x + this.map.w - half - 6));
       }
     }
-    const h = this.at(JOURNEY_HORIZON);
-    this.add.circle(h.x, h.y, 5, PAPER).setStrokeStyle(1.5, INK, 0.5);
-    const far = this.add.text(h.x, h.y + 9, `${JOURNEY_HORIZON.place}?`, { ...style, color: '#7a6040' }).setOrigin(0.5, 0);
-    far.setX(Phaser.Math.Clamp(h.x, this.map.x + far.width / 2 + 6, this.map.x + this.map.w - far.width / 2 - 6));
   }
 
   private walker(save: SaveData): Phaser.GameObjects.Image {

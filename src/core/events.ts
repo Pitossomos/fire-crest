@@ -12,13 +12,16 @@ export interface EventEffects {
   recruited: Unit[];
   /** Heróis ausentes que voltaram ao time pela conversa (`rejoinId`). */
   rejoined: Unit[];
+  /** Esvaídos que descansaram pela despedida (`farewellId`): saem do mapa. */
+  departed: Unit[];
 }
 
 /**
  * Eventos que valem nesta volta:
  * - some o recrutamento de quem já está no time (Novo Jogo+), mesmo caído no Clássico;
  * - a conversa de volta (`rejoinId`) só vale com o herói ausente, vivo e não
- *   perdido, e com o laço de quem conversa no nível mínimo (`minBond`, pelos pontos).
+ *   perdido, e com o laço de quem conversa no nível mínimo (`minBond`, pelos pontos);
+ * - a despedida (`farewellId`) só vale com o herói ausente e caído (o Esvaído do Clássico).
  */
 export function activeEvents(
   events: readonly EventTrigger[],
@@ -28,6 +31,10 @@ export function activeEvents(
   const members = new Map(roster.map((r) => [r.characterId, r]));
   return events.filter((e) => {
     if (e.recruitId && members.has(e.recruitId)) return false;
+    if (e.farewellId) {
+      const gone = members.get(e.farewellId);
+      return !!gone?.away && !gone.alive;
+    }
     if (!e.rejoinId) return true;
     const entry = members.get(e.rejoinId);
     if (!entry?.away || !entry.alive || entry.lost) return false;
@@ -95,7 +102,7 @@ export class EventEngine {
       const other = this.state.livingUnits.find((u) => u.characterId === e.otherUnitId);
       if (!other || manhattan(other.position, unit.position) !== 1) continue;
       // Quem já passou para o time (por outra conversa) não é mais recrutado de novo.
-      if ((e.recruitId || e.rejoinId) && other.faction === 'player') continue;
+      if ((e.recruitId || e.rejoinId || e.farewellId) && other.faction === 'player') continue;
       out.push([e, other]);
     }
     return out;
@@ -111,7 +118,16 @@ export class EventEngine {
     const spawned = event.spawns.filter((p) => this.state.canSpawn(p)).map((p) => this.state.spawnUnit(p));
     const recruited = this.switchSides(event.recruitId);
     const rejoined = this.switchSides(event.rejoinId);
-    return { event, dialogue: event.dialogue, spawned, recruited, rejoined };
+    const departed = this.laidToRest(event.farewellId);
+    return { event, dialogue: event.dialogue, spawned, recruited, rejoined, departed };
+  }
+
+  /** O Esvaído descansa: sai do mapa sem contar como derrota em combate. */
+  private laidToRest(characterId: string | undefined): Unit[] {
+    const unit = characterId ? this.state.livingUnits.find((u) => u.characterId === characterId) : undefined;
+    if (!unit) return [];
+    unit.hp = 0;
+    return [unit];
   }
 
   /** Passa a personagem para o time (pode agir ainda neste turno). */

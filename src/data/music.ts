@@ -17,7 +17,7 @@ export interface TrackDef {
   waves?: Partial<Record<Exclude<Voice, 'drums'>, OscillatorType>>;
 }
 
-export type TrackId = 'title' | 'player' | 'enemy' | 'boss' | 'final' | 'tide' | 'herald' | 'camp' | 'journey' | 'victory' | 'defeat';
+export type TrackId = 'title' | 'player' | 'enemy' | 'boss' | 'final' | 'tide' | 'herald' | 'avatar' | 'camp' | 'journey' | 'victory' | 'defeat';
 
 export const TRACKS: Record<TrackId, TrackDef> = {
   // Ré menor, lento e épico: arpejos sob uma melodia que sobe.
@@ -107,6 +107,21 @@ export const TRACKS: Record<TrackId, TrackDef> = {
       harmony: '[ C#4:8 D4:8 B3:8 C#4:8 ]*2',
       bass: '[ [F#2 C#3]*4 [D2 A2]*4 [B1 F#2]*4 [C#2 G#2]*4 ]*2',
       drums: '[ k h h s k h s h ]*8',
+    },
+  },
+  // Mi frígio, pesado e sem ar: o avatar do Cinzento, no coração do Farol do Sol.
+  // O Fá natural (segundo grau abaixado) puxa tudo para baixo; a melodia só
+  // sobe no fim, como a luz voltando.
+  avatar: {
+    bpm: 144,
+    loop: true,
+    waves: { lead: 'sawtooth', harmony: 'square', bass: 'sawtooth' },
+    channels: {
+      lead: 'E5:2 F5:2 E5:2 B4:2 | C5:3 B4 A4:2 G4:2 | F4:2 G4:2 A4:2 B4:2 | E4:6 .:2 |'
+        + ' E5:2 G5:2 F5:2 E5:2 | D5:2 C5:2 B4:4 | C5:2 D5:2 E5:2 F5:2 | E5:6 .:2',
+      harmony: '[ E4:8 F4:8 D4:8 B3:8 ]*2',
+      bass: '[ [E2 B2]*4 [F2 C3]*4 [D2 A2]*4 [E2 B2]*4 ]*2',
+      drums: '[ k k s h k s k s ]*8',
     },
   },
   // Fá maior, calmo: flauta e violão à beira da fogueira.

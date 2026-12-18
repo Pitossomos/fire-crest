@@ -263,6 +263,45 @@ export interface EventTrigger {
    * conversa (`unitId`) e quem volta (`rejoinId`) para a conversa aparecer.
    */
   minBond?: number;
+  /**
+   * Conversa de despedida com um herói ausente que caiu no Clássico e virou
+   * Esvaído: só aparece nesse caso, e o deixa descansar (sai do mapa, segue caído).
+   */
+  farewellId?: Ref<CharacterDef>;
+}
+
+/**
+ * Destino de um herói no roster: no time (`active`), caído no Clássico
+ * (`fallen`), longe do time (`away`), perdido no Cinzento (`lost`) ou
+ * erguido pelo Cinzento depois de cair (`hollowed`).
+ */
+export type HeroFate = 'active' | 'fallen' | 'away' | 'lost' | 'hollowed';
+
+/** @entity Falas de uma fase para um destino de um herói. */
+export interface DialogueVariant {
+  characterId: Ref<CharacterDef>;
+  fates: HeroFate[];
+  preDialogue?: DialogueLine[];
+  postDialogue?: DialogueLine[];
+}
+
+/**
+ * @entity Epílogo de um herói no fim do jogo: vivo, e as variantes para quem
+ * caiu no Clássico, ficou perdido no Cinzento ou virou Esvaído.
+ */
+export interface EpilogueDef {
+  characterId: Ref<CharacterDef>;
+  alive: string;
+  fallen?: string;
+  lost?: string;
+  hollowed?: string;
+}
+
+/** @entity Cena extra do final para um laço no nível A, com os dois vivos. */
+export interface PairEpilogueDef {
+  a: Ref<CharacterDef>;
+  b: Ref<CharacterDef>;
+  text: string;
 }
 
 /** @entity Esconderijo numa construção: o que se acha ao investigar o tile. */
@@ -303,6 +342,11 @@ export interface StageDef {
   postDialogueFallen?: DialogueLine[];
   /** Abertura alternativa, nas mesmas condições de `postDialogueFallen`. */
   preDialogueFallen?: DialogueLine[];
+  /**
+   * Falas que mudam pelo destino de um herói (o Corvin de volta, ausente ou
+   * perdido). A primeira variante que casa vale; o Esvaído usa as `*Fallen`.
+   */
+  dialogueVariants?: DialogueVariant[];
   /**
    * Heróis ausentes que, derrubados do outro lado nesta fase sem terem
    * voltado, se perdem no Cinzento (`lost`): não aparecem mais até o NG+.

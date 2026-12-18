@@ -40,7 +40,6 @@ export const JOURNEY: JourneyNode[] = [
   { stageId: 'c7s1', x: 0.75, y: 0.09, place: 'Planície de Cinzas' },
   { stageId: 'c7s2', x: 0.81, y: 0.12, place: 'Campo das Brasas' },
   { stageId: 'c7s3', x: 0.87, y: 0.07, place: 'Portão do Sol' },
+  { stageId: 'c7s4', x: 0.91, y: 0.11, place: 'Escada do Sol' },
+  { stageId: 'c7s5', x: 0.95, y: 0.04, place: 'Farol do Sol' },
 ];
-
-/** Destino ainda não visitado, mostrado no mapa como mistério. */
-export const JOURNEY_HORIZON = { x: 0.93, y: 0.04, place: 'Farol do Sol' };
