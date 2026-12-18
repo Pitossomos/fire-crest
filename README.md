@@ -7,7 +7,7 @@ RPG tático por turnos no estilo Fire Emblem / Battle for Wesnoth, feito em **Ty
 
 🎮 **Jogar online:** https://pitossomos.github.io/fire-crest/
 
-- 📜 [Lore e roteiro do Capítulo 1](docs/LORE.md)
+- 📜 [Lore e roteiro dos Capítulos 1 a 7](docs/LORE.md)
 - 🎲 [Design de jogo e roadmap](docs/DESIGN.md)
 - 🏗️ [Arquitetura e diagramas (gerados automaticamente)](docs/ARCHITECTURE.md)
 
@@ -51,7 +51,7 @@ O que já existe:
 - laços entre heróis: lutar lado a lado libera conversas de apoio (C, B, A), que podem ser relidas na consulta, e dá bônus em combate;
 - estatísticas de cada herói (abates, dano, cura, quedas) e destaque da fase, na tela de resultado e na consulta;
 - acampamento entre as fases, com fogueira, conversas e gerência do time, e um mapa da jornada em pergaminho mostrando o caminho percorrido;
-- campanha com save automático entre fases e capítulos, nos modos **Clássico** (permadeath) e **Casual**, dificuldade **Normal** ou **Difícil**, **Novo Jogo+** no fim do jogo (o time recomeça com os inimigos à altura) batalha suspensa (fechar o jogo no meio de uma fase e continuar do mesmo ponto) e **3 slots de save**, com exportar e importar arquivo para guardar a campanha ou levá-la a outro aparelho;
+- campanha com save automático entre fases e capítulos, nos modos **Clássico** (permadeath) e **Casual**, dificuldade **Normal** ou **Difícil**, **Novo Jogo+** no fim do jogo (o time recomeça com os inimigos à altura), batalha suspensa (fechar o jogo no meio de uma fase e continuar do mesmo ponto) e **3 slots de save**, com exportar e importar arquivo para guardar a campanha ou levá-la a outro aparelho;
 - promoção de classe no nível 5, com dois caminhos à escolha no tier 3 (20 classes mestras); unidades montadas e mapas grandes com câmera (Capítulo 2);
 - investigar casas, fortalezas e ruínas em busca de itens, armas e armaduras, e gerenciar o time entre as fases (trocar itens, baú do grupo, equipar armas e armaduras, promover);
 - trilha sonora chiptune e efeitos sonoros, ambos sintetizados no navegador (tecla M liga e desliga);

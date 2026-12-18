@@ -24,7 +24,7 @@ Relatório da simulação (8 sementes, fases vencidas e turnos médios): `SIM_RE
 
 ### Novo Jogo+
 
-No fim do arco (último capítulo vencido, hoje o Cap. 4), a tela de encerramento e o título oferecem o **Novo Jogo+** (`newGamePlus` em `src/core/campaign.ts`):
+No fim do jogo (último capítulo vencido, o Cap. 7), a tela do final e o título oferecem o **Novo Jogo+** (`newGamePlus` em `src/core/campaign.ts`):
 
 - a jornada recomeça no Cap. 1, Fase 1, e `SaveData.cycle` sobe (1 no NG+1, 2 no NG+2...; saves antigos são a primeira volta);
 - ficam o time (níveis, classes, armas, armaduras, itens), o baú, os laços, o bestiário, as estatísticas, o modo e a dificuldade; no Clássico, os caídos continuam caídos;
@@ -32,7 +32,7 @@ No fim do arco (último capítulo vencido, hoje o Cap. 4), a tela de encerrament
 - só é escalado quem tem lugar na fase, como na primeira volta;
 - os inimigos sobem até o **piso** (`enemyFloor` em `src/core/ngplus.ts`): o nível efetivo médio dos heróis escalados (cada promoção conta 5 níveis) **menos 2**, nunca abaixo do nível da fase. Vale para os reforços e para a batalha suspensa, e o Difícil soma por cima. As escaramuças já escalam pelo time e não usam o piso.
 
-O "Continuar" do título mostra "Difícil" e "NG+N" ao lado do modo. Relatório de uma volta de NG+ no Cap. 1 com o time do Cap. 4: `-t NG` no mesmo comando. Com o time do Cap. 4, o piso fica em 10–11 e o NG+ fecha o Cap. 1 em 8 de 8 sementes no Normal e no Difícil.
+O "Continuar" do título mostra "Difícil" e "NG+N" ao lado do modo. Relatório de uma volta de NG+ no Cap. 1 com o time do Cap. 7: `-t NG` no mesmo comando. Com o time do Cap. 7, o piso fica em 15–16 e o NG+ fecha o Cap. 1 em 8 de 8 sementes no Normal e no Difícil.
 
 ## Classes
 
@@ -145,7 +145,7 @@ Menu da unidade: Mover → Atacar / Curar / Conversar / Item / Esperar. Antes de
 **Slots de save** (`src/save/save.ts`, `src/save/slots.ts`):
 - **3 slots.** O slot 1 usa as chaves de antes (`fire-crest-save-v1` e `fire-crest-suspend-v1`), então o save de quem já jogava aparece nele, sem migração. Os slots 2 e 3 acrescentam `-2` e `-3` às mesmas chaves. Cada slot tem a sua batalha suspensa.
 - `fire-crest-slot` guarda o último slot jogado. `loadSave`, `writeSave` e as funções da suspensão recebem o slot e, sem ele, usam o último jogado: o acampamento, a batalha e o resultado gravam no slot certo sem saber dele. "Continuar" usa esse slot.
-- **Resumo** (`saveSummary` em `src/core/save-summary.ts`): "Cap. 2, Fase 3 · Clássico · Difícil · NG+1". Capítulo vencido mostra o início do próximo, e o arco vencido, "Arco concluído". O "Continuar" do título usa o mesmo texto.
+- **Resumo** (`saveSummary` em `src/core/save-summary.ts`): "Cap. 2, Fase 3 · Clássico · Difícil · NG+1". Capítulo vencido mostra o início do próximo, e o jogo vencido, "Jogo concluído". O "Continuar" do título usa o mesmo texto.
 - **Título → "Saves":** a lista dos 3 slots com o resumo. Num slot: Carregar (vira o último slot e continua), Exportar, Importar e Apagar (com confirmação, que começa no "Não"). O novo jogo pergunta o slot depois da dificuldade e confirma antes de sobrescrever um slot ocupado.
 - **Exportar** baixa `fire-crest-slot-N.json` (o próprio save). **Importar** abre o seletor de arquivo e lê com `parseSave`, a mesma função do `loadSave`: aplica a migração v1–v3 → v4 e recusa JSON quebrado, versão futura e campos faltando. Um arquivo inválido mostra um aviso e não grava nada; importar num slot ocupado pede confirmação.
 
@@ -344,7 +344,11 @@ As falas são escolhidas em ordem, sem sorteio, para não mexer no RNG do combat
   | Cap. 2 (pré-montado) | 8 · 8 · 5 · 1 · 0 | 8 · 8 · 6 · 6 · 6 |
   | Cap. 3 (pré-montado) | 5 · 5 · 5 · 3 · 3 | 7 · 7 · 7 · 7 · 7 |
 
-  `tests/balance.test.ts` trava: toda fase dos Caps. 1 e 2 em pelo menos 6 de 8, toda fase dos Caps. 3 e 4 em pelo menos 5 de 8, e o Aren nunca cai no turno 1. O Difícil e o NG+ seguem só no relatório: o NG+ fecha o Cap. 1 em 8 de 8 no Normal e no Difícil.
+  `tests/balance.test.ts` trava: toda fase dos Caps. 1 e 2 em pelo menos 6 de 8, toda fase dos Caps. 3 a 7 em pelo menos 5 de 8, e o Aren nunca cai no turno 1. O Difícil e o NG+ seguem só no relatório: o NG+ fecha o Cap. 1 em 8 de 8 no Normal e no Difícil.
+- **Fechamento dos Caps. 5 a 7 (C37).** Todas as fases já passavam de 5 de 8 com o time pré-montado, mas o Sir Hadric morria no portão do Farol do Sol (c7s3) em quase toda semente. De novo, a culpa era do simulador: quem não é o lorde e não tem alvo seguia o plano da IA até um tile ao alcance do Corvin (Chama Fria, 28 de dano duas vezes contra RES 6) e da escolta.
+  - Agora, sem alvo, ele não avança para um tile onde o dano esperado da fase inimiga o mata: segura a linha no tile seguro mais perto dos inimigos, ou recua se não houver nenhum.
+  - Mortes de heróis em 8 sementes, antes → depois: c7s3 16 → 5, c6s5 12 → 3, c7s5 16 → 8 (7 de 8 vitórias, antes 8). Nas outras fases, as vitórias quase não mudaram; a c4s5 foi de 8 para 7.
+  - `tests/balance.test.ts` passa a travar também quem precisa sobreviver: o Hadric vivo ao fim da c7s3 em pelo menos 5 de 8 sementes vencidas.
 
 ## Capítulo 4: a Costa das Marés
 
@@ -456,6 +460,7 @@ Nas fases com `fog: true` (a partir do Cap. 5), a névoa esconde os inimigos que
 | C34 | Capítulo 6, parte 2: A Travessia da Névoa (de braseiro em braseiro até o portão) e O Farol da Névoa (chefe: o Corvin do roster, com trilha própria `herald`; derrotado, foge ferido e segue ausente, também no Clássico); aberturas e fins alternativos para o Corvin Esvaído (`preDialogueFallen`/`postDialogueFallen`, também para quem luta do outro lado); o Cap. 5 segue para o Cap. 6, e o fim do arco e o NG+ vão para o fim do Cap. 6 | ✅ |
 | C35 | Capítulo 7, parte 1: A Planície de Cinzas (névoa), O Campo das Brasas Caídas (sobreviver) e O Portão do Farol do Sol (tomar o portão); a volta do Corvin: conversa `talk` com `rejoinId` e `minBond` (nível do laço pelos pontos, B = 20+), checada em `activeEvents` com os laços do save; de volta, o baú devolve a arma dele; sem laço forte, derrubado na fase com `lostOnDefeat`, ele fica perdido no Cinzento (`lost`) e o NG+ o traz de volta; time pré-montado com laço B Aren–Corvin semeado (`premadeBonds`); acampamento c7a/c7b | ✅ |
 | C36 | Capítulo 7, parte 2, e o final do jogo: A Escada do Sol (a segunda chance do Corvin com laço B; sem laço, cai e se perde; no Clássico, a conversa vira despedida com `farewellId` e o Esvaído descansa) e O Coração do Sol (chefe final: o avatar do Cinzento, classe e arma próprias, trilha `avatar`); falas por destino de um herói (`dialogueVariants`: o Corvin de volta, ausente ou perdido); `EndingScene` com os Sete Faróis acendendo, um epílogo por herói pelo destino (`src/core/ending.ts`, dados em `src/data/epilogues.ts`), cenas dos laços no nível A, créditos e Novo Jogo+; o Cap. 6 segue para o Cap. 7 e o jogo termina no fim do Cap. 7; o horizonte da jornada some | ✅ |
+| C37 | Fechamento da rodada 4: Caps. 5 a 7 travados em pelo menos 5 de 8 sementes com o time pré-montado, o Hadric sobrevivendo ao portão do Farol do Sol, simulador que segura a linha sem alvo em vez de avançar para um tile mortal, relatório do NG+ com o time do Cap. 7, `docs/LORE.md` com os Caps. 4 a 7 e o resumo do save "Jogo concluído" | ✅ |
 
 ### Desvios do plano original
 
